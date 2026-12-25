@@ -6,7 +6,7 @@ export const SITE = {
   name: 'Naazhi',
   nameTa: 'நாழி',
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://naazhi.vercel.app').replace(/\/$/, ''),
-  repo: 'https://github.com/osnaren/numerology-calculator',
+  repo: 'https://github.com/osnaren/naazhi',
   author: 'OSLabs',
   themeColor: '#05060f',
 } as const;
