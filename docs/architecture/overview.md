@@ -1,4 +1,6 @@
-# Architecture
+# Architecture overview
+
+**Status:** Built · **Updated:** 2026-12
 
 Naazhi is a pnpm workspace orchestrated by Turborepo. Every package is TypeScript source consumed directly by the app (`transpilePackages`), so there is no build step between packages and types always match.
 
@@ -72,10 +74,16 @@ Themes are blocks of CSS variables on `data-theme` (`packages/ui/src/styles/them
 - There is one WebGL `<Canvas>` for the whole site (`StageHost`, mounted after the page is idle). Every `<Planet graha="..." />` is a DOM box that draws into it through drei's `View` (a scissor rectangle that follows the element), so a page can show several planets with one GPU context. The canvas sits above page content but below the header; views only draw inside their own boxes, and the design rule is that a planet box never holds text.
 - Planet surfaces are original procedural maps baked offline by `tools/planet-textures` into `apps/web/public/textures/planets`. The Sun, Rahu (a total eclipse) and Kethu (a blood moon) are shaders. Looks per graha live in `packages/three/src/looks.ts`.
 - `pnpm --filter web portraits` photographs each graha from the live scene into `public/portraits/*.webp`. Those stills show instantly before WebGL starts, stand in where WebGL is missing, fill lists and thumbnails, and appear on the social cards.
-- Every surface is generated on the GPU from noise, so nothing is a low-resolution texture.
 - `useFeedback()` pairs a sound cue with a haptic pattern. Sound is off until the person turns it on; haptics use the Vibration API (Android).
 - Reduced motion (system or in-app) turns off smooth scrolling and text animations and slows the sky almost to a stop.
 
 ## SEO
 
 `buildMetadata()` gives each page its title, description, canonical URL, hreflang alternates (`en-IN`, `ta-IN`, `x-default`), OpenGraph and Twitter tags. Pages add JSON-LD (WebSite, WebApplication, BreadcrumbList, Article, FAQPage). Open Graph images are generated at build time in the page's own script.
+
+## More
+
+- [Planets and portraits](../features/planets.md) in detail
+- [Adding a tool](../guides/adding-a-tool.md)
+- [Scene system](scene-system.md) _(proposed)_
+- [In-house astronomy](../research/in-house-astronomy.md) _(decided, not built)_

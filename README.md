@@ -4,7 +4,7 @@
 
 > A _naazhigai_ is the old Tamil measure of time: 24 minutes, sixty to a day. Panchangams still count the sky in it.
 
-This repository started as a three-file numerology calculator. It is now a pnpm + Turborepo monorepo built to grow into panchangam, jathagam, porutham and more. See [docs/ROADMAP.md](docs/ROADMAP.md).
+This repository started as a three-file numerology calculator. It is now a pnpm + Turborepo monorepo built to grow into panchangam, jathagam, porutham and more. See the [roadmap](docs/product/roadmap.md).
 
 ## What is live
 
@@ -47,12 +47,21 @@ packages/
   i18n/             interface messages (next-intl JSON), Tamil numerals
   ui/               design system: themes, tokens, components
   motion/           GSAP, Lenis, split text, haptics, reduced motion
-  three/            React Three Fiber sky, shaders, camera
+  three/            shared WebGL canvas, planets, shaders
   audio/            Web Audio engine: drone, bells, UI sounds
   config/           shared tsconfig and ESLint
+tools/
+  planet-textures/  offline baker for the planet surface maps
+docs/               product, research, design, architecture, features, guides, decisions
+prototypes/         throwaway experiments, outside the build
 ```
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) to edit content or translations, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pieces fit, and [docs/ADDING_A_TOOL.md](docs/ADDING_A_TOOL.md) for the steps to add the next one.
+## Docs
+
+- [docs/README.md](docs/README.md): the index of every doc and where a new one goes
+- [Handover: working locally](docs/guides/handover.md)
+- [Architecture overview](docs/architecture/overview.md) and [adding a tool](docs/guides/adding-a-tool.md)
+- [CONTRIBUTING.md](CONTRIBUTING.md) to edit content or translations
 
 ## Content note
 

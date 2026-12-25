@@ -1,5 +1,9 @@
 # Adding a tool
 
+**Status:** Built · **Updated:** 2026-12
+
+Also write a feature doc for the tool in [docs/features/](../features/) from the [feature template](../_templates/feature.md).
+
 Say we are adding the daily panchangam.
 
 1. **Calculation package.** Create `packages/panchangam` (copy `packages/numerology`'s `package.json`, `tsconfig.json` and `eslint.config.js`). Keep it pure TypeScript with unit tests. If there are competing traditions, register each as a plugin with `createRegistry` from `@naazhi/core`.
