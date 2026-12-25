@@ -1,1 +1,58 @@
-# numerology-calculator
+# Naazhi · நாழி
+
+**Tamil astrology, beautifully explained.** Naazhi is a learning-first home for Tamil josiyam: a living 3D sky, short lessons, and tools that show their working, in Tamil and English.
+
+> A _naazhigai_ is the old Tamil measure of time: 24 minutes, sixty to a day. Panchangams still count the sky in it.
+
+This repository started as a three-file numerology calculator. It is now a pnpm + Turborepo monorepo built to grow into panchangam, jathagam, porutham and more. See [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## What is live
+
+- **Name numerology** in Chaldean (the original app's table, still the default) and Pythagorean, with Tamil-script names converted before counting, birth and destiny numbers, history on the device and shareable links.
+- **The nine grahas**, **numbers 1 to 9** and **five lessons**, all in English and Tamil.
+- A **WebGL navagraha mandala** behind every page: shader-drawn planets, Rahu and Kethu as eclipse rings, the 27 nakshatras on the zodiac ring, driven by scroll.
+- **Sound** made live with the Web Audio API (off by default), **haptics** on Android, three **themes**, reduced-motion support.
+- **SEO**: locale-prefixed routes, hreflang, canonical URLs, JSON-LD, sitemap, robots, manifest and generated Open Graph images in both scripts.
+
+## Getting started
+
+```bash
+corepack enable          # uses the pnpm version pinned in package.json
+pnpm install
+pnpm dev                 # http://localhost:3000
+```
+
+| Command          | What it does                                     |
+| ---------------- | ------------------------------------------------ |
+| `pnpm dev`       | Run the web app                                  |
+| `pnpm build`     | Build every package and the app                  |
+| `pnpm lint`      | ESLint across the workspace                      |
+| `pnpm typecheck` | Strict TypeScript across the workspace           |
+| `pnpm test`      | Unit tests (Vitest) for the calculation packages |
+| `pnpm test:e2e`  | Browser tests (Playwright), after `pnpm build`   |
+| `pnpm format`    | Prettier with Tailwind class sorting             |
+
+Set `NEXT_PUBLIC_SITE_URL` to the production origin so canonical URLs, the sitemap and Open Graph images point at the right domain.
+
+## Layout
+
+```
+apps/
+  web/              Next.js 16 App Router site (routes, features, SEO)
+packages/
+  core/             ids, locales, plug-and-play registry
+  numerology/       letter systems, reduction, Tamil transliteration
+  content/          typed knowledge base and lessons, English and Tamil
+  i18n/             interface messages, Tamil numerals
+  ui/               design system: themes, tokens, components
+  motion/           GSAP, Lenis, split text, haptics, reduced motion
+  three/            React Three Fiber sky, shaders, camera
+  audio/            Web Audio engine: drone, bells, UI sounds
+  config/           shared tsconfig and ESLint
+```
+
+Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pieces fit, and [docs/ADDING_A_TOOL.md](docs/ADDING_A_TOOL.md) for the steps to add the next one.
+
+## Content note
+
+Naazhi shares Tamil astrology as culture and knowledge, for curiosity and reflection. It does not replace professional advice.
