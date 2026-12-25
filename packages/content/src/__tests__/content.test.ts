@@ -1,6 +1,18 @@
 import { GRAHA_BY_NUMBER, GRAHA_IDS, LOCALES, NAKSHATRA_IDS, RASI_IDS } from '@naazhi/core';
 import { describe, expect, it } from 'vitest';
-import { GRAHAS, LESSONS, NAKSHATRAS, NUMBERS, RASIS } from '../index';
+import {
+  ELEMENT_LABEL,
+  GANA_LABEL,
+  GRAHAS,
+  LESSONS,
+  MODALITY_LABEL,
+  NAKSHATRAS,
+  NUMBERS,
+  PHASES,
+  RASIS,
+  findLesson,
+  getPhases,
+} from '../index';
 
 /** Walk any content object and assert every Localized value is filled in every locale. */
 function assertLocalized(value: unknown, path: string): void {
@@ -34,6 +46,39 @@ describe('content completeness', () => {
     for (const n of NAKSHATRAS) assertLocalized(n, n.id);
     for (const n of NUMBERS) assertLocalized(n, `number-${n.n}`);
     for (const l of LESSONS) assertLocalized(l, l.slug);
+    for (const p of PHASES) assertLocalized(p, `phase-${p.n}`);
+    assertLocalized({ ELEMENT_LABEL, MODALITY_LABEL, GANA_LABEL }, 'labels');
+  });
+
+  it('keeps English summaries short enough for cards and meta descriptions', () => {
+    const summaries = [
+      ...GRAHAS.map((g) => g.summary.en),
+      ...NUMBERS.map((n) => n.summary.en),
+      ...RASIS.map((r) => r.summary.en),
+      ...NAKSHATRAS.map((n) => n.summary.en),
+      ...LESSONS.map((l) => l.description.en),
+    ];
+    for (const s of summaries) expect(s.length, s).toBeLessThanOrEqual(160);
+  });
+
+  it('lines translations up item by item', () => {
+    const same = (v: Record<string, readonly unknown[]>, path: string) =>
+      expect(
+        LOCALES.map((l) => v[l]!.length),
+        path,
+      ).toEqual(LOCALES.map(() => v.en!.length));
+    for (const g of GRAHAS) {
+      same(g.story, `${g.id}.story`);
+      same(g.signifies, `${g.id}.signifies`);
+    }
+    for (const n of NUMBERS) {
+      for (const k of ['keywords', 'strengths', 'challenges', 'reading'] as const)
+        same(n[k], `${n.n}.${k}`);
+    }
+    for (const l of LESSONS) {
+      expect(l.sections.length).toBeGreaterThan(0);
+      l.sections.forEach((s, i) => same(s.body, `${l.slug}.sections.${i}`));
+    }
   });
 
   it('keeps numbers and grahas consistent', () => {
@@ -58,7 +103,15 @@ describe('content completeness', () => {
     }
   });
 
-  it('has unique lesson slugs', () => {
+  it('has unique lesson slugs, in reading order', () => {
     expect(new Set(LESSONS.map((l) => l.slug)).size).toBe(LESSONS.length);
+    const orders = LESSONS.map((l) => l.order);
+    expect(orders).toEqual([...orders].sort((a, b) => a - b));
+    for (const l of LESSONS) expect(findLesson(l.slug)?.title).toBe(l.title);
+  });
+
+  it('lists the roadmap phases in order', () => {
+    expect(getPhases()).toBe(PHASES);
+    expect(PHASES.map((p) => p.n)).toEqual(PHASES.map((_, i) => i + 1));
   });
 });

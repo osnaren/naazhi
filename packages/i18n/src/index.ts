@@ -1,8 +1,13 @@
 import type { Locale } from '@naazhi/core';
-import { en, type Messages } from './messages/en';
-import { ta } from './messages/ta';
+import en from '../messages/en.json';
+import ta from '../messages/ta.json';
 
-export type { Messages };
+/**
+ * The message shape every locale must provide, taken from `messages/en.json`. A key missing
+ * from another language's file is a type error; the tests also catch extra keys.
+ */
+export type Messages = typeof en;
+
 export * from './numerals';
 export { LOCALES, DEFAULT_LOCALE, isLocale, pick, type Locale, type Localized } from '@naazhi/core';
 

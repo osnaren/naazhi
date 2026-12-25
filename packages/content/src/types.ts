@@ -128,21 +128,13 @@ export interface Lesson {
   readonly faq: readonly { readonly q: Localized; readonly a: Localized }[];
 }
 
-export const ELEMENT_LABEL: Readonly<Record<Element, Localized>> = {
-  fire: { en: 'Fire', ta: 'நெருப்பு' },
-  earth: { en: 'Earth', ta: 'நிலம்' },
-  air: { en: 'Air', ta: 'காற்று' },
-  water: { en: 'Water', ta: 'நீர்' },
-};
+/** Where a roadmap phase stands. */
+export type PhaseStatus = 'live' | 'building' | 'planned';
 
-export const MODALITY_LABEL: Readonly<Record<Modality, Localized>> = {
-  movable: { en: 'Movable (chara)', ta: 'சர ராசி' },
-  fixed: { en: 'Fixed (sthira)', ta: 'ஸ்திர ராசி' },
-  dual: { en: 'Dual (ubhaya)', ta: 'உபய ராசி' },
-};
-
-export const GANA_LABEL: Readonly<Record<Gana, Localized>> = {
-  deva: { en: 'Deva (divine)', ta: 'தேவ கணம்' },
-  manushya: { en: 'Manushya (human)', ta: 'மனித கணம்' },
-  rakshasa: { en: 'Rakshasa (fierce)', ta: 'ராட்சச கணம்' },
-};
+/** One phase of the public roadmap. */
+export interface Phase {
+  readonly n: number;
+  readonly status: PhaseStatus;
+  readonly title: Localized;
+  readonly summary: Localized;
+}

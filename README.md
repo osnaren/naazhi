@@ -22,15 +22,16 @@ pnpm install
 pnpm dev                 # http://localhost:3000
 ```
 
-| Command          | What it does                                     |
-| ---------------- | ------------------------------------------------ |
-| `pnpm dev`       | Run the web app                                  |
-| `pnpm build`     | Build every package and the app                  |
-| `pnpm lint`      | ESLint across the workspace                      |
-| `pnpm typecheck` | Strict TypeScript across the workspace           |
-| `pnpm test`      | Unit tests (Vitest) for the calculation packages |
-| `pnpm test:e2e`  | Browser tests (Playwright), after `pnpm build`   |
-| `pnpm format`    | Prettier with Tailwind class sorting             |
+| Command              | What it does                                     |
+| -------------------- | ------------------------------------------------ |
+| `pnpm dev`           | Run the web app                                  |
+| `pnpm build`         | Build every package and the app                  |
+| `pnpm lint`          | ESLint across the workspace                      |
+| `pnpm typecheck`     | Strict TypeScript across the workspace           |
+| `pnpm test`          | Unit tests (Vitest) for the calculation packages |
+| `pnpm test:e2e`      | Browser tests (Playwright), after `pnpm build`   |
+| `pnpm format`        | Prettier with Tailwind class sorting             |
+| `pnpm content:check` | Validate the content files without building      |
 
 Set `NEXT_PUBLIC_SITE_URL` to the production origin so canonical URLs, the sitemap and Open Graph images point at the right domain.
 
@@ -42,8 +43,8 @@ apps/
 packages/
   core/             ids, locales, plug-and-play registry
   numerology/       letter systems, reduction, Tamil transliteration
-  content/          typed knowledge base and lessons, English and Tamil
-  i18n/             interface messages, Tamil numerals
+  content/          knowledge base and lessons as YAML/Markdown, English and Tamil
+  i18n/             interface messages (next-intl JSON), Tamil numerals
   ui/               design system: themes, tokens, components
   motion/           GSAP, Lenis, split text, haptics, reduced motion
   three/            React Three Fiber sky, shaders, camera
@@ -51,7 +52,7 @@ packages/
   config/           shared tsconfig and ESLint
 ```
 
-Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pieces fit, and [docs/ADDING_A_TOOL.md](docs/ADDING_A_TOOL.md) for the steps to add the next one.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) to edit content or translations, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pieces fit, and [docs/ADDING_A_TOOL.md](docs/ADDING_A_TOOL.md) for the steps to add the next one.
 
 ## Content note
 

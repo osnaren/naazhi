@@ -12,3 +12,6 @@ coverage
 playwright-report
 test-results
 next-env.d.ts
+
+# Generated from packages/content/content by packages/content/scripts/generate.mjs
+packages/content/src/generated/

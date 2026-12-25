@@ -1,3 +1,4 @@
+import { PHASES } from '@naazhi/content';
 import { pick, type Locale } from '@naazhi/i18n';
 import { Reveal } from '@naazhi/motion';
 import { Badge, Card, Container, cn } from '@naazhi/ui';
@@ -9,7 +10,6 @@ import { ToolIcon } from '@/components/shared/tool-icon';
 import { Link } from '@/i18n/navigation';
 import { breadcrumbs, JsonLd } from '@/lib/seo/json-ld';
 import { buildMetadata } from '@/lib/seo/metadata';
-import { PHASES } from '@/registry/roadmap';
 import { TOOLS } from '@/registry/tools';
 
 type Props = { params: Promise<{ locale: Locale }> };

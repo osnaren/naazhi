@@ -6,8 +6,8 @@ Naazhi is a pnpm workspace orchestrated by Turborepo. Every package is TypeScrip
 
 1. **Calculation is pure.** `@naazhi/numerology` (and the future `ephemeris`, `panchangam`, `jathagam`, `porutham`) have no React and no browser APIs. They run in the browser, on the server, in a worker or in tests, and are fully unit tested.
 2. **Systems are plugins.** `createRegistry` in `@naazhi/core` holds interchangeable systems: numerology letter tables today, panchangam traditions (Thirukanitha, Vakya) and ayanamsas tomorrow. Adding one is a new object in a registry; the UI lists and switches them automatically.
-3. **Content is data.** Meanings, lessons and facts live in `@naazhi/content` as typed objects with a `Localized` value for every language. A missing translation is a type error, and tests check every field is filled.
-4. **One registry for tools.** `apps/web/src/registry/tools.ts` lists every tool, live or planned. Navigation, the home grid, the roadmap page and the sitemap read from it.
+3. **Content is data, kept out of code.** Meanings, lessons, facts and the roadmap live as YAML and Markdown files in `packages/content/content/`, one file per language. `packages/content/scripts/generate.mjs` validates them with zod and writes typed modules to `packages/content/src/generated/` (gitignored), which `@naazhi/content` exports with a `Localized` value for every language. Editing content never touches a component. See [Content pipeline](#content-pipeline).
+4. **One registry for tools.** `apps/web/src/registry/tools.ts` lists every tool, live or planned. Navigation, the home grid, the roadmap page and the sitemap read from it. Roadmap phases are content (`packages/content/content/roadmap/`).
 5. **Pages stay server components.** Interactivity lives in small client islands (`features/*`), so content pages ship as static HTML.
 
 ## Packages
@@ -16,8 +16,8 @@ Naazhi is a pnpm workspace orchestrated by Turborepo. Every package is TypeScrip
 | -------------------- | ----------------------------------------------------------------------------------------------- |
 | `@naazhi/core`       | Ids for grahas, rasis, nakshatras; locales and `Localized`; the plugin registry                 |
 | `@naazhi/numerology` | Chaldean and Pythagorean tables, `analyzeName`, birth and destiny numbers, Tamil to Latin       |
-| `@naazhi/content`    | Grahas, numbers, rasis, nakshatras and lessons in English and Tamil                             |
-| `@naazhi/i18n`       | Interface messages (Tamil typed against English), Tamil numerals                                |
+| `@naazhi/content`    | Grahas, numbers, rasis, nakshatras, lessons and roadmap: YAML/Markdown files plus a generator   |
+| `@naazhi/i18n`       | Interface messages as next-intl JSON (`messages/en.json`, `ta.json`), Tamil numerals            |
 | `@naazhi/ui`         | Theme variables, Tailwind v4 tokens, accessible components, kolam ornaments                     |
 | `@naazhi/motion`     | GSAP setup, Lenis smooth scroll, `SplitText` (grapheme-safe for Tamil), haptics, reduced motion |
 | `@naazhi/three`      | The R3F sky: shader planets, Sun, starfield, nebula, zodiac ring, camera rig, shared store      |
@@ -35,9 +35,29 @@ apps/web/src
   i18n/                next-intl routing, request config, navigation helpers
   lib/seo, lib/og      metadata builder, JSON-LD, Open Graph card and fonts
   lib/settings         persisted preferences and the sound + haptic feedback hook
-  registry/            the tool registry and roadmap phases
+  registry/            the tool registry
   proxy.ts             locale negotiation (Next 16's middleware)
 ```
+
+## Content pipeline
+
+```
+packages/content/
+  content/                  the source of truth, edited by hand (see its README.md)
+    grahas/<id>/            meta.yaml + en.md + ta.md (frontmatter fields, body = story)
+    numbers/<n>/            meta.yaml + en.md + ta.md (body = reading)
+    lessons/<slug>/         meta.yaml + en.md + ta.md (body = "## " sections)
+    rasis/, nakshatras/     meta.yaml list + en.yaml / ta.yaml keyed by id
+    roadmap/, labels/       roadmap phases; element, modality and gana labels
+  scripts/generate.mjs      validate content/ and write src/generated/*.ts
+  src/generated/            GRAHAS, NUMBERS, RASIS, NAKSHATRAS, LESSONS, PHASES, labels (gitignored)
+  src/types.ts              the shapes the generated data must satisfy
+  src/index.ts              the public API: constants plus getGraha, findLesson, getPhases...
+```
+
+The generator runs on `pnpm install` (postinstall), as the `generate` Turborepo task that `build`, `dev`, `lint`, `typecheck` and `test` depend on, and at the start of the web app's own `dev` and `build` scripts (Vercel runs those directly). It checks ids against `@naazhi/core`, required and unknown fields, list lengths matching across languages, duplicate ids and orders, and English summaries of 160 characters or fewer. `pnpm content:check` validates without writing.
+
+Interface strings are separate: `packages/i18n/messages/<locale>.json`, the standard next-intl format. `Messages` is `typeof en.json`, so a key missing from `ta.json` is a type error and a test catches extra keys.
 
 ## Languages
 

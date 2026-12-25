@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import en from '../../messages/en.json';
+import ta from '../../messages/ta.json';
 import { MESSAGES, formatNumber, toTamilNumerals } from '../index';
 
 function keys(obj: object, prefix = ''): string[] {
@@ -8,8 +10,13 @@ function keys(obj: object, prefix = ''): string[] {
 }
 
 describe('messages', () => {
-  it('Tamil has exactly the English keys', () => {
-    expect(keys(MESSAGES.ta).sort()).toEqual(keys(MESSAGES.en).sort());
+  it('ta.json has exactly the keys of en.json, nested the same way', () => {
+    const missing = keys(en).filter((k) => !keys(ta).includes(k));
+    const extra = keys(ta).filter((k) => !keys(en).includes(k));
+    expect({ missing, extra }).toEqual({ missing: [], extra: [] });
+  });
+  it('exposes every language through MESSAGES', () => {
+    expect(MESSAGES).toEqual({ en, ta });
   });
   it('has no empty strings', () => {
     for (const locale of ['en', 'ta'] as const) {

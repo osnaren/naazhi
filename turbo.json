@@ -2,15 +2,31 @@
   "$schema": "https://turborepo.com/schema.json",
   "ui": "stream",
   "tasks": {
+    "generate": {
+      "cache": false,
+      "inputs": ["content/**", "scripts/**"],
+      "outputs": ["src/generated/**"]
+    },
     "build": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^generate", "generate", "^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"],
       "env": ["NEXT_PUBLIC_SITE_URL"]
     },
-    "dev": { "cache": false, "persistent": true },
-    "lint": { "dependsOn": ["^typecheck"] },
-    "typecheck": { "dependsOn": ["^typecheck"] },
-    "test": { "outputs": [] }
+    "dev": {
+      "dependsOn": ["^generate", "generate"],
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "dependsOn": ["^generate", "generate", "^typecheck"]
+    },
+    "typecheck": {
+      "dependsOn": ["^generate", "generate", "^typecheck"]
+    },
+    "test": {
+      "dependsOn": ["^generate", "generate"],
+      "outputs": []
+    }
   }
 }

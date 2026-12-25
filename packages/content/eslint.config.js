@@ -1,1 +1,3 @@
-export { default } from '@naazhi/config/eslint/base';
+import base from '@naazhi/config/eslint/base';
+
+export default [{ ignores: ['src/generated/**'] }, ...base];

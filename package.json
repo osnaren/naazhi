@@ -12,6 +12,8 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:e2e": "pnpm --filter @naazhi/web test:e2e",
+    "content:check": "pnpm --filter @naazhi/content content:check",
+    "content:generate": "pnpm --filter @naazhi/content generate",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
