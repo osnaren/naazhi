@@ -16,7 +16,7 @@ export function HeaderShell({ children }: { children: ReactNode }) {
     <header
       className={cn(
         'fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-500',
-        scrolled ? 'border-b border-line bg-bg/70 backdrop-blur-xl' : 'border-b border-transparent',
+        scrolled ? 'border-b border-line bg-bg/80 backdrop-blur-xl' : 'border-b border-transparent',
       )}
     >
       {children}

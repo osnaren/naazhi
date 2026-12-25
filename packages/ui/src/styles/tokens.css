@@ -20,6 +20,7 @@
 
   --font-display: var(--nz-font-display);
   --font-sans: var(--nz-font-sans);
+  --font-mono: var(--nz-font-mono);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);

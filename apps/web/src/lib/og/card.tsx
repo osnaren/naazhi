@@ -1,36 +1,49 @@
-import type { Locale } from '@naazhi/i18n';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import type { GrahaId } from '@naazhi/core';
 import { ImageResponse } from 'next/og';
+import sharp from 'sharp';
 import { loadGoogleFont } from './fonts';
+
+/** The graha's still portrait (public/portraits) as a PNG data URL, or null if missing. */
+async function portrait(id: GrahaId): Promise<string | null> {
+  try {
+    const webp = await readFile(join(process.cwd(), 'public', 'portraits', `${id}.webp`));
+    const png = await sharp(webp).png().toBuffer();
+    return `data:image/png;base64,${png.toString('base64')}`;
+  } catch {
+    return null;
+  }
+}
 
 export const OG_SIZE = { width: 1200, height: 630 } as const;
 
 export interface OgCardProps {
-  locale: Locale;
   eyebrow: string;
   title: string;
   subtitle?: string;
   /** A large number drawn on the right, e.g. "9". Digits and letters only. */
   mark?: string;
-  /** A glowing planet orb drawn on the right, in the graha's colours. */
-  orb?: { base: string; glow: string };
+  /** The graha's portrait drawn on the right. */
+  planet?: GrahaId;
   accent?: string;
 }
 
 /** The shared Open Graph card: night sky, gold rings, big title in the page's language. */
 export async function ogCard({
-  locale,
   eyebrow,
   title,
   subtitle,
   mark,
-  orb,
-  accent = '#e8c27a',
+  planet,
+  accent = '#d9a74c',
 }: OgCardProps) {
+  const image = planet ? await portrait(planet) : null;
   const text = `${eyebrow}${title}${subtitle ?? ''}${mark ?? ''}Naazhi நாழி`;
   const [display, sans, tamilDisplay, tamilSans] = await Promise.all([
-    loadGoogleFont('Fraunces', 400, text),
-    loadGoogleFont('Inter', 500, text),
-    locale === 'ta' ? loadGoogleFont('Noto Serif Tamil', 500, text) : null,
+    loadGoogleFont('Instrument Serif', 400, text),
+    loadGoogleFont('Geist', 500, text),
+    loadGoogleFont('Noto Serif Tamil', 500, text),
     loadGoogleFont('Noto Sans Tamil', 500, text),
   ]);
   const fonts = [
@@ -46,8 +59,8 @@ export async function ogCard({
         width: '100%',
         height: '100%',
         display: 'flex',
-        background: 'radial-gradient(ellipse at 75% 40%, #2a2160 0%, #0b0a24 45%, #03040b 100%)',
-        color: '#f4ede0',
+        background: 'radial-gradient(ellipse at 75% 50%, #17151a 0%, #08080b 60%)',
+        color: '#ede7d9',
         fontFamily: 'Sans',
         padding: '72px 80px',
         position: 'relative',
@@ -61,7 +74,7 @@ export async function ogCard({
           width: 760,
           height: 760,
           borderRadius: 9999,
-          border: `1px solid ${accent}55`,
+          border: '1px solid rgba(237,231,217,0.14)',
           display: 'flex',
         }}
       />
@@ -73,23 +86,18 @@ export async function ogCard({
           width: 560,
           height: 560,
           borderRadius: 9999,
-          border: `1px solid ${accent}33`,
+          border: '1px solid rgba(237,231,217,0.08)',
           display: 'flex',
         }}
       />
-      {orb && (
-        <div
-          style={{
-            position: 'absolute',
-            right: 150,
-            top: 165,
-            width: 300,
-            height: 300,
-            borderRadius: 9999,
-            display: 'flex',
-            background: `radial-gradient(circle at 35% 32%, ${orb.glow} 0%, ${orb.base} 38%, #07060f 100%)`,
-            boxShadow: `0 0 120px 10px ${orb.glow}66`,
-          }}
+      {image && (
+        // eslint-disable-next-line @next/next/no-img-element -- rendered by Satori, not the browser
+        <img
+          src={image}
+          alt=""
+          width={420}
+          height={420}
+          style={{ position: 'absolute', right: 90, top: 105 }}
         />
       )}
       {mark && (
@@ -113,7 +121,7 @@ export async function ogCard({
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          width: mark || orb ? 760 : 1040,
+          width: mark || image ? 700 : 1040,
         }}
       >
         <div
@@ -122,18 +130,26 @@ export async function ogCard({
             alignItems: 'center',
             gap: 16,
             fontSize: 28,
-            color: accent,
+            color: '#9a9384',
             letterSpacing: 6,
           }}
         >
-          <div style={{ width: 48, height: 1, background: accent, display: 'flex' }} />
+          <div
+            style={{
+              width: 10,
+              height: 10,
+              borderRadius: 9999,
+              background: accent,
+              display: 'flex',
+            }}
+          />
           {eyebrow.toUpperCase()}
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           <div
             style={{
               fontFamily: 'Display',
-              fontSize: title.length > 40 ? 64 : 84,
+              fontSize: title.length > 40 ? 72 : 104,
               lineHeight: 1.05,
               display: 'flex',
             }}
@@ -141,7 +157,7 @@ export async function ogCard({
             {title}
           </div>
           {subtitle && (
-            <div style={{ fontSize: 30, color: '#c9c2d6', lineHeight: 1.4, display: 'flex' }}>
+            <div style={{ fontSize: 30, color: '#b8b1a2', lineHeight: 1.4, display: 'flex' }}>
               {subtitle}
             </div>
           )}
@@ -151,7 +167,7 @@ export async function ogCard({
             display: 'flex',
             fontSize: 30,
             fontFamily: 'Display',
-            color: '#f4ede0',
+            color: '#ede7d9',
             gap: 14,
           }}
         >

@@ -1,14 +1,13 @@
-import { findGraha, getGraha, getNakshatra, getRasi, GRAHAS } from '@naazhi/content';
-import { GRAHA_IDS } from '@naazhi/core';
+import { findGraha, getNakshatra, getRasi, GRAHAS } from '@naazhi/content';
+import { GRAHA_IDS, type RasiId } from '@naazhi/core';
 import { LOCALES, pick, type Locale } from '@naazhi/i18n';
-import { Reveal } from '@naazhi/motion';
-import { buttonClasses, Card, Container, OrnamentRule } from '@naazhi/ui';
+import { Reveal, SplitText } from '@naazhi/motion';
+import { buttonClasses, Container, Eyebrow } from '@naazhi/ui';
 import { ArrowLeft, ArrowRight, MapPin } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { CosmosShot } from '@/components/cosmos/cosmos-shot';
-import { PageHeader } from '@/components/shared/page-header';
+import { GrahaStage } from '@/features/grahas/graha-stage';
 import { Link } from '@/i18n/navigation';
 import { breadcrumbs, JsonLd } from '@/lib/seo/json-ld';
 import { buildMetadata } from '@/lib/seo/metadata';
@@ -38,6 +37,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
+const label =
+  'font-mono text-[0.68rem] tracking-[0.2em] text-muted uppercase lang-ta:font-sans lang-ta:text-xs lang-ta:normal-case';
+
 export default async function GrahaPage({ params }: Props) {
   const { locale, slug } = await params;
   const graha = findGraha(slug);
@@ -49,10 +51,8 @@ export default async function GrahaPage({ params }: Props) {
   const prev = GRAHAS[(index + GRAHAS.length - 1) % GRAHAS.length]!;
   const next = GRAHAS[(index + 1) % GRAHAS.length]!;
   const name = pick(graha.name, locale);
-  const rasiNames = (ids: readonly string[]) =>
-    ids.length
-      ? ids.map((id) => pick(getRasi(id as Parameters<typeof getRasi>[0]).name, locale)).join(', ')
-      : t('none');
+  const other = locale === 'ta' ? graha.name.en : graha.name.ta;
+  const rasi = (id: RasiId | null) => (id ? pick(getRasi(id).name, locale) : t('none'));
 
   const facts: [string, string][] = [
     [t('number'), String(graha.number)],
@@ -61,18 +61,18 @@ export default async function GrahaPage({ params }: Props) {
     [t('gem'), pick(graha.gem, locale)],
     [t('metal'), pick(graha.metal, locale)],
     [t('grain'), pick(graha.grain, locale)],
-    [t('direction'), pick(graha.direction, locale)],
     [t('deity'), pick(graha.deity, locale)],
-    [t('nature'), pick(graha.nature, locale)],
-    [t('owns'), rasiNames(graha.owns)],
-    [t('exalted'), rasiNames(graha.exalted ? [graha.exalted] : [])],
-    [t('debilitated'), rasiNames(graha.debilitated ? [graha.debilitated] : [])],
     [t('dasa'), t('years', { n: graha.dasaYears })],
+  ];
+  const placements: [string, string][] = [
+    [t('owns'), graha.owns.length ? graha.owns.map((id) => rasi(id)).join(', ') : t('none')],
+    [t('exalted'), rasi(graha.exalted)],
+    [t('debilitated'), rasi(graha.debilitated)],
+    [t('nature'), pick(graha.nature, locale)],
   ];
 
   return (
-    <>
-      <CosmosShot shot="close" focus={graha.id} />
+    <article style={{ ['--graha' as string]: graha.visual.base }}>
       <JsonLd
         data={breadcrumbs(locale, [
           { name: nav('home'), path: '/' },
@@ -80,103 +80,173 @@ export default async function GrahaPage({ params }: Props) {
           { name, path: `/grahas/${graha.id}` },
         ])}
       />
-      <PageHeader
-        eyebrow={`${t('eyebrow')} · ${graha.sanskrit}`}
-        title={locale === 'en' ? `${name}, ${graha.transliteration}` : name}
-        lead={pick(graha.summary, locale)}
-        locale={locale}
-      >
-        <p className="font-display text-2xl text-gold">
-          <span className="glyph mr-3" style={{ color: graha.visual.glow }}>
-            {graha.glyph}
-          </span>
-          {pick(graha.epithet, locale)}
-        </p>
-      </PageHeader>
 
-      <Container className="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
-        <div className="space-y-10">
-          <Reveal className="space-y-5">
-            {pick(graha.story, locale).map((p, i) => (
-              <p key={i} className="text-lg leading-relaxed text-pretty text-ink-soft">
-                {p}
-              </p>
-            ))}
-          </Reveal>
-          <Reveal>
-            <Card className="space-y-4">
-              <h2 className="text-xs tracking-[0.2em] text-muted uppercase">{t('signifies')}</h2>
-              <ul className="grid gap-2 sm:grid-cols-2">
-                {pick(graha.signifies, locale).map((s) => (
-                  <li key={s} className="flex gap-3 text-ink-soft">
-                    <span className="text-gold">✦</span>
-                    {s}
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          </Reveal>
-          <Reveal>
-            <Card className="space-y-4">
-              <h2 className="text-xs tracking-[0.2em] text-muted uppercase">{t('nakshatras')}</h2>
-              <ul className="flex flex-wrap gap-3">
-                {graha.nakshatras.map((id) => (
-                  <li
-                    key={id}
-                    className="rounded-full border border-line px-4 py-1.5 font-display text-lg text-ink"
-                  >
-                    {pick(getNakshatra(id).name, locale)}
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          </Reveal>
-          <Reveal>
-            <Card className="space-y-3 border-gold/30">
-              <h2 className="flex items-center gap-2 text-xs tracking-[0.2em] text-gold uppercase">
-                <MapPin className="size-4" aria-hidden /> {t('temple')}
-              </h2>
-              <p className="font-display text-2xl text-ink">{pick(graha.temple.name, locale)}</p>
-              <p className="text-sm text-muted">{pick(graha.temple.place, locale)}</p>
-              <p className="leading-relaxed text-ink-soft">{pick(graha.temple.note, locale)}</p>
-            </Card>
-          </Reveal>
-        </div>
-        <aside>
-          <Card className="sticky top-28 space-y-4">
-            <h2 className="text-xs tracking-[0.2em] text-muted uppercase">{t('facts')}</h2>
-            <dl className="divide-y divide-line">
-              {facts.map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-6 py-2.5 text-sm">
-                  <dt className="text-muted">{k}</dt>
-                  <dd className="text-right text-ink">{v}</dd>
-                </div>
-              ))}
-            </dl>
-            <Link
-              href={`/numbers/${graha.number}`}
-              className={buttonClasses({ variant: 'outline', size: 'sm', className: 'w-full' })}
-            >
-              {getGraha(graha.id).number} · {nav('numbers')}
+      <Container
+        size="wide"
+        className="grid items-center gap-12 pt-28 pb-16 sm:pt-32 lg:min-h-[100svh] lg:grid-cols-12 lg:pb-10"
+      >
+        <div className="order-2 space-y-8 lg:order-1 lg:col-span-6">
+          <Eyebrow>
+            <Link href="/grahas" className="hover:text-ink">
+              {t('eyebrow')}
             </Link>
-          </Card>
+            <span className="text-gold">{String(graha.number).padStart(2, '0')} / 09</span>
+          </Eyebrow>
+          <div className="space-y-3">
+            <h1 className="font-display text-[clamp(4rem,11vw,10.5rem)] leading-[0.85] tracking-[-0.03em] text-ink lang-ta:text-[clamp(2.8rem,7vw,6.2rem)] lang-ta:leading-[1.15]">
+              <SplitText text={name} by="letters" immediate lang={locale} />
+            </h1>
+            <p className="font-display text-[clamp(1.6rem,3vw,2.6rem)] text-ink-soft italic lang-ta:not-italic">
+              {other} · {graha.sanskrit}
+            </p>
+          </div>
+          <p className="max-w-xl text-[1.15rem] leading-relaxed text-pretty text-ink-soft sm:text-[1.25rem]">
+            {pick(graha.summary, locale)}
+          </p>
+          <p className="flex items-center gap-4 border-t border-line pt-5 font-display text-2xl text-ink">
+            <span className="glyph text-3xl text-gold">{graha.glyph}</span>
+            {pick(graha.epithet, locale)}
+          </p>
+        </div>
+        <div className="order-1 lg:order-2 lg:col-span-6">
+          <GrahaStage
+            graha={graha.id}
+            label={name}
+            color={graha.visual.base}
+            hint={t('dragHint')}
+          />
+        </div>
+      </Container>
+
+      <Container size="wide">
+        <Reveal as="dl" stagger className="grid grid-cols-2 border-y border-line md:grid-cols-4">
+          {facts.map(([k, v]) => (
+            <div
+              key={k}
+              className="space-y-2 border-line py-6 pr-4 odd:border-r md:border-r md:pl-6 md:first:pl-0 md:[&:nth-child(4n)]:border-r-0 [&:nth-child(n+3)]:border-t md:[&:nth-child(n+3)]:border-t-0 md:[&:nth-child(n+5)]:border-t"
+            >
+              <dt className={label}>{k}</dt>
+              <dd className="font-display text-[1.65rem] leading-tight text-ink lang-ta:text-xl">
+                {v}
+              </dd>
+            </div>
+          ))}
+        </Reveal>
+      </Container>
+
+      <Container size="wide" className="grid gap-14 py-24 sm:py-32 lg:grid-cols-12">
+        <div className="lg:col-span-3">
+          <p className={`${label} lg:sticky lg:top-28`}>{t('story')}</p>
+        </div>
+        <Reveal className="space-y-7 lg:col-span-6">
+          {pick(graha.story, locale).map((p, i) => (
+            <p
+              key={i}
+              className={
+                i === 0
+                  ? 'font-display text-[clamp(1.6rem,2.4vw,2.2rem)] leading-[1.25] text-pretty text-ink lang-ta:text-[1.2rem] lang-ta:leading-[1.75]'
+                  : 'text-[1.15rem] leading-[1.75] text-pretty text-ink-soft'
+              }
+            >
+              {p}
+            </p>
+          ))}
+        </Reveal>
+        <aside className="space-y-5 lg:col-span-3">
+          <p className={label}>{t('signifies')}</p>
+          <ul className="border-t border-line">
+            {pick(graha.signifies, locale).map((s) => (
+              <li key={s} className="border-b border-line py-3 text-ink">
+                {s}
+              </li>
+            ))}
+          </ul>
         </aside>
       </Container>
 
-      <Container className="mt-20 space-y-10">
-        <OrnamentRule />
-        <nav className="flex items-center justify-between gap-4">
-          <Link href={`/grahas/${prev.id}`} className={buttonClasses({ variant: 'ghost' })}>
-            <ArrowLeft className="size-4" aria-hidden /> {pick(prev.name, locale)}
-          </Link>
-          <Link href="/grahas" className="hidden text-sm text-muted hover:text-gold sm:block">
-            {t('all')}
-          </Link>
-          <Link href={`/grahas/${next.id}`} className={buttonClasses({ variant: 'ghost' })}>
-            {pick(next.name, locale)} <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </nav>
+      <Container size="wide" className="space-y-16 pb-24">
+        <Reveal as="dl" stagger className="grid border-t border-line sm:grid-cols-2 lg:grid-cols-4">
+          {placements.map(([k, v]) => (
+            <div
+              key={k}
+              className="space-y-2 border-b border-line py-6 sm:pr-6 lg:border-r lg:border-b-0 lg:px-6 lg:first:pl-0 lg:last:border-r-0"
+            >
+              <dt className={label}>{k}</dt>
+              <dd className="font-display text-2xl text-ink lang-ta:text-xl">{v}</dd>
+            </div>
+          ))}
+        </Reveal>
+
+        <div className="grid gap-8 lg:grid-cols-12">
+          <p className={`${label} lg:col-span-3`}>{t('nakshatras')}</p>
+          <ul className="flex flex-wrap gap-x-10 gap-y-4 lg:col-span-9">
+            {graha.nakshatras.map((id) => (
+              <li
+                key={id}
+                className="font-display text-[clamp(1.8rem,3vw,2.8rem)] leading-none text-ink lang-ta:text-[1.6rem]"
+              >
+                {pick(getNakshatra(id).name, locale)}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <Reveal className="grid gap-8 rounded-[1.5rem] border border-line bg-surface p-8 sm:p-12 lg:grid-cols-12">
+          <p className={`${label} flex items-center gap-2 self-start lg:col-span-3`}>
+            <MapPin className="size-4 text-gold" aria-hidden /> {t('temple')}
+          </p>
+          <div className="space-y-4 lg:col-span-9">
+            <p className="font-display text-[clamp(2rem,3.6vw,3.2rem)] leading-[1.05] text-ink lang-ta:text-[1.8rem]">
+              {pick(graha.temple.name, locale)}
+            </p>
+            <p className="text-muted">{pick(graha.temple.place, locale)}</p>
+            <p className="max-w-2xl text-[1.1rem] leading-relaxed text-ink-soft">
+              {pick(graha.temple.note, locale)}
+            </p>
+            <Link
+              href={`/numbers/${graha.number}`}
+              className={buttonClasses({ variant: 'outline', size: 'sm', className: 'mt-2' })}
+            >
+              {t('numberLink', { n: graha.number })} <ArrowRight className="size-3.5" aria-hidden />
+            </Link>
+          </div>
+        </Reveal>
       </Container>
-    </>
+
+      <nav className="border-t border-line" aria-label={t('all')}>
+        <Container size="wide" className="grid sm:grid-cols-2">
+          {[
+            { g: prev, dir: 'prev' as const },
+            { g: next, dir: 'next' as const },
+          ].map(({ g, dir }) => (
+            <Link
+              key={dir}
+              href={`/grahas/${g.id}`}
+              className={`group flex items-center gap-6 py-10 sm:py-14 ${dir === 'next' ? 'border-t border-line sm:flex-row-reverse sm:border-t-0 sm:border-l sm:pl-10 sm:text-right' : 'sm:pr-10'}`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- static portrait */}
+              <img
+                src={`/portraits/${g.id}.webp`}
+                alt=""
+                loading="lazy"
+                className="size-20 object-contain transition-transform duration-700 ease-out-expo group-hover:scale-110 sm:size-28"
+              />
+              <span className="space-y-1">
+                <span
+                  className={`${label} flex items-center gap-2 ${dir === 'next' ? 'sm:justify-end' : ''}`}
+                >
+                  {dir === 'prev' && <ArrowLeft className="size-3.5" aria-hidden />}
+                  {String(g.number).padStart(2, '0')}
+                  {dir === 'next' && <ArrowRight className="size-3.5" aria-hidden />}
+                </span>
+                <span className="block font-display text-4xl text-ink lang-ta:text-3xl">
+                  {pick(g.name, locale)}
+                </span>
+              </span>
+            </Link>
+          ))}
+        </Container>
+      </nav>
+    </article>
   );
 }

@@ -6,14 +6,14 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
   interactive?: boolean;
 }
 
-/** Frosted panel used for results, tool tiles and side notes. */
+/** A solid, quiet panel: surface colour, hairline border. Never translucent over imagery. */
 export function Card({ as: Tag = 'div', interactive, className, ...props }: CardProps) {
   return (
     <Tag
       className={cn(
-        'glass relative overflow-hidden rounded-3xl p-6 sm:p-8',
+        'relative overflow-hidden rounded-[1.25rem] border border-line bg-surface p-6 sm:p-8',
         interactive &&
-          'transition-[border-color,transform,box-shadow] duration-500 ease-out-expo hover:-translate-y-1 hover:border-line-strong hover:shadow-[0_30px_80px_-40px_var(--nz-glow)]',
+          'transition-[border-color,background-color] duration-500 ease-out-expo hover:border-line-strong hover:bg-surface-strong',
         className,
       )}
       {...props}

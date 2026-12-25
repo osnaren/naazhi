@@ -2,13 +2,12 @@ import { getGraha, getNumber } from '@naazhi/content';
 import { isRootNumber, ROOT_NUMBERS } from '@naazhi/core';
 import { LOCALES, pick, type Locale } from '@naazhi/i18n';
 import { Reveal } from '@naazhi/motion';
-import { Badge, buttonClasses, Card, Container, OrnamentRule } from '@naazhi/ui';
+import { buttonClasses, Container, Eyebrow } from '@naazhi/ui';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { CosmosShot } from '@/components/cosmos/cosmos-shot';
-import { PageHeader } from '@/components/shared/page-header';
+import { GrahaStage } from '@/features/grahas/graha-stage';
 import { Link } from '@/i18n/navigation';
 import { breadcrumbs, JsonLd } from '@/lib/seo/json-ld';
 import { buildMetadata } from '@/lib/seo/metadata';
@@ -50,15 +49,23 @@ export default async function NumberPage({ params }: Props) {
   if (!value) notFound();
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'numbers' });
+  const g = await getTranslations({ locale, namespace: 'grahas' });
   const nav = await getTranslations({ locale, namespace: 'nav' });
   const content = getNumber(value);
   const graha = getGraha(content.graha);
   const prev = value === 1 ? 9 : value - 1;
   const next = value === 9 ? 1 : value + 1;
 
+  const label =
+    'font-mono text-[0.68rem] tracking-[0.2em] text-muted uppercase lang-ta:font-sans lang-ta:text-sm lang-ta:normal-case';
+  const columns = [
+    { k: t('keywords'), items: pick(content.keywords, locale) },
+    { k: t('strengths'), items: pick(content.strengths, locale) },
+    { k: t('challenges'), items: pick(content.challenges, locale) },
+  ];
+
   return (
-    <>
-      <CosmosShot shot="close" focus={graha.id} />
+    <article style={{ ['--graha' as string]: graha.visual.base }}>
       <JsonLd
         data={breadcrumbs(locale, [
           { name: nav('home'), path: '/' },
@@ -66,94 +73,126 @@ export default async function NumberPage({ params }: Props) {
           { name: String(value), path: `/numbers/${value}` },
         ])}
       />
-      <PageHeader
-        eyebrow={`${t('eyebrow')} · ${value}`}
-        title={pick(content.title, locale)}
-        lead={pick(content.summary, locale)}
-        locale={locale}
+      <Container
+        size="wide"
+        className="grid items-center gap-12 pt-28 pb-16 sm:pt-32 lg:grid-cols-12"
       >
-        <p className="flex items-center gap-3 text-ink-soft">
-          {t('ruledBy')}
-          <Link
-            href={`/grahas/${graha.id}`}
-            className="inline-flex items-center gap-2 text-gold hover:underline"
-          >
-            <span className="glyph">{graha.glyph}</span>
-            {pick(graha.name, locale)}
-          </Link>
-        </p>
-      </PageHeader>
+        <div className="space-y-8 lg:col-span-7">
+          <Eyebrow>
+            <Link href="/numbers" className="hover:text-ink">
+              {t('eyebrow')}
+            </Link>
+          </Eyebrow>
+          <div className="flex items-end gap-6 sm:gap-10">
+            <span
+              aria-hidden
+              className="font-display text-[clamp(9rem,22vw,18rem)] leading-[0.75] text-gold-bright tabular-nums"
+            >
+              {value}
+            </span>
+            <h1 className="pb-3 font-display text-[clamp(2.4rem,5vw,4.8rem)] leading-[0.95] text-balance text-ink lang-ta:text-[clamp(1.9rem,3.4vw,3.2rem)] lang-ta:leading-[1.25]">
+              <span className="sr-only">{value} · </span>
+              {pick(content.title, locale)}
+            </h1>
+          </div>
+          <p className="max-w-xl text-[1.15rem] leading-relaxed text-pretty text-ink-soft sm:text-[1.25rem]">
+            {pick(content.summary, locale)}
+          </p>
+          <p className="flex items-center gap-3 border-t border-line pt-5 text-ink-soft">
+            {t('ruledBy')}
+            <Link
+              href={`/grahas/${graha.id}`}
+              className="font-display text-2xl text-ink underline decoration-gold/50 underline-offset-4 hover:decoration-gold"
+            >
+              {pick(graha.name, locale)}
+            </Link>
+          </p>
+        </div>
+        <div className="lg:col-span-5">
+          <GrahaStage
+            graha={graha.id}
+            label={pick(graha.name, locale)}
+            color={graha.visual.base}
+            hint={g('dragHint')}
+          />
+        </div>
+      </Container>
 
-      <Container className="grid gap-8 lg:grid-cols-[1.5fr_1fr]">
-        <Reveal className="space-y-6">
-          <span
-            aria-hidden
-            className="block font-display text-[10rem] leading-none font-light text-gold/80 tabular-nums"
-          >
-            {value}
-          </span>
-          {pick(content.reading, locale).map((p, i) => (
-            <p key={i} className="text-lg leading-relaxed text-pretty text-ink-soft">
-              {p}
-            </p>
+      <Container size="wide" className="space-y-20 pb-24">
+        <Reveal stagger className="grid gap-10 border-t border-line pt-10 md:grid-cols-3">
+          {columns.map((col) => (
+            <div key={col.k} className="space-y-4">
+              <p className={label}>{col.k}</p>
+              <ul className="space-y-2">
+                {col.items.map((x) => (
+                  <li
+                    key={x}
+                    className="font-display text-2xl leading-snug text-ink lang-ta:text-lg"
+                  >
+                    {x}
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </Reveal>
-        <Reveal stagger className="space-y-5">
-          <Card className="space-y-3">
-            <h2 className="text-xs tracking-[0.2em] text-muted uppercase">{t('keywords')}</h2>
-            <ul className="flex flex-wrap gap-2">
-              {pick(content.keywords, locale).map((k) => (
-                <li key={k}>
-                  <Badge tone="muted" className="tracking-normal text-ink-soft normal-case">
-                    {k}
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-          </Card>
-          <Card className="space-y-3">
-            <h2 className="text-xs tracking-[0.2em] text-muted uppercase">{t('strengths')}</h2>
-            <ul className="space-y-1.5 text-ink-soft">
-              {pick(content.strengths, locale).map((s) => (
-                <li key={s}>· {s}</li>
-              ))}
-            </ul>
-          </Card>
-          <Card className="space-y-3">
-            <h2 className="text-xs tracking-[0.2em] text-muted uppercase">{t('challenges')}</h2>
-            <ul className="space-y-1.5 text-ink-soft">
-              {pick(content.challenges, locale).map((s) => (
-                <li key={s}>· {s}</li>
-              ))}
-            </ul>
-          </Card>
-          <Card className="space-y-3">
-            <h2 className="text-xs tracking-[0.2em] text-muted uppercase">{t('friendly')}</h2>
-            <p className="flex gap-3 font-display text-3xl text-gold">
+
+        <div className="grid gap-8 lg:grid-cols-12">
+          <p className={`${label} lg:col-span-3`}>{t('reading')}</p>
+          <Reveal className="space-y-6 lg:col-span-6">
+            {pick(content.reading, locale).map((p, i) => (
+              <p
+                key={i}
+                className={
+                  i === 0
+                    ? 'font-display text-[clamp(1.5rem,2.3vw,2.1rem)] leading-[1.25] text-pretty text-ink lang-ta:text-[1.3rem] lang-ta:leading-[1.7]'
+                    : 'text-[1.15rem] leading-[1.75] text-pretty text-ink-soft'
+                }
+              >
+                {p}
+              </p>
+            ))}
+          </Reveal>
+          <aside className="space-y-4 lg:col-span-3">
+            <p className={label}>{t('friendly')}</p>
+            <p className="flex gap-5 font-display text-5xl">
               {content.friendly.map((f) => (
-                <Link key={f} href={`/numbers/${f}`} className="hover:text-gold-bright">
+                <Link key={f} href={`/numbers/${f}`} className="text-ink hover:text-gold-bright">
                   {f}
                 </Link>
               ))}
             </p>
-          </Card>
-        </Reveal>
+          </aside>
+        </div>
       </Container>
 
-      <Container className="mt-20 space-y-10">
-        <OrnamentRule />
-        <nav className="flex flex-wrap items-center justify-between gap-4">
-          <Link href={`/numbers/${prev}`} className={buttonClasses({ variant: 'ghost' })}>
-            <ArrowLeft className="size-4" aria-hidden /> {prev}
+      <nav className="border-t border-line" aria-label={t('all')}>
+        <Container size="wide" className="flex items-center justify-between gap-4 py-10">
+          <Link
+            href={`/numbers/${prev}`}
+            className="group flex items-center gap-4 font-display text-5xl text-ink"
+          >
+            <ArrowLeft
+              className="size-5 text-muted transition-transform group-hover:-translate-x-1"
+              aria-hidden
+            />{' '}
+            {prev}
           </Link>
           <Link href="/numerology" className={buttonClasses()}>
-            {t('calculate')}
+            {t('calculate')} <ArrowRight className="size-4" aria-hidden />
           </Link>
-          <Link href={`/numbers/${next}`} className={buttonClasses({ variant: 'ghost' })}>
-            {next} <ArrowRight className="size-4" aria-hidden />
+          <Link
+            href={`/numbers/${next}`}
+            className="group flex items-center gap-4 font-display text-5xl text-ink"
+          >
+            {next}{' '}
+            <ArrowRight
+              className="size-5 text-muted transition-transform group-hover:translate-x-1"
+              aria-hidden
+            />
           </Link>
-        </nav>
-      </Container>
-    </>
+        </Container>
+      </nav>
+    </article>
   );
 }

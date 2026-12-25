@@ -15,12 +15,13 @@ export default async function Image({
 }: {
   params: Promise<{ locale: Locale; slug: string }>;
 }) {
-  const { locale, slug } = await params;
+  const { slug } = await params;
   const lesson = findLesson(slug) ?? LESSONS[0]!;
+  // Social cards are drawn by Satori, which cannot shape Tamil script (vowel signs land in
+  // the wrong place), so every card uses the English text plus the Tamil brand mark.
   return ogCard({
-    locale,
-    eyebrow: locale === 'ta' ? `பாடம் ${lesson.order}` : `Lesson ${lesson.order}`,
-    title: pick(lesson.title, locale),
-    subtitle: pick(lesson.description, locale),
+    eyebrow: `Lesson ${lesson.order}`,
+    title: pick(lesson.title, 'en'),
+    subtitle: pick(lesson.description, 'en'),
   });
 }

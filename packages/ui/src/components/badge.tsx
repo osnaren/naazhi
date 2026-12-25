@@ -15,7 +15,7 @@ export function Badge({ tone = 'gold', className, ...props }: BadgeProps) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[0.7rem] font-medium tracking-[0.14em] uppercase',
+        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[0.65rem] tracking-[0.14em] uppercase lang-ta:font-sans lang-ta:text-[0.75rem] lang-ta:normal-case',
         TONES[tone],
         className,
       )}

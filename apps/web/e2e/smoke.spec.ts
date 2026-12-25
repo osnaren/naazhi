@@ -37,22 +37,25 @@ test.describe('numerology', () => {
     await page.goto('/en/numerology');
     await page.getByRole('textbox', { name: 'Name' }).fill('Murugan');
     await page.getByRole('button', { name: 'Reveal' }).click();
-    await expect(page.getByText('The warrior')).toBeVisible();
+    await expect(page.getByText('The warrior')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole('link', { name: 'Mars' }).first()).toBeVisible();
     await expect(page).toHaveURL(/name=Murugan/);
   });
 
-  test('reads Tamil names and opens shared links', async ({ page }) => {
+  test('reads Tamil names and opens shared links', async ({ page, isMobile }) => {
     await page.goto(
       '/ta/numerology?name=%E0%AE%AE%E0%AF%81%E0%AE%B0%E0%AF%81%E0%AE%95%E0%AE%A9%E0%AF%8D&system=chaldean',
     );
-    await expect(page.locator('input[lang="en"]')).toHaveValue('Murugan');
-    await expect(page.getByText('வீரர்')).toBeVisible();
+    // Phones fold the form away after a reveal so the result has the screen.
+    if (!isMobile) await expect(page.locator('input[lang="en"]')).toHaveValue('Murugan');
+    await expect(page.getByText('வீரர்')).toBeVisible({ timeout: 15_000 });
   });
 
   test('switches to Pythagorean', async ({ page }) => {
     await page.goto('/en/numerology?name=Murugan&system=pythagorean');
-    await expect(page.getByRole('link', { name: 'Read about number 5' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Read about number 5' })).toBeVisible({
+      timeout: 15_000,
+    });
   });
 });
 

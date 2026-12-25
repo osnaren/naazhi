@@ -21,12 +21,12 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
 
   return (
     <HeaderShell>
-      <Container size="wide" className="flex h-18 items-center justify-between gap-6">
+      <Container size="wide" className="flex h-16 items-center justify-between gap-6 sm:h-18">
         <Link href="/" className="shrink-0 rounded-full" aria-label={brand('name')}>
           <Logo name={brand('name')} />
         </Link>
         <nav aria-label={t('primary')} className="hidden lg:block">
-          <ul className="flex items-center gap-1">
+          <ul className="flex items-center">
             {links.map((l) => (
               <li key={l.href}>
                 <NavLink href={l.href}>{l.label}</NavLink>

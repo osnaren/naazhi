@@ -5,57 +5,57 @@
 :root,
 [data-theme='night'] {
   color-scheme: dark;
-  --nz-bg: #05060f;
-  --nz-bg-deep: #020309;
-  --nz-surface: rgb(14 14 32 / 0.62);
-  --nz-surface-strong: rgb(16 16 36 / 0.9);
-  --nz-ink: #f4ede0;
-  --nz-ink-soft: #c9c2d6;
-  --nz-muted: #8e88a3;
-  --nz-line: rgb(232 194 122 / 0.16);
-  --nz-line-strong: rgb(232 194 122 / 0.38);
-  --nz-gold: #e8c27a;
-  --nz-gold-bright: #ffe2a3;
-  --nz-kungumam: #ef5a43;
-  --nz-indigo: #7c7ff0;
-  --nz-glow: rgb(232 194 122 / 0.35);
+  --nz-bg: #08080b;
+  --nz-bg-deep: #040406;
+  --nz-surface: #101014;
+  --nz-surface-strong: #16161b;
+  --nz-ink: #ede7d9;
+  --nz-ink-soft: #b8b1a2;
+  --nz-muted: #7d776b;
+  --nz-line: rgb(237 231 217 / 0.09);
+  --nz-line-strong: rgb(237 231 217 / 0.2);
+  --nz-gold: #d9a74c;
+  --nz-gold-bright: #f1d08c;
+  --nz-kungumam: #d9553d;
+  --nz-indigo: #8b8fe6;
+  --nz-glow: rgb(217 167 76 / 0.28);
   --nz-scene-opacity: 1;
 }
 
 [data-theme='dawn'] {
   color-scheme: light;
-  --nz-bg: #f6efe2;
-  --nz-bg-deep: #ede3cf;
-  --nz-surface: rgb(255 252 244 / 0.7);
-  --nz-surface-strong: rgb(255 252 244 / 0.92);
-  --nz-ink: #1b1730;
-  --nz-ink-soft: #3d3756;
-  --nz-muted: #6f6882;
-  --nz-line: rgb(122 84 20 / 0.18);
-  --nz-line-strong: rgb(122 84 20 / 0.4);
-  --nz-gold: #9a6a1a;
-  --nz-gold-bright: #7a4f0c;
-  --nz-kungumam: #c2412d;
+  --nz-bg: #f2ede3;
+  --nz-bg-deep: #e9e2d4;
+  --nz-surface: #faf7f0;
+  --nz-surface-strong: #ffffff;
+  --nz-ink: #17151c;
+  --nz-ink-soft: #3f3a45;
+  --nz-muted: #7a7366;
+  --nz-line: rgb(23 21 28 / 0.1);
+  --nz-line-strong: rgb(23 21 28 / 0.24);
+  --nz-gold: #9b6a17;
+  --nz-gold-bright: #7b5008;
+  --nz-kungumam: #b8402b;
   --nz-indigo: #4a4dc4;
-  --nz-glow: rgb(154 106 26 / 0.22);
-  --nz-scene-opacity: 0.55;
+  --nz-glow: rgb(155 106 23 / 0.2);
+  --nz-scene-opacity: 1;
 }
 
 [data-theme='temple'] {
   color-scheme: dark;
-  --nz-bg: #0d0604;
-  --nz-bg-deep: #060201;
-  --nz-surface: rgb(32 12 6 / 0.66);
-  --nz-surface-strong: rgb(36 14 7 / 0.92);
-  --nz-ink: #fff8e6;
-  --nz-ink-soft: #f1dfbd;
-  --nz-muted: #c4a782;
-  --nz-line: rgb(255 207 90 / 0.24);
-  --nz-line-strong: rgb(255 207 90 / 0.55);
-  --nz-gold: #ffcf5a;
-  --nz-gold-bright: #fff0b8;
+  --nz-bg: #110806;
+  --nz-bg-deep: #0a0403;
+  --nz-surface: #1a0d09;
+  --nz-surface-strong: #22110b;
+  --nz-ink: #fbf1dc;
+  --nz-ink-soft: #e2cfab;
+  --nz-muted: #a8906d;
+  --nz-line: rgb(255 207 90 / 0.13);
+  --nz-line-strong: rgb(255 207 90 / 0.32);
+  --nz-gold: #f2bf4e;
+  --nz-gold-bright: #ffe39a;
   --nz-kungumam: #ff5b3d;
   --nz-indigo: #ff9a5a;
-  --nz-glow: rgb(255 207 90 / 0.45);
-  --nz-scene-opacity: 0.9;
+  --nz-glow: rgb(242 191 78 / 0.35);
+  --nz-scene-opacity: 1;
 }

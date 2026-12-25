@@ -16,17 +16,17 @@ export default async function Image({
 }: {
   params: Promise<{ locale: Locale; n: string }>;
 }) {
-  const { locale, n } = await params;
+  const { n } = await params;
   const value = Number(n);
   const safe = isRootNumber(value) ? value : 1;
   const content = getNumber(safe);
   const graha = getGraha(content.graha);
+  // Social cards are drawn by Satori, which cannot shape Tamil script (vowel signs land in
+  // the wrong place), so every card uses the English text plus the Tamil brand mark.
   return ogCard({
-    locale,
-    eyebrow: `${locale === 'ta' ? 'எண்' : 'Number'} ${safe} · ${pick(graha.name, locale)}`,
-    title: pick(content.title, locale),
-    subtitle: pick(content.summary, locale),
-    mark: String(safe),
-    accent: graha.visual.glow,
+    eyebrow: `Number ${safe} · ${pick(graha.name, 'en')}`,
+    title: pick(content.title, 'en'),
+    subtitle: pick(content.summary, 'en'),
+    planet: graha.id,
   });
 }

@@ -10,7 +10,7 @@ This repository started as a three-file numerology calculator. It is now a pnpm 
 
 - **Name numerology** in Chaldean (the original app's table, still the default) and Pythagorean, with Tamil-script names converted before counting, birth and destiny numbers, history on the device and shareable links.
 - **The nine grahas**, **numbers 1 to 9** and **five lessons**, all in English and Tamil.
-- A **WebGL navagraha mandala** behind every page: shader-drawn planets, Rahu and Kethu as eclipse rings, the 27 nakshatras on the zodiac ring, driven by scroll.
+- **Near-photographic grahas** in WebGL: our own baked planet surfaces, a living Sun, Rahu as a total eclipse and Kethu as a blood moon, each in its own instrument-ring frame, all drawn by one shared canvas. Still portraits stand in before WebGL starts or where it is missing.
 - **Sound** made live with the Web Audio API (off by default), **haptics** on Android, three **themes**, reduced-motion support.
 - **SEO**: locale-prefixed routes, hreflang, canonical URLs, JSON-LD, sitemap, robots, manifest and generated Open Graph images in both scripts.
 

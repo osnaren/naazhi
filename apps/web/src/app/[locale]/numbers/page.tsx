@@ -1,10 +1,9 @@
 import { getGraha, NUMBERS } from '@naazhi/content';
 import { pick, type Locale } from '@naazhi/i18n';
 import { Reveal } from '@naazhi/motion';
-import { Card, Container } from '@naazhi/ui';
+import { Container } from '@naazhi/ui';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { CosmosShot } from '@/components/cosmos/cosmos-shot';
 import { PageHeader } from '@/components/shared/page-header';
 import { Link } from '@/i18n/navigation';
 import { breadcrumbs, JsonLd } from '@/lib/seo/json-ld';
@@ -26,7 +25,6 @@ export default async function NumbersPage({ params }: Props) {
 
   return (
     <>
-      <CosmosShot shot="grahas" />
       <JsonLd
         data={breadcrumbs(locale, [
           { name: nav('home'), path: '/' },
@@ -34,32 +32,39 @@ export default async function NumbersPage({ params }: Props) {
         ])}
       />
       <PageHeader eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} locale={locale} />
-      <Container size="wide">
-        <Reveal stagger as="ul" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <Container size="wide" className="pb-24">
+        <Reveal stagger as="ol" className="grid border-t border-line sm:grid-cols-2 lg:grid-cols-3">
           {NUMBERS.map((n) => {
             const graha = getGraha(n.graha);
             return (
-              <li key={n.n}>
-                <Link href={`/numbers/${n.n}`} className="group block h-full rounded-3xl">
-                  <Card interactive className="flex h-full items-start gap-6">
-                    <span className="font-display text-7xl leading-none font-light text-gold tabular-nums">
-                      {n.n}
+              <li
+                key={n.n}
+                className="border-b border-line sm:odd:border-r lg:border-r lg:odd:border-r lg:[&:nth-child(3n)]:border-r-0"
+              >
+                <Link href={`/numbers/${n.n}`} className="group flex h-full gap-6 p-6 sm:p-8">
+                  <span className="font-display text-[6.5rem] leading-[0.8] text-ink/80 tabular-nums transition-colors duration-500 group-hover:text-gold-bright">
+                    {n.n}
+                  </span>
+                  <span className="space-y-3 pt-1">
+                    <span className="block font-display text-2xl leading-tight text-ink lang-ta:text-xl">
+                      {pick(n.title, locale)}
                     </span>
-                    <span className="space-y-2">
-                      <span className="block font-display text-2xl text-ink">
-                        {pick(n.title, locale)}
-                      </span>
-                      <span className="flex items-center gap-2 text-sm text-muted">
-                        <span className="glyph" style={{ color: graha.visual.glow }}>
-                          {graha.glyph}
-                        </span>
+                    <span className="flex items-center gap-3">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- static portrait */}
+                      <img
+                        src={`/portraits/${graha.id}.webp`}
+                        alt=""
+                        loading="lazy"
+                        className="size-7 object-contain"
+                      />
+                      <span className="font-mono text-[0.68rem] tracking-[0.18em] text-muted uppercase lang-ta:font-sans lang-ta:text-sm lang-ta:normal-case">
                         {pick(graha.name, locale)}
                       </span>
-                      <span className="block text-sm leading-relaxed text-ink-soft">
-                        {pick(n.summary, locale)}
-                      </span>
                     </span>
-                  </Card>
+                    <span className="block text-sm leading-relaxed text-ink-soft">
+                      {pick(n.summary, locale)}
+                    </span>
+                  </span>
                 </Link>
               </li>
             );

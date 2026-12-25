@@ -20,7 +20,7 @@ Naazhi is a pnpm workspace orchestrated by Turborepo. Every package is TypeScrip
 | `@naazhi/i18n`       | Interface messages as next-intl JSON (`messages/en.json`, `ta.json`), Tamil numerals            |
 | `@naazhi/ui`         | Theme variables, Tailwind v4 tokens, accessible components, kolam ornaments                     |
 | `@naazhi/motion`     | GSAP setup, Lenis smooth scroll, `SplitText` (grapheme-safe for Tamil), haptics, reduced motion |
-| `@naazhi/three`      | The R3F sky: shader planets, Sun, starfield, nebula, zodiac ring, camera rig, shared store      |
+| `@naazhi/three`      | One shared R3F canvas and `PlanetView` windows into it: textured planets, Sun, eclipse, rings   |
 | `@naazhi/audio`      | Procedural Web Audio: tanpura drone, pads, temple bells, interface cues                         |
 | `@naazhi/config`     | Shared `tsconfig` presets and ESLint configs                                                    |
 
@@ -30,7 +30,7 @@ Naazhi is a pnpm workspace orchestrated by Turborepo. Every package is TypeScrip
 apps/web/src
   app/[locale]/        routes, metadata, Open Graph images (all statically generated)
   app/sitemap.ts       every page in every language with hreflang alternates
-  components/          layout, cosmos background, shared pieces, providers
+  components/          layout, stage (canvas host, Planet, Dial), shared pieces, providers
   features/<tool>/     client islands per tool (numerology, home chapters)
   i18n/                next-intl routing, request config, navigation helpers
   lib/seo, lib/og      metadata builder, JSON-LD, Open Graph card and fonts
@@ -61,7 +61,7 @@ Interface strings are separate: `packages/i18n/messages/<locale>.json`, the stan
 
 ## Languages
 
-Routes are always prefixed (`/en`, `/ta`). The proxy picks a language on the first visit and a cookie remembers the choice; the switch keeps the current page. Fonts: Fraunces and Inter for Latin, Noto Serif Tamil and Noto Sans Tamil for Tamil, with the Tamil family first on Tamil pages. Tamil text is never letter-spaced, and text animations split by grapheme so syllables never break.
+Routes are always prefixed (`/en`, `/ta`). The proxy picks a language on the first visit and a cookie remembers the choice; the switch keeps the current page. Fonts: Instrument Serif, Geist and Geist Mono for Latin, Noto Serif Tamil and Noto Sans Tamil for Tamil, with the Tamil family first on Tamil pages. Tamil text is never letter-spaced, and text animations split by grapheme so syllables never break.
 
 ## Themes
 
@@ -69,7 +69,9 @@ Themes are blocks of CSS variables on `data-theme` (`packages/ui/src/styles/them
 
 ## Motion, 3D, sound and haptics
 
-- The sky is one `<Canvas>` fixed behind every page, loaded after the page is idle. Pages frame it with `<CosmosShot shot="..." focus="..." />`; the home page drives it from scroll with `data-shot` sections. It steps down resolution and drops post effects on slow devices, and falls back to a painted sky without WebGL.
+- There is one WebGL `<Canvas>` for the whole site (`StageHost`, mounted after the page is idle). Every `<Planet graha="..." />` is a DOM box that draws into it through drei's `View` (a scissor rectangle that follows the element), so a page can show several planets with one GPU context. The canvas sits above page content but below the header; views only draw inside their own boxes, and the design rule is that a planet box never holds text.
+- Planet surfaces are original procedural maps baked offline by `tools/planet-textures` into `apps/web/public/textures/planets`. The Sun, Rahu (a total eclipse) and Kethu (a blood moon) are shaders. Looks per graha live in `packages/three/src/looks.ts`.
+- `pnpm --filter web portraits` photographs each graha from the live scene into `public/portraits/*.webp`. Those stills show instantly before WebGL starts, stand in where WebGL is missing, fill lists and thumbnails, and appear on the social cards.
 - Every surface is generated on the GPU from noise, so nothing is a low-resolution texture.
 - `useFeedback()` pairs a sound cue with a haptic pattern. Sound is off until the person turns it on; haptics use the Vibration API (Android).
 - Reduced motion (system or in-app) turns off smooth scrolling and text animations and slows the sky almost to a stop.

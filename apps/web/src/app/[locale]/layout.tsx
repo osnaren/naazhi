@@ -3,29 +3,41 @@ import { Analytics } from '@vercel/analytics/next';
 import type { Metadata, Viewport } from 'next';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { Fraunces, Inter, Noto_Sans_Tamil, Noto_Serif_Tamil } from 'next/font/google';
+import {
+  Geist,
+  Geist_Mono,
+  Instrument_Serif,
+  Noto_Sans_Tamil,
+  Noto_Serif_Tamil,
+} from 'next/font/google';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { CosmosBackground } from '@/components/cosmos/cosmos-background';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { AppProviders } from '@/components/providers/app-providers';
+import { StageHost } from '@/components/stage/stage-host';
 import { SITE } from '@/config/site';
 import { routing } from '@/i18n/routing';
 import { buildMetadata } from '@/lib/seo/metadata';
 import '../globals.css';
 
-const fraunces = Fraunces({
+const instrument = Instrument_Serif({
   subsets: ['latin'],
-  variable: '--font-fraunces',
-  axes: ['SOFT', 'opsz'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  variable: '--font-instrument',
   display: 'swap',
 });
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' });
+const geistMono = Geist_Mono({
+  subsets: ['latin'],
+  variable: '--font-geist-mono',
+  display: 'swap',
+});
 const notoSerifTamil = Noto_Serif_Tamil({
   subsets: ['tamil'],
   variable: '--font-noto-serif-tamil',
-  weight: ['300', '400', '500'],
+  weight: ['400', '500'],
   display: 'swap',
 });
 const notoSansTamil = Noto_Sans_Tamil({
@@ -104,7 +116,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${fraunces.variable} ${inter.variable} ${notoSerifTamil.variable} ${notoSansTamil.variable}`}
+      className={`${instrument.variable} ${geist.variable} ${geistMono.variable} ${notoSerifTamil.variable} ${notoSansTamil.variable}`}
     >
       <body className="grain">
         <NextIntlClientProvider>
@@ -115,12 +127,14 @@ export default async function LocaleLayout({
             >
               {t('skip')}
             </a>
-            <CosmosBackground />
+            <StageHost />
             <SiteHeader locale={locale as Locale} />
-            <main id="main" className="relative">
+            <main id="main" className="relative z-[1]">
               {children}
             </main>
-            <SiteFooter locale={locale as Locale} />
+            <div className="relative z-[1]">
+              <SiteFooter locale={locale as Locale} />
+            </div>
           </AppProviders>
         </NextIntlClientProvider>
         <Analytics />

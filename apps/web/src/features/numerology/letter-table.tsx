@@ -22,8 +22,8 @@ export function LetterTable({
   return (
     <div className="space-y-4">
       <div className="space-y-1">
-        <h3 className="font-display text-2xl text-ink">{pick(system.name, locale)}</h3>
-        <p className="text-sm leading-relaxed text-ink-soft">{pick(system.description, locale)}</p>
+        <h3 className="font-display text-3xl text-ink">{pick(system.name, locale)}</h3>
+        <p className="max-w-xl leading-relaxed text-ink-soft">{pick(system.description, locale)}</p>
       </div>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(3.25rem,1fr))] gap-1.5">
         {values.map((v) => (
@@ -32,13 +32,16 @@ export function LetterTable({
               <span
                 key={l}
                 className={cn(
-                  'flex flex-col items-center rounded-lg border py-1.5 transition-colors duration-500',
-                  used.has(l) ? 'border-gold/60 bg-gold/10 text-ink' : 'border-line text-ink-soft',
+                  'flex flex-col items-center bg-bg py-3 transition-colors duration-500',
+                  used.has(l) ? 'bg-surface-strong text-ink' : 'text-ink-soft',
                 )}
               >
-                <span className="font-display text-base">{l}</span>
+                <span className="font-display text-xl">{l}</span>
                 <span
-                  className={cn('text-xs tabular-nums', used.has(l) ? 'text-gold' : 'text-muted')}
+                  className={cn(
+                    'font-mono text-xs tabular-nums',
+                    used.has(l) ? 'text-gold-bright' : 'text-muted',
+                  )}
                 >
                   {fmt(v)}
                 </span>

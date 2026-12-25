@@ -2,9 +2,9 @@ import type { Locale } from '@naazhi/i18n';
 import { Container } from '@naazhi/ui';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { CosmosShot } from '@/components/cosmos/cosmos-shot';
-import { PageHeader } from '@/components/shared/page-header';
 import { NumerologyTool } from '@/features/numerology/numerology-tool';
+import { grahaCards } from '@/lib/content/graha-cards';
+import { numberCards } from '@/lib/content/number-cards';
 import { breadcrumbs, JsonLd } from '@/lib/seo/json-ld';
 import { buildMetadata, localizedUrl } from '@/lib/seo/metadata';
 
@@ -24,7 +24,6 @@ export default async function NumerologyPage({ params }: Props) {
 
   return (
     <>
-      <CosmosShot shot="calm" />
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -44,9 +43,8 @@ export default async function NumerologyPage({ params }: Props) {
           { name: nav('numerology'), path: '/numerology' },
         ])}
       />
-      <PageHeader eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} locale={locale} />
-      <Container size="wide">
-        <NumerologyTool />
+      <Container size="wide" className="pt-24 sm:pt-28">
+        <NumerologyTool grahas={grahaCards(locale)} numbers={numberCards(locale)} />
       </Container>
     </>
   );

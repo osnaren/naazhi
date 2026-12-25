@@ -23,8 +23,11 @@ const config: NextConfig = {
     '@naazhi/three',
     '@naazhi/ui',
   ],
+  // Next writes AGENTS.md files in dev unless told not to; the repo keeps its own docs.
+  agentRules: false,
   experimental: {
     optimizePackageImports: ['@react-three/drei', 'gsap'],
+    agentUpgrade: false,
   },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];

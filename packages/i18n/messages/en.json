@@ -100,6 +100,21 @@
     "closing": {
       "title": "Why “Naazhi”?",
       "cta": "See what is coming"
+    },
+    "shadow": "Shadow graha",
+    "stats": {
+      "grahas": {
+        "label": "Grahas",
+        "value": "9"
+      },
+      "rasis": {
+        "label": "Rasis",
+        "value": "12"
+      },
+      "stars": {
+        "label": "Nakshatras",
+        "value": "27"
+      }
     }
   },
   "numerology": {
@@ -107,7 +122,7 @@
     "title": "What number does your name carry?",
     "lead": "Type a name in English or Tamil. Every letter is counted in front of you, then reduced to the root number and its graha.",
     "nameLabel": "Name",
-    "namePlaceholder": "Type a name, e.g. Murugan or முருகன்",
+    "namePlaceholder": "e.g. Murugan",
     "dateLabel": "Date of birth (optional)",
     "systemLabel": "System",
     "submit": "Reveal",
@@ -138,7 +153,10 @@
     "copied": "Link copied",
     "shareText": "{name} carries the number {n}, ruled by {graha}. Find yours on Naazhi.",
     "systemsTitle": "Two ways to count",
-    "note": "Numerology is a tradition of reading, not a prediction. Enjoy it as a lens on a name."
+    "note": "Numerology is a tradition of reading, not a prediction. Enjoy it as a lens on a name.",
+    "liveTotal": "As you type",
+    "stageIdle": "Your graha rises here",
+    "edit": "Change"
   },
   "numbers": {
     "eyebrow": "Numbers 1 to 9",
@@ -150,7 +168,8 @@
     "friendly": "Friendly numbers",
     "ruledBy": "Ruled by",
     "calculate": "Find your number",
-    "all": "All numbers"
+    "all": "All numbers",
+    "reading": "What it says"
   },
   "grahas": {
     "eyebrow": "Navagraham",
@@ -176,7 +195,11 @@
     "years": "{n} years",
     "temple": "Navagraha temple",
     "all": "All grahas",
-    "viewInSky": "See it in the sky"
+    "viewInSky": "See it in the sky",
+    "dragHint": "Drag to turn",
+    "story": "The story",
+    "numberLink": "The number {n}",
+    "readMore": "Read the full story"
   },
   "learn": {
     "eyebrow": "Learn",
@@ -186,7 +209,8 @@
     "faq": "Questions people ask",
     "next": "Next lesson",
     "all": "All lessons",
-    "lesson": "Lesson {n}"
+    "lesson": "Lesson {n}",
+    "contents": "In this lesson"
   },
   "roadmap": {
     "eyebrow": "Roadmap",

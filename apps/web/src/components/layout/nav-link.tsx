@@ -24,13 +24,19 @@ export function NavLink({
       onClick={() => feedback.play('tap')}
       onPointerEnter={() => feedback.play('hover')}
       className={cn(
-        'relative rounded-full px-4 py-2 text-sm transition-colors duration-300',
-        active ? 'text-gold' : 'text-ink-soft hover:text-ink',
+        'relative inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-[0.9rem] transition-colors duration-300',
+        active ? 'text-ink' : 'text-ink-soft hover:text-ink',
         className,
       )}
     >
+      <span
+        aria-hidden
+        className={cn(
+          'size-1 rounded-full bg-gold transition-[opacity,transform] duration-500 ease-out-expo',
+          active ? 'scale-100 opacity-100' : 'scale-0 opacity-0',
+        )}
+      />
       {children}
-      {active && <span className="absolute inset-x-4 -bottom-0.5 h-px bg-gold/70" aria-hidden />}
     </Link>
   );
 }

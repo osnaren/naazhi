@@ -32,7 +32,7 @@ export function LocaleSwitch({ className }: { className?: string }) {
       role="group"
       aria-label={t('language')}
       className={cn(
-        'inline-flex rounded-full border border-line p-0.5 text-xs',
+        'inline-flex items-center rounded-full border border-line p-0.5 text-[0.8rem]',
         pending && 'opacity-60',
         className,
       )}
@@ -45,8 +45,8 @@ export function LocaleSwitch({ className }: { className?: string }) {
           aria-pressed={l === locale}
           onClick={() => change(l)}
           className={cn(
-            'rounded-full px-3 py-1.5 font-medium transition-colors duration-300',
-            l === locale ? 'bg-gold text-bg' : 'text-ink-soft hover:text-ink',
+            'rounded-full px-3 py-1 transition-colors duration-300',
+            l === locale ? 'bg-ink text-bg' : 'text-ink-soft hover:text-ink',
           )}
         >
           {LOCALE_LABELS[l].native}

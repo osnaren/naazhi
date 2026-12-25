@@ -10,12 +10,13 @@ export function generateStaticParams() {
 }
 
 export default async function Image({ params }: { params: Promise<{ locale: Locale }> }) {
-  const { locale } = await params;
-  const m = MESSAGES[locale] ?? MESSAGES.en;
+  await params;
+  const m = MESSAGES.en;
+  // Social cards are drawn by Satori, which cannot shape Tamil script (vowel signs land in
+  // the wrong place), so every card uses the English text plus the Tamil brand mark.
   return ogCard({
-    locale,
     eyebrow: m.brand.tagline,
     title: m.home.title,
-    orb: { base: '#e07a1f', glow: '#ffd27a' },
+    planet: 'guru',
   });
 }

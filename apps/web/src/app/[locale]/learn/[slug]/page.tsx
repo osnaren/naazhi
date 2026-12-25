@@ -1,12 +1,11 @@
 import { findLesson, LESSONS } from '@naazhi/content';
 import { LOCALES, pick, type Locale } from '@naazhi/i18n';
 import { Reveal } from '@naazhi/motion';
-import { buttonClasses, Card, Container, OrnamentRule } from '@naazhi/ui';
+import { Container } from '@naazhi/ui';
 import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { CosmosShot } from '@/components/cosmos/cosmos-shot';
 import { PageHeader } from '@/components/shared/page-header';
 import { SITE } from '@/config/site';
 import { Link } from '@/i18n/navigation';
@@ -52,7 +51,6 @@ export default async function LessonPage({ params }: Props) {
 
   return (
     <>
-      <CosmosShot shot="calm" />
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -95,61 +93,92 @@ export default async function LessonPage({ params }: Props) {
         lead={pick(lesson.description, locale)}
         locale={locale}
       />
-      <Container size="prose" as="article" className="space-y-14">
-        {lesson.sections.map((section, i) => {
-          const heading = pick(section.heading, locale);
-          return (
-            <Reveal
-              as="section"
-              key={i}
-              aria-labelledby={slugify(pick(section.heading, 'en'), i)}
-              className="space-y-5"
-            >
-              <h2
-                id={slugify(pick(section.heading, 'en'), i)}
-                className="font-display text-3xl leading-tight text-ink sm:text-4xl"
+      <Container size="wide" className="grid gap-12 pb-24 lg:grid-cols-12">
+        <nav aria-label={t('contents')} className="hidden lg:col-span-3 lg:block">
+          <ol className="sticky top-28 space-y-3 border-l border-line pl-5">
+            {lesson.sections.map((section, i) => (
+              <li key={i}>
+                <a
+                  href={`#${slugify(pick(section.heading, 'en'), i)}`}
+                  className="flex gap-3 text-sm text-ink-soft transition-colors hover:text-ink"
+                >
+                  <span className="font-mono text-xs text-muted">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  {pick(section.heading, locale)}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <article className="space-y-16 lg:col-span-7">
+          {lesson.sections.map((section, i) => {
+            const id = slugify(pick(section.heading, 'en'), i);
+            return (
+              <Reveal
+                as="section"
+                key={i}
+                aria-labelledby={id}
+                className="scroll-mt-28 space-y-6"
+                id={`s-${id}`}
               >
-                {heading}
+                <p className="font-mono text-xs text-gold">{String(i + 1).padStart(2, '0')}</p>
+                <h2
+                  id={id}
+                  className="scroll-mt-28 font-display text-[clamp(2rem,3.4vw,3rem)] leading-[1.05] text-ink lang-ta:text-[1.8rem] lang-ta:leading-snug"
+                >
+                  {pick(section.heading, locale)}
+                </h2>
+                {pick(section.body, locale).map((p, j) => (
+                  <p key={j} className="text-[1.15rem] leading-[1.8] text-pretty text-ink-soft">
+                    {p}
+                  </p>
+                ))}
+              </Reveal>
+            );
+          })}
+
+          {lesson.faq.length > 0 && (
+            <section className="space-y-6 border-t border-line pt-12">
+              <h2 className="font-display text-[clamp(2rem,3.4vw,3rem)] leading-tight text-ink">
+                {t('faq')}
               </h2>
-              {pick(section.body, locale).map((p, j) => (
-                <p key={j} className="text-lg leading-[1.8] text-pretty text-ink-soft">
-                  {p}
-                </p>
-              ))}
-            </Reveal>
-          );
-        })}
-
-        {lesson.faq.length > 0 && (
-          <section className="space-y-5">
-            <h2 className="font-display text-3xl text-ink">{t('faq')}</h2>
-            <div className="space-y-3">
-              {lesson.faq.map((f, i) => (
-                <details key={i} className="group glass rounded-2xl p-5 open:border-line-strong">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg text-ink">
-                    {pick(f.q, locale)}
-                    <span className="text-gold transition-transform duration-300 group-open:rotate-45">
-                      +
-                    </span>
-                  </summary>
-                  <p className="mt-3 leading-relaxed text-ink-soft">{pick(f.a, locale)}</p>
-                </details>
-              ))}
-            </div>
-          </section>
-        )}
-
-        <OrnamentRule />
-        <Card className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-          <span>
-            <span className="block text-xs tracking-[0.2em] text-muted uppercase">{t('next')}</span>
-            <span className="block font-display text-2xl text-ink">{pick(next.title, locale)}</span>
-          </span>
-          <Link href={`/learn/${next.slug}`} className={buttonClasses()}>
-            {t('next')} <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </Card>
+              <div className="border-t border-line">
+                {lesson.faq.map((f, i) => (
+                  <details key={i} className="group border-b border-line py-5">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-display text-2xl text-ink lang-ta:text-lg">
+                      {pick(f.q, locale)}
+                      <span className="text-2xl text-gold transition-transform duration-500 group-open:rotate-45">
+                        +
+                      </span>
+                    </summary>
+                    <p className="mt-4 max-w-2xl leading-relaxed text-ink-soft">
+                      {pick(f.a, locale)}
+                    </p>
+                  </details>
+                ))}
+              </div>
+            </section>
+          )}
+        </article>
       </Container>
+
+      <nav className="border-t border-line" aria-label={t('next')}>
+        <Container size="wide">
+          <Link href={`/learn/${next.slug}`} className="group flex flex-col gap-3 py-14 sm:py-20">
+            <span className="font-mono text-[0.68rem] tracking-[0.2em] text-muted uppercase lang-ta:font-sans lang-ta:text-sm lang-ta:normal-case">
+              {t('next')} · {String(next.order).padStart(2, '0')}
+            </span>
+            <span className="flex items-center gap-5 font-display text-[clamp(2.2rem,5vw,4.5rem)] leading-[1] text-ink lang-ta:text-[clamp(1.7rem,3.4vw,3rem)]">
+              {pick(next.title, locale)}
+              <ArrowRight
+                className="size-8 shrink-0 text-gold transition-transform duration-500 group-hover:translate-x-2"
+                aria-hidden
+              />
+            </span>
+          </Link>
+        </Container>
+      </nav>
     </>
   );
 }

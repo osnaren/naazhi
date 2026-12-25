@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "portraits": "node scripts/capture-portraits.mjs"
   },
   "dependencies": {
     "@naazhi/audio": "workspace:*",
@@ -27,6 +28,7 @@
     "next-themes": "^0.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
     "zustand": "^5.1.1"
   },
   "devDependencies": {

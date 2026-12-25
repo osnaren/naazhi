@@ -5,8 +5,9 @@ export function Eyebrow({ className, ...props }: HTMLAttributes<HTMLParagraphEle
   return (
     <p
       className={cn(
-        'flex items-center gap-3 text-xs font-medium tracking-[0.28em] text-gold uppercase',
-        'before:h-px before:w-8 before:bg-gold/60',
+        'flex items-center gap-3 font-mono text-[0.7rem] tracking-[0.2em] text-muted uppercase',
+        'before:size-1.5 before:rounded-full before:bg-gold',
+        'lang-ta:font-sans lang-ta:text-[0.8rem] lang-ta:normal-case',
         className,
       )}
       {...props}
@@ -20,17 +21,17 @@ export interface HeadingProps extends HTMLAttributes<HTMLHeadingElement> {
 }
 
 const HEADING_SIZES = {
-  hero: 'text-[clamp(3rem,9vw,8.5rem)] leading-[0.92] tracking-[-0.03em] lang-ta:text-[clamp(2.4rem,7vw,6.5rem)]',
-  xl: 'text-[clamp(2.25rem,5vw,4.5rem)] leading-[1] tracking-[-0.02em]',
-  lg: 'text-[clamp(1.75rem,3.2vw,2.75rem)] leading-[1.1] tracking-[-0.01em]',
-  md: 'text-2xl leading-tight',
+  hero: 'text-[clamp(3.4rem,9.5vw,9.5rem)] leading-[0.9] tracking-[-0.025em] lang-ta:text-[clamp(2.3rem,6vw,5.6rem)] lang-ta:leading-[1.15]',
+  xl: 'text-[clamp(2.6rem,6vw,5.5rem)] leading-[0.95] tracking-[-0.02em] lang-ta:text-[clamp(2rem,4.4vw,3.8rem)] lang-ta:leading-[1.2]',
+  lg: 'text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.02] tracking-[-0.015em] lang-ta:text-[clamp(1.6rem,2.8vw,2.5rem)] lang-ta:leading-[1.3]',
+  md: 'text-[1.75rem] leading-tight lang-ta:text-[1.4rem] lang-ta:leading-snug',
 } as const;
 
 export function Heading({ as: Tag = 'h2', size = 'lg', className, ...props }: HeadingProps) {
   return (
     <Tag
       className={cn(
-        'font-display font-light text-balance text-ink',
+        'font-display font-normal text-balance text-ink',
         HEADING_SIZES[size],
         className,
       )}
@@ -43,7 +44,7 @@ export function Lead({ className, ...props }: HTMLAttributes<HTMLParagraphElemen
   return (
     <p
       className={cn(
-        'max-w-2xl text-lg leading-relaxed text-pretty text-ink-soft sm:text-xl',
+        'max-w-2xl text-[1.1rem] leading-relaxed text-pretty text-ink-soft sm:text-[1.25rem] lang-ta:text-[1.05rem]',
         className,
       )}
       {...props}

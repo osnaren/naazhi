@@ -5,49 +5,13 @@
 @source '../../../../packages/ui/src';
 @source '../../../../packages/motion/src';
 
-/* Painted sky shown before (or instead of) the 3D scene. */
-.cosmos-fallback {
-  background:
-    radial-gradient(ellipse 60% 50% at 70% 35%, rgb(124 127 240 / 0.18), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 20% 80%, rgb(232 194 122 / 0.1), transparent 70%),
-    radial-gradient(circle at 50% 50%, var(--nz-bg) 0%, var(--nz-bg-deep) 100%);
-}
-
-/* Keeps text readable over the sky: darker at the edges and the bottom. */
-.cosmos-veil {
-  background:
-    linear-gradient(
-      180deg,
-      transparent 0%,
-      transparent 55%,
-      color-mix(in oklab, var(--nz-bg) 70%, transparent) 100%
-    ),
-    radial-gradient(
-      ellipse 120% 90% at 50% 40%,
-      transparent 40%,
-      color-mix(in oklab, var(--nz-bg) 55%, transparent) 100%
-    );
-}
-
-/* Reading pages dim the sky a little more than the home page. */
-.cosmos-veil-strong {
-  background-color: color-mix(in oklab, var(--nz-bg) 48%, transparent);
-}
-
-[data-theme='dawn'] .cosmos-veil {
-  background: color-mix(in oklab, var(--nz-bg) 55%, transparent);
-}
-
-.cosmos-fade-in {
-  animation: cosmos-in 2.4s var(--ease-out-expo) both;
-}
-
-@keyframes cosmos-in {
-  from {
-    opacity: 0;
-    filter: blur(12px);
-    transform: scale(1.04);
-  }
+/* A soft wash of colour behind a planet's frame, tinted by the page's graha. */
+.planet-wash {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--graha, var(--nz-gold)) 16%, transparent),
+    transparent
+  );
 }
 
 /* Kolam strokes draw themselves when .is-drawn is added. */
@@ -65,4 +29,12 @@
 html[data-motion='reduced'] .kolam-draw path,
 html[data-motion='reduced'] .kolam-draw circle[pathLength] {
   stroke-dashoffset: 0;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(6px);
+  }
 }

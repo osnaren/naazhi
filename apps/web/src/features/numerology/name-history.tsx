@@ -13,7 +13,9 @@ export function NameHistory({ onPick }: { onPick: (entry: HistoryEntry) => void 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-xs tracking-[0.22em] text-muted uppercase">{t('history')}</h3>
+        <h3 className="font-mono text-[0.68rem] tracking-[0.2em] text-muted uppercase lang-ta:font-sans lang-ta:text-sm lang-ta:normal-case">
+          {t('history')}
+        </h3>
         {entries.length > 0 && (
           <button type="button" onClick={clear} className="text-xs text-muted hover:text-kungumam">
             {t('clearHistory')}
@@ -23,16 +25,16 @@ export function NameHistory({ onPick }: { onPick: (entry: HistoryEntry) => void 
       {entries.length === 0 ? (
         <p className="text-sm text-muted">{t('historyEmpty')}</p>
       ) : (
-        <ul className="divide-y divide-line">
+        <ul className="divide-y divide-line border-y border-line">
           {entries.map((e) => (
             <li key={`${e.name}-${e.system}`}>
               <button
                 type="button"
                 onClick={() => onPick(e)}
-                className="flex w-full items-center justify-between gap-4 py-2.5 text-left text-sm text-ink-soft transition-colors hover:text-ink"
+                className="flex w-full items-center justify-between gap-4 py-3.5 text-left text-ink-soft transition-colors hover:text-ink"
               >
-                <span className="truncate">{e.name}</span>
-                <span className="flex items-center gap-2 font-display text-lg text-gold tabular-nums">
+                <span className="truncate font-display text-xl">{e.name}</span>
+                <span className="flex items-center gap-2 font-display text-2xl text-gold-bright tabular-nums">
                   <span className="text-xs text-muted">{fmt(e.total)} →</span>
                   {fmt(e.root)}
                 </span>

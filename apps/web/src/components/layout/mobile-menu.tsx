@@ -61,7 +61,7 @@ export function MobileMenu({ links }: { links: { href: string; label: string }[]
       {open && (
         <div
           ref={panel}
-          className="fixed inset-0 top-18 z-30 flex flex-col justify-between overflow-y-auto bg-bg/95 px-6 pt-8 pb-10 backdrop-blur-2xl"
+          className="fixed inset-0 top-16 z-30 flex flex-col justify-between overflow-y-auto bg-bg px-6 pt-8 pb-10 sm:top-18"
         >
           <nav aria-label={t('primary')}>
             <ul className="space-y-1">
@@ -69,7 +69,7 @@ export function MobileMenu({ links }: { links: { href: string; label: string }[]
                 <li key={l.href} data-item>
                   <Link
                     href={l.href}
-                    className="block py-3 font-display text-4xl font-light text-ink transition-colors hover:text-gold"
+                    className="block border-b border-line py-4 font-display text-4xl text-ink transition-colors hover:text-gold lang-ta:text-3xl"
                   >
                     {l.label}
                   </Link>
