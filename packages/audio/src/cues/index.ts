@@ -9,12 +9,16 @@ import { createVoice } from '../synth/voice';
 import type { PlayOptions, SoundCue } from '../types';
 import { chime } from './chime';
 import { error } from './error';
+import { flameCatch } from './flame-catch';
 import { hover } from './hover';
+import { kolamDraw } from './kolam-draw';
 import { reveal } from './reveal';
 import { tap } from './tap';
 import { tick } from './tick';
 import { toggle } from './toggle';
 import type { CueDefinition } from './types';
+import { veenaPluck } from './veena-pluck';
+import { waterDrop } from './water-drop';
 import { whoosh } from './whoosh';
 
 export const CUES: Readonly<Record<SoundCue, CueDefinition>> = {
@@ -26,6 +30,10 @@ export const CUES: Readonly<Record<SoundCue, CueDefinition>> = {
   chime,
   whoosh,
   error,
+  waterDrop,
+  kolamDraw,
+  flameCatch,
+  veenaPluck,
 };
 
 export const SOUND_CUES = Object.keys(CUES) as SoundCue[];

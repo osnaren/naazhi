@@ -23,6 +23,13 @@ test.describe('localized routing and SEO', () => {
     const xml = await res.text();
     expect(xml).toContain('/en/numerology');
     expect(xml).toContain('/ta/grahas/sani');
+    expect(xml).toContain('/en/rasis/simmam');
+    expect(xml).toContain('/ta/nakshatras/aswini');
+    expect(xml).toContain('/en/tools');
+    expect(xml).toContain('/en/today');
+    expect(xml).toContain('/ta/calendar');
+    expect(xml).toContain('/en/glossary');
+    expect(xml).toContain('/en/learn/the-twelve-bhavas');
   });
 
   test('shows a localized not-found page', async ({ page }) => {

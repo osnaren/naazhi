@@ -1,7 +1,7 @@
 'use client';
 
 import { supportsHaptics } from '@naazhi/motion';
-import { IconButton, Segmented, Switch, THEMES, type ThemeId } from '@naazhi/ui';
+import { IconButton, KuduFrame, Segmented, Switch, THEMES, type ThemeId } from '@naazhi/ui';
 import { Settings2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
@@ -51,11 +51,11 @@ export function SettingsPanel() {
         {open ? <X className="size-4.5" /> : <Settings2 className="size-4.5" />}
       </IconButton>
       {open && (
-        <div
+        <KuduFrame
           id={panelId}
           role="dialog"
           aria-label={t('settings')}
-          className="glass absolute top-12 right-0 z-50 w-[min(20rem,calc(100vw-2.5rem))] space-y-5 rounded-3xl bg-surface-strong p-5 shadow-2xl"
+          className="absolute top-12 right-0 z-50 w-[min(21rem,calc(100vw-2rem))] origin-top-right animate-[popover-in_180ms_cubic-bezier(0.23,1,0.32,1)_both] space-y-5 bg-surface-strong/95 p-5 shadow-[0_24px_64px_rgb(0_0_0_/_0.6)] backdrop-blur-md"
         >
           <section className="space-y-2">
             <h3 className="text-xs tracking-[0.2em] text-muted uppercase">{t('theme')}</h3>
@@ -127,7 +127,7 @@ export function SettingsPanel() {
               />
             )}
           </section>
-        </div>
+        </KuduFrame>
       )}
     </div>
   );

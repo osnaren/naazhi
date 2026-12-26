@@ -1,4 +1,4 @@
-import { GRAHAS, LESSONS } from '@naazhi/content';
+import { GRAHAS, LESSONS, NAKSHATRAS, RASIS } from '@naazhi/content';
 import { ROOT_NUMBERS } from '@naazhi/core';
 import { LOCALES } from '@naazhi/i18n';
 import type { MetadataRoute } from 'next';
@@ -9,6 +9,7 @@ import { liveTools } from '@/registry/tools';
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths: { path: string; priority: number; changeFrequency: 'weekly' | 'monthly' }[] = [
     { path: '/', priority: 1, changeFrequency: 'weekly' },
+    { path: '/tools', priority: 0.9, changeFrequency: 'weekly' },
     ...liveTools().map((t) => ({
       path: t.href!,
       priority: 0.9,
@@ -23,6 +24,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...GRAHAS.map((g) => ({
       path: `/grahas/${g.id}`,
       priority: 0.8,
+      changeFrequency: 'monthly' as const,
+    })),
+    ...RASIS.map((r) => ({
+      path: `/rasis/${r.id}`,
+      priority: 0.8,
+      changeFrequency: 'monthly' as const,
+    })),
+    ...NAKSHATRAS.map((n) => ({
+      path: `/nakshatras/${n.id}`,
+      priority: 0.75,
       changeFrequency: 'monthly' as const,
     })),
     ...LESSONS.map((l) => ({

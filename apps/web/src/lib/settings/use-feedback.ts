@@ -13,6 +13,10 @@ const PAIRS: Record<string, [SoundCue, HapticPattern | null]> = {
   success: ['chime', 'success'],
   whoosh: ['whoosh', null],
   error: ['error', 'error'],
+  waterDrop: ['waterDrop', 'tick'],
+  kolamDraw: ['kolamDraw', null],
+  flameCatch: ['flameCatch', 'reveal'],
+  veenaPluck: ['veenaPluck', 'tap'],
 };
 
 export type Feedback = keyof typeof PAIRS;

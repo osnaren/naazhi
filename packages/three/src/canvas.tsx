@@ -8,9 +8,8 @@ import { ALL_TEXTURES } from './looks';
 import { useStage } from './store';
 
 /**
- * The one WebGL canvas for the whole site. It sits fixed behind the page and draws every
- * <PlanetView> through its own scissor rectangle, so a page can show several planets with a
- * single GPU context. It never covers text: views only draw inside their own boxes.
+ * The one WebGL canvas for the whole site. Draws both full-viewport <DirectorView> cinematic
+ * journeys and every <PlanetView> card window through drei's <View.Port /> using a single GPU context.
  */
 export default function StageCanvas({ className }: { className?: string }) {
   useEffect(() => {
@@ -28,7 +27,7 @@ export default function StageCanvas({ className }: { className?: string }) {
       onCreated={({ gl }) => {
         gl.setClearColor(0x000000, 0);
         gl.toneMapping = ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.05;
+        gl.toneMappingExposure = 1.06;
         requestAnimationFrame(() => useStage.getState().setReady(true));
       }}
     >

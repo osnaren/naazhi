@@ -5,8 +5,8 @@ export function Eyebrow({ className, ...props }: HTMLAttributes<HTMLParagraphEle
   return (
     <p
       className={cn(
-        'flex items-center gap-3 font-mono text-[0.7rem] tracking-[0.2em] text-muted uppercase',
-        'before:size-1.5 before:rounded-full before:bg-gold',
+        'flex items-center gap-3 font-mono text-[0.7rem] tracking-[0.2em] text-gold uppercase',
+        'before:size-1.5 before:rotate-45 before:bg-kungumam',
         'lang-ta:font-sans lang-ta:text-[0.8rem] lang-ta:normal-case',
         className,
       )}

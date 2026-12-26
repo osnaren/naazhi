@@ -6,7 +6,18 @@
 
 /** One-shot interface sounds. */
 export type SoundCue =
-  'tap' | 'hover' | 'toggle' | 'tick' | 'reveal' | 'chime' | 'whoosh' | 'error';
+  | 'tap'
+  | 'hover'
+  | 'toggle'
+  | 'tick'
+  | 'reveal'
+  | 'chime'
+  | 'whoosh'
+  | 'error'
+  | 'waterDrop'
+  | 'kolamDraw'
+  | 'flameCatch'
+  | 'veenaPluck';
 
 /** Long-running ambient beds. `silence` fades every bed out. */
 export type AmbientScene = 'cosmos' | 'focus' | 'temple' | 'silence';

@@ -48,17 +48,19 @@ function Atmosphere({
   power,
   intensity,
   fade,
+  lightDir,
 }: {
   color: string;
   power: number;
   intensity: number;
   fade: FadeRef;
+  lightDir?: RefObject<Vector3>;
 }) {
   const mat = useRef<ShaderMaterial>(null);
   const uniforms = useMemo(
     () => ({
       uColor: { value: new Color(color) },
-      uLightDir: { value: LIGHT_DIR },
+      uLightDir: { value: LIGHT_DIR.clone() },
       uPower: { value: power },
       uIntensity: { value: intensity },
       uFade: { value: 0 },
@@ -66,7 +68,11 @@ function Atmosphere({
     [color, power, intensity],
   );
   useFrame(() => {
-    if (mat.current) mat.current.uniforms.uFade!.value = fade.current ?? 1;
+    if (!mat.current) return;
+    mat.current.uniforms.uFade!.value = fade.current ?? 1;
+    if (lightDir?.current) {
+      (mat.current.uniforms.uLightDir!.value as Vector3).copy(lightDir.current).normalize();
+    }
   });
   return (
     <mesh scale={1.01}>
@@ -250,7 +256,17 @@ function Eclipse({ fade }: { fade: FadeRef }) {
   );
 }
 
-function Ring({ url, fade, light }: { url: string; fade: FadeRef; light: number }) {
+function Ring({
+  url,
+  fade,
+  light,
+  lightDir,
+}: {
+  url: string;
+  fade: FadeRef;
+  light: number;
+  lightDir?: RefObject<Vector3>;
+}) {
   const map = useTexture(url);
   useAnisotropy(
     useMemo(() => [map], [map]),
@@ -273,7 +289,7 @@ function Ring({ url, fade, light }: { url: string; fade: FadeRef; light: number 
   const uniforms = useMemo(
     () => ({
       uMap: { value: map },
-      uLightDir: { value: LIGHT_DIR },
+      uLightDir: { value: LIGHT_DIR.clone() },
       uCenter: { value: new Vector3() },
       uRadius: { value: 1 },
       uFade: { value: 0 },
@@ -285,6 +301,9 @@ function Ring({ url, fade, light }: { url: string; fade: FadeRef; light: number 
     if (!mat.current || !ref.current) return;
     mat.current.uniforms.uFade!.value = fade.current ?? 1;
     ref.current.getWorldPosition(mat.current.uniforms.uCenter!.value as Vector3);
+    if (lightDir?.current) {
+      (mat.current.uniforms.uLightDir!.value as Vector3).copy(lightDir.current).normalize();
+    }
   });
   return (
     <mesh ref={ref} geometry={geometry} rotation={[-Math.PI / 2, 0, 0]}>
@@ -301,7 +320,15 @@ function Ring({ url, fade, light }: { url: string; fade: FadeRef; light: number 
   );
 }
 
-function TexturedBody({ id, fade }: { id: GrahaId; fade: FadeRef }) {
+function TexturedBody({
+  id,
+  fade,
+  lightDir,
+}: {
+  id: GrahaId;
+  fade: FadeRef;
+  lightDir?: RefObject<Vector3>;
+}) {
   const look = GRAHA_LOOKS[id];
   if (look.kind !== 'body') throw new Error(`${id} is not a textured body`);
   const urls = useMemo(() => (look.bump ? [look.map, look.bump] : [look.map]), [look]);
@@ -330,16 +357,24 @@ function TexturedBody({ id, fade }: { id: GrahaId; fade: FadeRef }) {
           />
         </mesh>
       </group>
-      {look.atmosphere && <Atmosphere {...look.atmosphere} fade={fade} />}
-      {look.ring && <Ring url={look.ring} fade={fade} light={1} />}
+      {look.atmosphere && <Atmosphere {...look.atmosphere} fade={fade} lightDir={lightDir} />}
+      {look.ring && <Ring url={look.ring} fade={fade} light={1} lightDir={lightDir} />}
     </group>
   );
 }
 
-/** One graha, drawn at the origin with radius 1. */
-export function GrahaBody({ id, fade }: { id: GrahaId; fade: FadeRef }) {
+/** One graha, drawn at the origin with radius 1. Supports optional dynamic lightDir. */
+export function GrahaBody({
+  id,
+  fade,
+  lightDir,
+}: {
+  id: GrahaId;
+  fade: FadeRef;
+  lightDir?: RefObject<Vector3>;
+}) {
   const look = GRAHA_LOOKS[id];
   if (look.kind === 'sun') return <Sun fade={fade} />;
   if (look.kind === 'eclipse') return <Eclipse fade={fade} />;
-  return <TexturedBody id={id} fade={fade} />;
+  return <TexturedBody id={id} fade={fade} lightDir={lightDir} />;
 }

@@ -1,12 +1,13 @@
 import { findGraha, getNakshatra, getRasi, GRAHAS } from '@naazhi/content';
 import { GRAHA_IDS, type RasiId } from '@naazhi/core';
-import { LOCALES, pick, type Locale } from '@naazhi/i18n';
+import { LOCALES, pick, toTamilNumerals, type Locale } from '@naazhi/i18n';
 import { Reveal, SplitText } from '@naazhi/motion';
-import { buttonClasses, Container, Eyebrow } from '@naazhi/ui';
+import { buttonClasses, Container, Eyebrow, GRAHA_WORLDS, KuduFrame } from '@naazhi/ui';
 import { ArrowLeft, ArrowRight, MapPin } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { KaveriDeltaMap } from '@/components/illustrations/kaveri-delta-map';
 import { GrahaStage } from '@/features/grahas/graha-stage';
 import { Link } from '@/i18n/navigation';
 import { breadcrumbs, JsonLd } from '@/lib/seo/json-ld';
@@ -71,8 +72,15 @@ export default async function GrahaPage({ params }: Props) {
     [t('nature'), pick(graha.nature, locale)],
   ];
 
+  const world = GRAHA_WORLDS[graha.id];
+
   return (
-    <article style={{ ['--graha' as string]: graha.visual.base }}>
+    <article
+      style={{
+        ['--graha' as string]: world.accent,
+        background: `radial-gradient(ellipse 72% 32% at 68% 8%, ${world.glow}, transparent 68%)`,
+      }}
+    >
       <JsonLd
         data={breadcrumbs(locale, [
           { name: nav('home'), path: '/' },
@@ -181,35 +189,44 @@ export default async function GrahaPage({ params }: Props) {
           <p className={`${label} lg:col-span-3`}>{t('nakshatras')}</p>
           <ul className="flex flex-wrap gap-x-10 gap-y-4 lg:col-span-9">
             {graha.nakshatras.map((id) => (
-              <li
-                key={id}
-                className="font-display text-[clamp(1.8rem,3vw,2.8rem)] leading-none text-ink lang-ta:text-[1.6rem]"
-              >
-                {pick(getNakshatra(id).name, locale)}
+              <li key={id}>
+                <Link
+                  href={`/nakshatras/${id}`}
+                  className="font-display text-[clamp(1.8rem,3vw,2.8rem)] leading-none text-ink transition-colors hover:text-gold-bright lang-ta:text-[1.6rem]"
+                >
+                  {pick(getNakshatra(id).name, locale)}
+                </Link>
               </li>
             ))}
           </ul>
         </div>
 
-        <Reveal className="grid gap-8 rounded-[1.5rem] border border-line bg-surface p-8 sm:p-12 lg:grid-cols-12">
-          <p className={`${label} flex items-center gap-2 self-start lg:col-span-3`}>
-            <MapPin className="size-4 text-gold" aria-hidden /> {t('temple')}
-          </p>
-          <div className="space-y-4 lg:col-span-9">
-            <p className="font-display text-[clamp(2rem,3.6vw,3.2rem)] leading-[1.05] text-ink lang-ta:text-[1.8rem]">
-              {pick(graha.temple.name, locale)}
-            </p>
-            <p className="text-muted">{pick(graha.temple.place, locale)}</p>
-            <p className="max-w-2xl text-[1.1rem] leading-relaxed text-ink-soft">
-              {pick(graha.temple.note, locale)}
-            </p>
-            <Link
-              href={`/numbers/${graha.number}`}
-              className={buttonClasses({ variant: 'outline', size: 'sm', className: 'mt-2' })}
-            >
-              {t('numberLink', { n: graha.number })} <ArrowRight className="size-3.5" aria-hidden />
-            </Link>
-          </div>
+        <Reveal>
+          <KuduFrame crown className="grid items-center gap-10 p-6 sm:p-10 lg:grid-cols-12">
+            <div className="space-y-4 lg:col-span-5">
+              <p className={`${label} flex items-center gap-2`}>
+                <MapPin className="size-4 text-gold" aria-hidden /> {t('temple')} ·{' '}
+                {toTamilNumerals(graha.number)}
+              </p>
+              <p className="font-display text-[clamp(2rem,3.4vw,3rem)] leading-[1.05] text-ink lang-ta:text-[1.8rem]">
+                {pick(graha.temple.name, locale)}
+              </p>
+              <p className="text-gold-bright/90">{pick(graha.temple.place, locale)}</p>
+              <p className="text-base leading-relaxed text-ink-soft">
+                {pick(graha.temple.note, locale)}
+              </p>
+              <Link
+                href={`/numbers/${graha.number}`}
+                className={buttonClasses({ variant: 'primary', size: 'sm', className: 'mt-2' })}
+              >
+                {t('numberLink', { n: graha.number })}{' '}
+                <ArrowRight className="size-3.5" aria-hidden />
+              </Link>
+            </div>
+            <div className="lg:col-span-7">
+              <KaveriDeltaMap locale={locale} activeGraha={graha.id} />
+            </div>
+          </KuduFrame>
         </Reveal>
       </Container>
 

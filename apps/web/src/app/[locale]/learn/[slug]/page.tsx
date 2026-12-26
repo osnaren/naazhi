@@ -6,6 +6,7 @@ import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { LessonDiagram } from '@/components/illustrations/lesson-diagrams';
 import { PageHeader } from '@/components/shared/page-header';
 import { SITE } from '@/config/site';
 import { Link } from '@/i18n/navigation';
@@ -112,6 +113,7 @@ export default async function LessonPage({ params }: Props) {
           </ol>
         </nav>
         <article className="space-y-16 lg:col-span-7">
+          <LessonDiagram slug={lesson.slug} locale={locale} />
           {lesson.sections.map((section, i) => {
             const id = slugify(pick(section.heading, 'en'), i);
             return (

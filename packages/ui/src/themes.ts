@@ -3,9 +3,9 @@
  * Adding a theme = one block of variables there plus one entry here.
  */
 export const THEMES = [
-  { id: 'night', scheme: 'dark', swatch: '#05060f', accent: '#e8c27a' },
-  { id: 'dawn', scheme: 'light', swatch: '#f6efe2', accent: '#9a6a1a' },
-  { id: 'temple', scheme: 'dark', swatch: '#0d0604', accent: '#ffcf5a' },
+  { id: 'night', scheme: 'dark', swatch: '#0c0a09', accent: '#edc46e' },
+  { id: 'dawn', scheme: 'light', swatch: '#f1e6ce', accent: '#9a6918' },
+  { id: 'temple', scheme: 'dark', swatch: '#140a07', accent: '#e4ad46' },
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]['id'];

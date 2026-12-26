@@ -1,5 +1,6 @@
 export { cn } from './lib/cn';
 export * from './themes';
+export * from './graha-worlds';
 export * from './components/button';
 export * from './components/icon-button';
 export * from './components/container';
@@ -9,3 +10,8 @@ export * from './components/badge';
 export * from './components/segmented';
 export * from './components/switch';
 export * from './components/kolam';
+export * from './components/olai-surface';
+export * from './components/temple-frame';
+export * from './components/south-indian-chart';
+export * from './kolam/generator';
+export * from './kolam/sikku-kolam';

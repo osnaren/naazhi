@@ -9,6 +9,8 @@ export interface GrahaCard {
   name: string;
   /** The other language's name: Tamil script on English pages, English on Tamil pages. */
   alt: string;
+  /** Tamil script name, always available for monumental carved backdrops. */
+  tamil: string;
   english: string;
   epithet: string;
   summary: string;
@@ -24,6 +26,7 @@ export function grahaCard(id: GrahaId, locale: Locale): GrahaCard {
     number: g.number,
     name: pick(g.name, locale),
     alt: locale === 'ta' ? g.name.en : g.name.ta,
+    tamil: g.name.ta,
     english: g.name.en,
     epithet: pick(g.epithet, locale),
     summary: pick(g.summary, locale),

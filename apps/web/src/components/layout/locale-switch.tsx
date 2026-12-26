@@ -32,7 +32,7 @@ export function LocaleSwitch({ className }: { className?: string }) {
       role="group"
       aria-label={t('language')}
       className={cn(
-        'inline-flex items-center rounded-full border border-line p-0.5 text-[0.8rem]',
+        'chola-bevel-sm inline-flex items-center gap-0.5 border border-line-strong bg-surface/85 p-0.5 text-[0.78rem]',
         pending && 'opacity-60',
         className,
       )}
@@ -45,10 +45,13 @@ export function LocaleSwitch({ className }: { className?: string }) {
           aria-pressed={l === locale}
           onClick={() => change(l)}
           className={cn(
-            'rounded-full px-3 py-1 transition-colors duration-300',
-            l === locale ? 'bg-ink text-bg' : 'text-ink-soft hover:text-ink',
+            'chola-bevel-sm inline-flex cursor-pointer items-center gap-1.5 px-3 py-1 transition-colors duration-300',
+            l === locale
+              ? 'bg-gold/22 font-medium text-gold-bright'
+              : 'text-ink-soft hover:text-ink',
           )}
         >
+          {l === locale && <span aria-hidden className="size-1.5 rounded-full bg-kungumam" />}
           {LOCALE_LABELS[l].native}
         </button>
       ))}

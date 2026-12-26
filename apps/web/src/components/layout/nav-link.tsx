@@ -24,15 +24,15 @@ export function NavLink({
       onClick={() => feedback.play('tap')}
       onPointerEnter={() => feedback.play('hover')}
       className={cn(
-        'relative inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-[0.9rem] transition-colors duration-300',
-        active ? 'text-ink' : 'text-ink-soft hover:text-ink',
+        'relative inline-flex items-center gap-2 px-2.5 py-2 text-[0.86rem] whitespace-nowrap transition-colors duration-300 xl:px-3.5',
+        active ? 'text-gold-bright' : 'text-ink-soft hover:text-ink',
         className,
       )}
     >
       <span
         aria-hidden
         className={cn(
-          'size-1 rounded-full bg-gold transition-[opacity,transform] duration-500 ease-out-expo',
+          'size-1.5 rounded-full bg-kungumam transition-[opacity,transform] duration-500 ease-out-expo',
           active ? 'scale-100 opacity-100' : 'scale-0 opacity-0',
         )}
       />

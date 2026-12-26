@@ -62,6 +62,7 @@ New here? Start with the [handover guide](guides/handover.md).
 **Decisions**
 
 - [Decision log](decisions/README.md)
+- [0001: Sacred Observatory Cinema direction](decisions/0001-sacred-observatory-direction.md) _(decided)_
 
 ## Status labels
 

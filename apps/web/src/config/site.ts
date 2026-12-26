@@ -8,7 +8,7 @@ export const SITE = {
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://naazhi.vercel.app').replace(/\/$/, ''),
   repo: 'https://github.com/osnaren/naazhi',
   author: 'OSLabs',
-  themeColor: '#05060f',
+  themeColor: '#0c0a09',
 } as const;
 
 /** OpenGraph locale codes. */

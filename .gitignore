@@ -5,12 +5,43 @@ dist
 .turbo
 coverage
 *.tsbuildinfo
-.env*.local
+
+# Environment / secrets
 .env
-.vercel
+.env.*
+!.env.example
+.env*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS / editor
 .DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/mcp.json
+.idea/
+
+# Local cache / scratch
+.cache/
+.tmp
+scratch/
+.vercel
+
+# Playwright
 playwright-report
 test-results
+blob-report/
+.playwright-mcp/
+output/
+
 next-env.d.ts
 
 # Generated from packages/content/content by packages/content/scripts/generate.mjs

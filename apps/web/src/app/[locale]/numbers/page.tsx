@@ -1,7 +1,7 @@
 import { getGraha, NUMBERS } from '@naazhi/content';
-import { pick, type Locale } from '@naazhi/i18n';
+import { pick, toTamilNumerals, type Locale } from '@naazhi/i18n';
 import { Reveal } from '@naazhi/motion';
-import { Container } from '@naazhi/ui';
+import { Container, GRAHA_WORLDS } from '@naazhi/ui';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PageHeader } from '@/components/shared/page-header';
@@ -36,14 +36,23 @@ export default async function NumbersPage({ params }: Props) {
         <Reveal stagger as="ol" className="grid border-t border-line sm:grid-cols-2 lg:grid-cols-3">
           {NUMBERS.map((n) => {
             const graha = getGraha(n.graha);
+            const world = GRAHA_WORLDS[graha.id];
             return (
               <li
                 key={n.n}
                 className="border-b border-line sm:odd:border-r lg:border-r lg:odd:border-r lg:[&:nth-child(3n)]:border-r-0"
+                style={{
+                  background: `radial-gradient(circle at 15% 20%, ${world.glow}, transparent 68%)`,
+                }}
               >
                 <Link href={`/numbers/${n.n}`} className="group flex h-full gap-6 p-6 sm:p-8">
-                  <span className="font-display text-[6.5rem] leading-[0.8] text-ink/80 tabular-nums transition-colors duration-500 group-hover:text-gold-bright">
-                    {n.n}
+                  <span className="flex flex-col items-center">
+                    <span className="font-display text-[5.8rem] leading-[0.82] text-ink/85 tabular-nums transition-colors duration-500 group-hover:text-gold-bright">
+                      {n.n}
+                    </span>
+                    <span className="mt-2 font-tamil-serif text-xl text-gold/80">
+                      {toTamilNumerals(n.n)}
+                    </span>
                   </span>
                   <span className="space-y-3 pt-1">
                     <span className="block font-display text-2xl leading-tight text-ink lang-ta:text-xl">
@@ -57,7 +66,7 @@ export default async function NumbersPage({ params }: Props) {
                         loading="lazy"
                         className="size-7 object-contain"
                       />
-                      <span className="font-mono text-[0.68rem] tracking-[0.18em] text-muted uppercase lang-ta:font-sans lang-ta:text-sm lang-ta:normal-case">
+                      <span className="font-mono text-[0.68rem] tracking-[0.18em] text-gold-bright/90 uppercase lang-ta:font-sans lang-ta:text-sm lang-ta:normal-case">
                         {pick(graha.name, locale)}
                       </span>
                     </span>
