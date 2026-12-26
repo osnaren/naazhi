@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+@import '@naazhi/ui/styles.css';
+
+/* Tailwind scans workspace packages for class names too. */
+@source '../../../../packages/ui/src';
+@source '../../../../packages/motion/src';
+
+/* A soft wash of colour behind a planet's frame, tinted by the page's graha. */
+.planet-wash {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--graha, var(--nz-gold)) 16%, transparent),
+    transparent
+  );
+}
+
+/* Kolam strokes draw themselves when .is-drawn is added. */
+.kolam-draw path,
+.kolam-draw circle[pathLength] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 2.6s var(--ease-in-out-quint);
+}
+.kolam-draw.is-drawn path,
+.kolam-draw.is-drawn circle[pathLength] {
+  stroke-dashoffset: 0;
+}
+
+html[data-motion='reduced'] .kolam-draw path,
+html[data-motion='reduced'] .kolam-draw circle[pathLength] {
+  stroke-dashoffset: 0;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(6px);
+  }
+}
