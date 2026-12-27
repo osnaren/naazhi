@@ -1,6 +1,6 @@
 ---
 title: The five limbs of a Tamil panchangam and Rahu Kalam
-description: 'Understand Thithi, Vaaram, Nakshatram, Yogam, Karanam, and how local sunrise determines Rahu Kalam and Nalla Neram.'
+description: 'Learn the five limbs and how local daylight determines Rahu Kalam.'
 faq:
   - q: Why does Rahu Kalam shift slightly between Chennai and London?
     a: Traditional panchangams divide the actual daylight between local sunrise and local sunset into eight equal segments. Because sunrise and day length vary by latitude and season, the exact minute shifts with your city.
@@ -20,8 +20,8 @@ Thithi tracks the phase angle between the Sun and the Moon in 12-degree steps: f
 
 Yogam adds the longitudes of the Sun and Moon together across 27 divisions, while Karanam divides each thithi in half to note finer shifts of momentum during the day.
 
-## How Rahu Kalam and Nalla Neram are computed
+## Rahu Kalam and the limits of this calculation
 
 One of the most checked tables in every Tamil calendar is the trio of Rahu Kalam, Yamagandam, and Gulikai. There is nothing mysterious in their arithmetic: take the span from local sunrise to local sunset and cut it into eight equal parts (roughly 90 minutes near the equator).
 
-Each weekday assigns one eighth to Rahu, one to Yamagandam, and one to Gulikai. The remaining clear morning and afternoon windows form Nalla Neram — calm slots traditionally favoured for starting new journeys or family ceremonies.
+On Sunday Rahu Kalam occupies the last eighth of local daylight. The unused parts do not by themselves establish Nalla Neram. Naazhi withholds those times pending review of a named regional table. Gowri follows a separate schedule.

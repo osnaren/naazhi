@@ -1,3 +1,4 @@
+import { fmtTime } from '@/lib/calendar-time';
 import type { DailyPanchangam } from '@naazhi/core';
 import { pick, toTamilNumerals, type Locale } from '@naazhi/i18n';
 
@@ -8,6 +9,8 @@ export interface DailySheetExportInput {
   locale: Locale;
   starName: string;
   labels: {
+    pending: string;
+    basis: string;
     nallaNeram: string;
     rahuKalam: string;
     yamagandam: string;
@@ -18,15 +21,6 @@ export interface DailySheetExportInput {
     yogam: string;
     karanam: string;
   };
-}
-
-function fmtTime(date: Date, timeZone: string, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale === 'ta' ? 'ta-IN' : 'en-IN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true,
-    timeZone,
-  }).format(date);
 }
 
 function drawRoundedRect(
@@ -89,6 +83,12 @@ export async function renderDailySheetBlob(
 ): Promise<Blob> {
   if (typeof document !== 'undefined' && 'fonts' in document) {
     await document.fonts.ready;
+    if (
+      Array.from(document.fonts).some(
+        (font) => font.status === 'error' && /Tamil/i.test(font.family),
+      )
+    )
+      throw new Error('Tamil font unavailable');
   }
 
   const W = 880;
@@ -284,7 +284,7 @@ export async function renderDailySheetBlob(
   ];
 
   const rightRows = [
-    { k: labels.nallaNeram, v: p.traditionalNallaNeram.join(' · '), color: '#1b5a47' },
+    { k: labels.nallaNeram, v: labels.pending, color: '#1b5a47' },
     { k: labels.rahuKalam, v: rahuText, color: '#b22a22' },
     { k: labels.yamagandam, v: yamaText, color: '#7a643d' },
     { k: labels.gulikai, v: gulikaiText, color: '#665c50' },
@@ -358,9 +358,10 @@ export async function renderDailySheetBlob(
   ctx.fillStyle = '#8a7c68';
   ctx.font = `500 12px ${monoFont}`;
   ctx.fillText(
-    'NAAZHI · நாழி  ·  SACRED OBSERVATORY  ·  naazhi.vercel.app',
+    [timeZone, labels.basis, p.kalams.method.id, p.kalams.method.revision].join(' · '),
     W / 2,
     cardY + cardH - 22,
+    cardW - 70,
   );
 
   const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';

@@ -1,5 +1,6 @@
 'use client';
 
+import { HomeReading } from '@/features/today/home-reading';
 import { pick, type Locale } from '@naazhi/i18n';
 import { AdhishthanaRule, buttonClasses, cn, Container } from '@naazhi/ui';
 import { ArrowRight } from 'lucide-react';
@@ -100,6 +101,7 @@ export function SanctumLedgeAct({ tools, locale }: { tools: readonly Tool[]; loc
                   >
                     {isLive ? t('live') : t('upcoming', { n: tool.phase })}
                   </p>
+                  {tool.id === 'today' && <HomeReading locale={locale} />}
                 </div>
               </div>
             );

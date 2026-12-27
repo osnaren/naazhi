@@ -1,6 +1,9 @@
 'use client';
 
+import { fmtTime } from '@/lib/calendar-time';
 import {
+  addDays,
+  localDay,
   computeDailyPanchangam,
   computeNaazhigai,
   computeSevenDayPanchangam,
@@ -12,7 +15,7 @@ import { pick, toTamilNumerals, type Locale } from '@naazhi/i18n';
 import { AdhishthanaRule, cn, GRAHA_WORLDS, KuduFrame, OlaiSurface, Segmented } from '@naazhi/ui';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import {
   ChandraPhaseIcon,
   NaazhiBowlIcon,
@@ -27,43 +30,47 @@ import { Planet } from '@/components/stage/planet';
 import { Link } from '@/i18n/navigation';
 import type { GrahaCard } from '@/lib/content/graha-cards';
 import { useFeedback } from '@/lib/settings/use-feedback';
+import { CalendarShare } from './calendar-share';
+import {
+  parseSelection,
+  publicQuery,
+  rememberCity,
+  type Selection,
+  type TodayTab,
+} from './selection';
 import { TamilDailySheet } from './tamil-daily-sheet';
 import { TimeWheel24h } from './time-wheel-24h';
 
-type TodayTab = 'panchangam' | 'sheet' | 'week';
-
-const SSR_SNAPSHOT = Date.parse('2026-12-26T04:00:00Z');
-let currentTickMs = Math.floor(Date.now() / 10_000) * 10_000;
-const listeners = new Set<() => void>();
-let timer: number | null = null;
-
-function subscribeClock(cb: () => void) {
-  listeners.add(cb);
-  if (typeof window !== 'undefined' && timer === null) {
-    currentTickMs = Math.floor(Date.now() / 10_000) * 10_000;
-    timer = window.setInterval(() => {
-      currentTickMs = Math.floor(Date.now() / 10_000) * 10_000;
-      listeners.forEach((l) => l());
-    }, 10_000);
-  }
+function subscribeClock(callback: () => void) {
+  const tick = () => {
+    currentTickMs = Date.now();
+    callback();
+  };
+  tick();
+  const timer = window.setInterval(tick, 1000);
+  window.addEventListener('pageshow', tick);
+  document.addEventListener('visibilitychange', tick);
   return () => {
-    listeners.delete(cb);
-    if (listeners.size === 0 && timer !== null) {
-      window.clearInterval(timer);
-      timer = null;
-    }
+    window.clearInterval(timer);
+    window.removeEventListener('pageshow', tick);
+    document.removeEventListener('visibilitychange', tick);
   };
 }
-const getClientClock = () => currentTickMs;
-const getServerClock = () => SSR_SNAPSHOT;
-
-function fmtTime(date: Date, timeZone: string, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale === 'ta' ? 'ta-IN' : 'en-IN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true,
-    timeZone,
-  }).format(date);
+let currentTickMs = 0;
+function subscribeRoute(callback: () => void) {
+  window.addEventListener('popstate', callback);
+  window.addEventListener('calendar-change', callback);
+  return () => {
+    window.removeEventListener('popstate', callback);
+    window.removeEventListener('calendar-change', callback);
+  };
+}
+const getSearch = () => window.location.search;
+function navigate(s: Selection, replace = false) {
+  const path = window.location.pathname + '?' + publicQuery(s);
+  if (replace) window.history.replaceState(null, '', path);
+  else window.history.pushState(null, '', path);
+  window.dispatchEvent(new Event('calendar-change'));
 }
 
 function fmtShortDate(date: Date, timeZone: string, locale: Locale): string {
@@ -73,12 +80,6 @@ function fmtShortDate(date: Date, timeZone: string, locale: Locale): string {
     year: 'numeric',
     timeZone,
   }).format(date);
-}
-
-function weekdayInZone(date: Date, timeZone: string): number {
-  const short = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone }).format(date);
-  const map: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-  return map[short] ?? date.getDay();
 }
 
 const STANDARD_WEEKDAY_TABLE = [
@@ -91,6 +92,20 @@ const STANDARD_WEEKDAY_TABLE = [
   { day: 0, rahu: '16:30 – 18:00', yama: '12:00 – 13:30', gulikai: '15:00 – 16:30' },
 ] as const;
 
+function readSelection(day: string, city: (typeof OBSERVATORY_CITIES)[number], tab: TodayTab) {
+  if (!day) return null;
+  try {
+    return tab === 'week'
+      ? computeSevenDayPanchangam(day, city.coords, undefined, city.timeZone)
+      : [computeDailyPanchangam(day, city.coords, undefined, city.timeZone)];
+  } catch (error) {
+    if (error instanceof RangeError) return null;
+    throw error;
+  }
+}
+function useReadings(day: string, city: (typeof OBSERVATORY_CITIES)[number], tab: TodayTab) {
+  return useMemo(() => readSelection(day, city, tab), [day, city, tab]);
+}
 export function TodayDashboard({
   locale,
   grahas,
@@ -106,37 +121,45 @@ export function TodayDashboard({
   const nt = useTranslations('naazhigai');
   const feedback = useFeedback();
 
-  const [cityId, setCityId] = useState('chennai');
-  const [dayOffset, setDayOffset] = useState(0);
-  const [tab, setTab] = useState<TodayTab>('panchangam');
-
-  const clockMs = useSyncExternalStore(subscribeClock, getClientClock, getServerClock);
-  const liveNow = useMemo(() => new Date(clockMs), [clockMs]);
-  const targetDate = useMemo(
-    () => new Date(clockMs + dayOffset * 86_400_000),
-    [clockMs, dayOffset],
+  const clockMs = useSyncExternalStore(
+    subscribeClock,
+    () => currentTickMs,
+    () => 0,
   );
-
-  const city = useMemo(
-    () => OBSERVATORY_CITIES.find((c) => c.id === cityId) ?? OBSERVATORY_CITIES[0]!,
-    [cityId],
-  );
+  const search = useSyncExternalStore(subscribeRoute, getSearch, () => null);
+  const { selection, invalid, revised } = useMemo(() => parseSelection(search ?? ''), [search]);
+  const tab = selection.view;
+  const city = OBSERVATORY_CITIES.find((c) => c.id === selection.city)!;
   const cityName = pick(city.name, locale);
-  const targetWeekday = useMemo(
-    () => weekdayInZone(targetDate, city.timeZone),
-    [targetDate, city.timeZone],
-  );
-
-  const naazhi = useMemo(() => computeNaazhigai(liveNow, city.coords), [liveNow, city.coords]);
-  const panchangam = useMemo(
-    () => computeDailyPanchangam(targetDate, city.coords, targetWeekday),
-    [targetDate, city.coords, targetWeekday],
-  );
-  const sevenDays = useMemo(
-    () => (tab === 'week' ? computeSevenDayPanchangam(targetDate, city.coords, targetWeekday) : []),
-    [tab, targetDate, city.coords, targetWeekday],
-  );
-
+  const liveNow = new Date(clockMs);
+  const current = clockMs ? localDay(liveNow, city.timeZone) : '';
+  const day = selection.date ?? current;
+  const isToday = day === current;
+  const readings = useReadings(invalid || !current ? '' : day, city, tab);
+  useEffect(() => {
+    if (search === null || invalid || revised) return;
+    if (!new URLSearchParams(search).has('city')) navigate(selection, true);
+    if (selection.view === 'week') {
+      const focus = window.history.state?.calendarFocus;
+      if (typeof focus === 'string') document.getElementById('day-' + focus)?.focus();
+    }
+  }, [selection, search, invalid, revised]);
+  if (search === null || !clockMs) return <p role="status">{t('loading')}</p>;
+  if (!readings)
+    return (
+      <button
+        type="button"
+        onClick={() => navigate({ city: 'chennai', view: 'panchangam', date: null }, true)}
+      >
+        {t('invalid')}
+      </button>
+    );
+  const panchangam = readings[0]!;
+  const sevenDays = readings;
+  const targetDate = panchangam.date;
+  const targetWeekday = panchangam.kalams.weekday;
+  const naazhi = computeNaazhigai(liveNow, city.coords);
+  const update = (patch: Partial<Selection>) => navigate({ ...selection, ...patch });
   const lord = grahas.find((g) => g.id === panchangam.kalams.rulingGraha) ?? grahas[0]!;
   const world = GRAHA_WORLDS[lord.id];
   const fillPct = Math.round(((naazhi.vinaadi + 1) / 60) * 100);
@@ -147,11 +170,12 @@ export function TodayDashboard({
 
   return (
     <div className="space-y-14">
+      {revised && <p role="alert">{t('revised')}</p>}
       {/* Top Control Bar: City Selector + Date Stepper + Mode Tabs */}
       <div className="space-y-6">
         <div className="space-y-2.5">
           <p className="font-mono text-[0.68rem] tracking-[0.2em] text-gold uppercase lang-ta:font-sans lang-ta:text-xs lang-ta:normal-case">
-            {t('cityLabel')}
+            {t('cityLabel')} · {pick(city.region, locale)}
           </p>
           <div className="flex flex-wrap gap-2">
             {OBSERVATORY_CITIES.map((c) => {
@@ -162,7 +186,8 @@ export function TodayDashboard({
                   type="button"
                   aria-pressed={on}
                   onClick={() => {
-                    setCityId(c.id);
+                    rememberCity(c.id);
+                    update({ city: c.id });
                     feedback.play('waterDrop');
                   }}
                   className={cn(
@@ -186,7 +211,7 @@ export function TodayDashboard({
               <button
                 type="button"
                 onClick={() => {
-                  setDayOffset((d) => d - 1);
+                  update({ date: addDays(day, -1) });
                   feedback.play('tick');
                 }}
                 className="chola-bevel-sm inline-flex cursor-pointer items-center gap-1 border border-line bg-surface px-3 py-1.5 text-xs text-ink-soft transition-colors hover:border-gold hover:text-ink"
@@ -197,22 +222,22 @@ export function TodayDashboard({
               <button
                 type="button"
                 onClick={() => {
-                  setDayOffset(0);
+                  update({ date: null });
                   feedback.play('tap');
                 }}
                 className={cn(
                   'chola-bevel-sm cursor-pointer border px-3.5 py-1.5 text-xs font-medium transition-colors',
-                  dayOffset === 0
+                  isToday
                     ? 'border-gold bg-gold/18 text-gold-bright'
                     : 'border-line bg-surface text-ink-soft hover:border-gold hover:text-ink',
                 )}
               >
-                {dayOffset === 0 ? t('todayBtn') : fmtShortDate(targetDate, city.timeZone, locale)}
+                {t('todayBtn')}
               </button>
               <button
                 type="button"
                 onClick={() => {
-                  setDayOffset((d) => d + 1);
+                  update({ date: addDays(day, 1) });
                   feedback.play('tick');
                 }}
                 className="chola-bevel-sm inline-flex cursor-pointer items-center gap-1 border border-line bg-surface px-3 py-1.5 text-xs text-ink-soft transition-colors hover:border-gold hover:text-ink"
@@ -224,24 +249,12 @@ export function TodayDashboard({
 
             <input
               type="date"
-              aria-label={locale === 'ta' ? 'தேதி தேர்வு' : 'Pick any date'}
-              value={new Intl.DateTimeFormat('en-CA', { timeZone: city.timeZone }).format(
-                targetDate,
-              )}
+              aria-label={t('dateLabel')}
+              min="1900-01-01"
+              max="2100-12-31"
+              value={day}
               onChange={(e) => {
-                const picked = e.target.value;
-                if (!picked) return;
-                const [y, m, d] = picked.split('-').map(Number);
-                if (!y || !m || !d) return;
-                const baseIso = new Intl.DateTimeFormat('en-CA', {
-                  timeZone: city.timeZone,
-                }).format(liveNow);
-                const [by, bm, bd] = baseIso.split('-').map(Number);
-                const diffDays = Math.round(
-                  (Date.UTC(y, m - 1, d) - Date.UTC(by!, bm! - 1, bd!)) / 86_400_000,
-                );
-                setDayOffset(diffDays);
-                feedback.play('tap');
+                if (e.target.value && e.target.validity.valid) update({ date: e.target.value });
               }}
               className="chola-bevel-sm cursor-pointer border border-line bg-surface px-2.5 py-1.5 font-mono text-xs text-ink-soft transition-colors hover:border-gold focus:border-gold focus:outline-none"
             />
@@ -253,7 +266,7 @@ export function TodayDashboard({
             size="sm"
             value={tab}
             onChange={(next) => {
-              setTab(next);
+              update({ view: next });
               feedback.play('toggle');
             }}
             options={[
@@ -268,6 +281,13 @@ export function TodayDashboard({
       {/* =====================================================================
           MODE 2: HEIRLOOM TAMIL DAILY WALL-CALENDAR SHEET ("தினசரி நாள்காட்டி")
          ===================================================================== */}
+      <CalendarShare
+        key={day + city.id + tab}
+        selection={selection}
+        day={panchangam}
+        city={city}
+        locale={locale}
+      />
       {tab === 'sheet' && (
         <TamilDailySheet
           panchangam={panchangam}
@@ -277,7 +297,8 @@ export function TodayDashboard({
           starName={starName}
           nextStarName={nextStarName}
           rasiNames={rasiNames}
-          liveNowMs={clockMs}
+          cityId={city.id}
+          liveNowMs={isToday ? clockMs : null}
           labels={{
             download: t('downloadSheet'),
             saved: t('sheetSaved'),
@@ -304,28 +325,37 @@ export function TodayDashboard({
           <table className="w-full min-w-[680px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-line-strong bg-surface-strong font-mono text-[0.65rem] tracking-[0.16em] text-gold uppercase">
-                <th className="p-4">Date</th>
+                <th className="p-4">{t('dateLabel')}</th>
                 <th className="p-4">{t('tamilMonth')}</th>
                 <th className="p-4">{t('thithi')}</th>
                 <th className="p-4">{t('nakshatram')}</th>
+                <th className="p-4">{t('nallaNeram')}</th>
                 <th className="p-4">{t('rahuKalam')}</th>
               </tr>
             </thead>
             <tbody>
-              {sevenDays.map((day, idx) => (
+              {sevenDays.map((day) => (
                 <tr
-                  key={idx}
+                  key={day.civilDate}
                   onClick={() => {
-                    setDayOffset((d) => d + idx);
-                    setTab('panchangam');
+                    window.history.replaceState(
+                      { calendarFocus: day.civilDate },
+                      '',
+                      window.location.href,
+                    );
+                    update({ date: day.civilDate, view: 'panchangam' });
                     feedback.play('tap');
                   }}
                   className="cursor-pointer border-b border-line transition-colors hover:bg-surface-strong"
                 >
                   <td className="p-4">
-                    <p className="font-medium text-ink">
+                    <button
+                      type="button"
+                      id={'day-' + day.civilDate}
+                      className="font-medium text-ink"
+                    >
                       {fmtShortDate(day.date, city.timeZone, locale)}
-                    </p>
+                    </button>
                     <p className="text-xs text-muted">{pick(day.kalams.vaaram, locale)}</p>
                   </td>
                   <td className="p-4 font-tamil-serif text-gold-bright">
@@ -339,6 +369,7 @@ export function TodayDashboard({
                   <td className="p-4 text-ink">
                     {starNames[day.nakshatram.id] ?? day.nakshatram.id}
                   </td>
+                  <td className="p-4">{t('pending')}</td>
                   <td className="p-4 font-mono text-xs text-kungumam">
                     {fmtTime(day.kalams.rahuKalam.start, city.timeZone, locale)} –{' '}
                     {fmtTime(day.kalams.rahuKalam.end, city.timeZone, locale)}
@@ -377,8 +408,9 @@ export function TodayDashboard({
                     {pick(panchangam.paksham, locale)} · {pick(panchangam.nokkuNaal, locale)} ·{' '}
                     {pick(panchangam.tamilMonth.season, locale)}
                   </p>
-                  {dayOffset === 0 && (
+                  {isToday && (
                     <p className="font-mono text-xs text-gold-bright lang-ta:font-sans">
+                      {t('since', { date: localDay(naazhi.sunrise, city.timeZone) })} ·{' '}
                       {toTamilNumerals(naazhi.naazhigai)} {nt('unit')}{' '}
                       {toTamilNumerals(naazhi.vinaadi)} {nt('vinaadi')} ({naazhi.naazhigai}/60) ·{' '}
                       {nt(`sirupozhudhu.${naazhi.sirupozhudhu}`)}
@@ -386,10 +418,12 @@ export function TodayDashboard({
                   )}
                 </div>
 
-                <div className="flex flex-col items-center gap-1">
-                  <NaazhiBowlIcon fillPct={fillPct} className="h-14 w-18 text-gold-bright" />
-                  <span className="font-mono text-[0.62rem] text-muted">{fillPct}%</span>
-                </div>
+                {isToday && (
+                  <div className="flex flex-col items-center gap-1">
+                    <NaazhiBowlIcon fillPct={fillPct} className="h-14 w-18 text-gold-bright" />
+                    <span className="font-mono text-[0.62rem] text-muted">{fillPct}%</span>
+                  </div>
+                )}
               </div>
 
               <dl className="grid grid-cols-2 gap-4 border-t border-line pt-5 sm:grid-cols-4">
@@ -414,8 +448,8 @@ export function TodayDashboard({
                     <RasiKattamIcon className="size-3.5 text-gold" /> {t('liveLagnam')}
                   </dt>
                   <dd className="font-display text-xl text-gold-bright">
-                    <Link href={`/rasis/${panchangam.liveLagnam}`} className="hover:underline">
-                      {rasiNames[panchangam.liveLagnam] ?? panchangam.liveLagnam}
+                    <Link href={`/rasis/${panchangam.sunriseLagnam}`} className="hover:underline">
+                      {rasiNames[panchangam.sunriseLagnam] ?? panchangam.sunriseLagnam}
                     </Link>
                   </dd>
                 </div>
@@ -475,7 +509,7 @@ export function TodayDashboard({
                   panchangam={panchangam}
                   timeZone={city.timeZone}
                   locale={locale}
-                  now={liveNow}
+                  now={isToday ? liveNow : null}
                   labels={{
                     rahuKalam: t('rahuKalam'),
                     yamagandam: t('yamagandam'),
@@ -503,7 +537,8 @@ export function TodayDashboard({
                       {panchangam.thithi.endsAt && panchangam.thithi.nextName && (
                         <>
                           {' · '}→ {pick(panchangam.thithi.nextName, locale)} (
-                          {fmtTime(panchangam.thithi.endsAt, city.timeZone, locale)})
+                          {fmtTime(panchangam.thithi.endsAt, city.timeZone, locale)}
+                          {localDay(panchangam.thithi.endsAt, city.timeZone) !== day && ' +1'})
                         </>
                       )}
                     </p>
@@ -527,7 +562,8 @@ export function TodayDashboard({
                       {panchangam.nakshatram.endsAt && nextStarName && (
                         <>
                           {' · '}→ {nextStarName} (
-                          {fmtTime(panchangam.nakshatram.endsAt, city.timeZone, locale)})
+                          {fmtTime(panchangam.nakshatram.endsAt, city.timeZone, locale)}
+                          {localDay(panchangam.nakshatram.endsAt, city.timeZone) !== day && ' +1'})
                         </>
                       )}
                     </p>
@@ -556,9 +592,7 @@ export function TodayDashboard({
                     <dt className="font-mono text-[0.65rem] tracking-[0.18em] text-patina uppercase">
                       {t('nallaNeram')} · {t('abhijit')}
                     </dt>
-                    <dd className="font-display text-lg text-ink">
-                      {panchangam.traditionalNallaNeram.join(' · ')}
-                    </dd>
+                    <dd className="font-display text-lg text-ink">{t('pending')}</dd>
                     <p className="text-xs text-muted">
                       {t('abhijit')}:{' '}
                       {fmtTime(panchangam.abhijitMuhurtham.start, city.timeZone, locale)} –{' '}
@@ -603,7 +637,8 @@ export function TodayDashboard({
                       >
                         <p className="font-display text-base text-ink">{pick(slot.name, locale)}</p>
                         <p className="mt-0.5 font-mono text-[0.6rem] text-muted">
-                          {fmtTime(slot.start, city.timeZone, locale)}
+                          {fmtTime(slot.start, city.timeZone, locale)}{' '}
+                          {localDay(slot.start, city.timeZone) !== day && ' +1'}
                         </p>
                       </div>
                     ))}

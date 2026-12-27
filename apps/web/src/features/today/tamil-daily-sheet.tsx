@@ -1,5 +1,8 @@
 'use client';
 
+import { fmtTime } from '@/lib/calendar-time';
+import { useTranslations } from 'next-intl';
+import { containsInstant, localDay } from '@naazhi/core';
 import type { DailyPanchangam, GrahaId, RasiId } from '@naazhi/core';
 import { pick, toTamilNumerals, type Locale } from '@naazhi/i18n';
 import { buttonClasses, cn } from '@naazhi/ui';
@@ -14,15 +17,6 @@ import {
 } from '@/components/icons/tamil-icons';
 import { renderDailySheetBlob, triggerBlobDownload } from '@/lib/export/daily-sheet-image';
 import { useFeedback } from '@/lib/settings/use-feedback';
-
-function fmtTime(date: Date, timeZone: string, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale === 'ta' ? 'ta-IN' : 'en-IN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true,
-    timeZone,
-  }).format(date);
-}
 
 const GRAHA_SHORT: Readonly<Record<GrahaId, { en: string; ta: string }>> = {
   suriyan: { en: 'Su', ta: 'சூ' },
@@ -92,6 +86,7 @@ export function TamilDailySheet({
   starName,
   nextStarName,
   rasiNames,
+  cityId,
   liveNowMs,
   labels,
 }: {
@@ -102,7 +97,8 @@ export function TamilDailySheet({
   starName: string;
   nextStarName: string | null;
   rasiNames: Readonly<Record<string, string>>;
-  liveNowMs: number;
+  cityId: string;
+  liveNowMs: number | null;
   labels: {
     download: string;
     saved: string;
@@ -119,8 +115,9 @@ export function TamilDailySheet({
     chandraBalaTitle: string;
   };
 }) {
+  const t = useTranslations('todayPage');
   const feedback = useFeedback();
-  const [status, setStatus] = useState<'idle' | 'png' | 'jpg' | 'shared'>('idle');
+  const [status, setStatus] = useState<'idle' | 'png' | 'jpg' | 'failed'>('idle');
   const [busy, setBusy] = useState(false);
 
   const gregMonthYear = new Intl.DateTimeFormat(locale === 'ta' ? 'ta-IN' : 'en-IN', {
@@ -143,9 +140,7 @@ export function TamilDailySheet({
   const gulikaiText = `${fmtTime(panchangam.kalams.gulikai.start, timeZone, locale)} – ${fmtTime(panchangam.kalams.gulikai.end, timeZone, locale)}`;
 
   const liveHora =
-    panchangam.horas.find((h) => liveNowMs >= h.start.getTime() && liveNowMs < h.end.getTime()) ??
-    panchangam.horas[0]!;
-
+    liveNowMs === null ? null : panchangam.horas.find((h) => containsInstant(h, liveNowMs));
   // Group daily planetary placements by Rasi for the 4×4 South Indian Graha Nilai chart
   const byRasi = new Map<RasiId, string[]>();
   for (const t of panchangam.grahaTransits) {
@@ -153,9 +148,9 @@ export function TamilDailySheet({
     list.push(GRAHA_SHORT[t.graha][locale]);
     byRasi.set(t.rasi, list);
   }
-  const lagList = byRasi.get(panchangam.liveLagnam) ?? [];
+  const lagList = byRasi.get(panchangam.sunriseLagnam) ?? [];
   lagList.unshift(locale === 'ta' ? 'லக்' : 'Asc');
-  byRasi.set(panchangam.liveLagnam, lagList);
+  byRasi.set(panchangam.sunriseLagnam, lagList);
 
   const exportInput = {
     panchangam,
@@ -164,6 +159,8 @@ export function TamilDailySheet({
     locale,
     starName,
     labels: {
+      pending: t('pending'),
+      basis: t('basis', { n: panchangam.kalams.rahuKalam.segment }),
       nallaNeram: labels.nallaNeram,
       rahuKalam: labels.rahuKalam,
       yamagandam: labels.yamagandam,
@@ -182,55 +179,31 @@ export function TamilDailySheet({
     feedback.play('kolamDraw');
     try {
       const blob = await renderDailySheetBlob(exportInput, format);
-      const iso = panchangam.date.toISOString().slice(0, 10);
-      triggerBlobDownload(blob, `naazhi-tamil-calendar-${iso}.${format}`);
+      const iso = panchangam.civilDate;
+      triggerBlobDownload(blob, `naazhi-${cityId}-${iso}.${format}`);
       setStatus(format);
       setTimeout(() => setStatus('idle'), 2400);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleShare = async () => {
-    if (busy) return;
-    setBusy(true);
-    feedback.play('tap');
-    try {
-      const iso = panchangam.date.toISOString().slice(0, 10);
-      const monthName = pick(panchangam.tamilMonth.name, locale);
-      const shareText = `${monthName} ${panchangam.tamilDay} (${dd}-${mm}-${yyyy}) · ${pick(panchangam.thithi.name, locale)} · ${starName} — Naazhi`;
-      const blob = await renderDailySheetBlob(exportInput, 'png');
-      const file = new File([blob], `naazhi-tamil-calendar-${iso}.png`, { type: 'image/png' });
-
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          title: `Naazhi · ${monthName} ${panchangam.tamilDay}`,
-          text: shareText,
-          files: [file],
-        });
-      } else if (navigator.share) {
-        await navigator.share({
-          title: `Naazhi · ${monthName} ${panchangam.tamilDay}`,
-          text: shareText,
-          url: window.location.href,
-        });
-      } else {
-        await navigator.clipboard.writeText(`${shareText} ${window.location.href}`);
-      }
-      setStatus('shared');
-      setTimeout(() => setStatus('idle'), 2400);
     } catch {
-      // User dismissed native share sheet
+      setStatus('failed');
     } finally {
       setBusy(false);
     }
   };
 
+  const handleShare = () => {
+    const details = document.querySelector<HTMLDetailsElement>('#calendar-share');
+    if (details) {
+      details.open = true;
+      details.querySelector('summary')?.focus();
+      details.scrollIntoView({ block: 'center' });
+    }
+  };
   const monthName = pick(panchangam.tamilMonth.name, locale);
   const yearName = pick(panchangam.tamilYear, locale);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
+      {status === 'failed' && <p role="alert">{t('exportFailed')}</p>}
       {/* Uniquely Naazhi: Carved Granite Crown + Crisp Cotton-Rag Ivory Broadsheet */}
       <article className="overflow-hidden rounded-2xl border border-[#c99642]/70 bg-[#fbf8f1] text-[#181410] shadow-[0_28px_80px_rgb(0_0_0_/_0.52)]">
         {/* 1. Carved Temple Granite Observatory Crown */}
@@ -392,7 +365,9 @@ export function TamilDailySheet({
                 {panchangam.thithi.endsAt && panchangam.thithi.nextName && (
                   <span className="block text-xs font-normal text-[#635849]">
                     → {pick(panchangam.thithi.nextName, locale)} (
-                    {fmtTime(panchangam.thithi.endsAt, timeZone, locale)})
+                    {fmtTime(panchangam.thithi.endsAt, timeZone, locale)}
+                    {localDay(panchangam.thithi.endsAt, timeZone) !== panchangam.civilDate && ' +1'}
+                    )
                   </span>
                 )}
               </dd>
@@ -410,7 +385,10 @@ export function TamilDailySheet({
                 </span>
                 {panchangam.nakshatram.endsAt && nextStarName && (
                   <span className="block text-xs font-normal text-[#635849]">
-                    → {nextStarName} ({fmtTime(panchangam.nakshatram.endsAt, timeZone, locale)})
+                    → {nextStarName} ({fmtTime(panchangam.nakshatram.endsAt, timeZone, locale)}
+                    {localDay(panchangam.nakshatram.endsAt, timeZone) !== panchangam.civilDate &&
+                      ' +1'}
+                    )
                   </span>
                 )}
               </dd>
@@ -443,31 +421,32 @@ export function TamilDailySheet({
 
           {/* Right Ledger: Sacred Windows & Live Hora */}
           <dl className="divide-y divide-[#ebe1cc] pt-5 sm:pt-0 sm:pl-7">
-            <div className="pb-3.5">
-              <dt className="flex items-center justify-between text-xs font-semibold text-[#1b5a47]">
-                <span className="inline-flex items-center gap-2">
-                  <span className="size-2 animate-pulse rounded-full bg-[#16a34a]" aria-hidden />
-                  {locale === 'ta' ? 'இப்போதைய ஓரை' : 'Live Planetary Hora'}
-                </span>
-                <span className="font-mono text-[0.65rem] text-[#1b5a47]/80">LIVE</span>
-              </dt>
-              <dd className="mt-1 text-base font-bold text-[#14231d]">
-                {pick(liveHora.name, locale)}{' '}
-                <span className="text-xs font-normal text-[#4b5c55]">
-                  ({fmtTime(liveHora.start, timeZone, locale)} –{' '}
-                  {fmtTime(liveHora.end, timeZone, locale)})
-                </span>
-              </dd>
-            </div>
+            {liveHora && (
+              <div className="pb-3.5">
+                <dt className="flex items-center justify-between text-xs font-semibold text-[#1b5a47]">
+                  <span className="inline-flex items-center gap-2">
+                    <span className="size-2 animate-pulse rounded-full bg-[#16a34a]" aria-hidden />
+                    {locale === 'ta' ? 'இப்போதைய ஓரை' : 'Live Planetary Hora'}
+                  </span>
+                  <span className="font-mono text-[0.65rem] text-[#1b5a47]/80">LIVE</span>
+                </dt>
+                <dd className="mt-1 text-base font-bold text-[#14231d]">
+                  {pick(liveHora.name, locale)}{' '}
+                  <span className="text-xs font-normal text-[#4b5c55]">
+                    ({fmtTime(liveHora.start, timeZone, locale)} –{' '}
+                    {fmtTime(liveHora.end, timeZone, locale)}
+                    {localDay(liveHora.end, timeZone) !== panchangam.civilDate && ' +1'})
+                  </span>
+                </dd>
+              </div>
+            )}
 
             <div className="py-3.5">
               <dt className="flex items-center gap-2 text-xs font-semibold text-[#1b5a47]">
                 <TimeWheelIcon className="size-3.5 text-[#1b5a47]" />
                 {labels.nallaNeram}
               </dt>
-              <dd className="mt-1 text-sm font-bold text-[#132920] tabular-nums">
-                {panchangam.traditionalNallaNeram.join('  ·  ')}
-              </dd>
+              <dd className="mt-1 text-sm font-bold text-[#132920] tabular-nums">{t('pending')}</dd>
             </div>
 
             <div className="py-3.5">
@@ -638,20 +617,8 @@ export function TamilDailySheet({
           onClick={handleShare}
           className={buttonClasses({ variant: 'ghost', size: 'md' })}
         >
-          {status === 'shared' ? (
-            <Check className="size-4" aria-hidden />
-          ) : (
-            <Share2 className="size-4" aria-hidden />
-          )}
-          <span aria-live="polite">
-            {status === 'shared'
-              ? locale === 'ta'
-                ? 'பகிரப்பட்டது'
-                : 'Shared'
-              : locale === 'ta'
-                ? 'பகிர்'
-                : 'Share'}
-          </span>
+          <Share2 className="size-4" aria-hidden />
+          {t('preview')}
         </button>
       </div>
     </div>

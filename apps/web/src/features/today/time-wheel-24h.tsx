@@ -1,5 +1,6 @@
 'use client';
 
+import { fmtTime } from '@/lib/calendar-time';
 import type { DailyPanchangam } from '@naazhi/core';
 import type { Locale } from '@naazhi/i18n';
 import { cn } from '@naazhi/ui';
@@ -26,15 +27,6 @@ function minutesInZone(date: Date, timeZone: string): number {
   const h = Number(parts.find((p) => p.type === 'hour')?.value ?? 0);
   const m = Number(parts.find((p) => p.type === 'minute')?.value ?? 0);
   return h * 60 + m;
-}
-
-function fmtTime(date: Date, timeZone: string, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale === 'ta' ? 'ta-IN' : 'en-IN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true,
-    timeZone,
-  }).format(date);
 }
 
 /** SVG arc path on a 24-hour clock (00:00 at top, 06:00 right, 12:00 bottom, 18:00 left). */
@@ -65,7 +57,7 @@ export function TimeWheel24h({
   panchangam: DailyPanchangam;
   timeZone: string;
   locale: Locale;
-  now: Date;
+  now: Date | null;
   labels: {
     rahuKalam: string;
     yamagandam: string;
@@ -80,7 +72,7 @@ export function TimeWheel24h({
 
   const sunriseMin = minutesInZone(panchangam.kalams.sunrise, timeZone);
   const sunsetMin = minutesInZone(panchangam.kalams.sunset, timeZone);
-  const nowMin = minutesInZone(now, timeZone);
+  const nowMin = now ? minutesInZone(now, timeZone) : 0;
 
   const slices = useMemo<WheelSlice[]>(() => {
     const k = panchangam.kalams;
@@ -121,15 +113,6 @@ export function TimeWheel24h({
         rangeText: `${fmtTime(panchangam.abhijitMuhurtham.start, timeZone, locale)} – ${fmtTime(panchangam.abhijitMuhurtham.end, timeZone, locale)}`,
         radius: 126,
       },
-      ...k.nallaNeram.map((w, idx) => ({
-        id: `nalla-${idx}`,
-        label: labels.nallaNeram,
-        startMin: minutesInZone(w.start, timeZone),
-        endMin: minutesInZone(w.end, timeZone),
-        color: '#4ea387',
-        rangeText: `${fmtTime(w.start, timeZone, locale)} – ${fmtTime(w.end, timeZone, locale)}`,
-        radius: 126,
-      })),
     ];
     return list;
   }, [panchangam, timeZone, locale, labels]);
@@ -216,7 +199,7 @@ export function TimeWheel24h({
             );
           })}
 
-          {/* Interactive coloured Kalam & Nalla Neram arcs */}
+          {/* Interactive coloured Kalam arcs */}
           {slices.map((s) => {
             const isOn = s.id === active.id;
             return (
@@ -236,17 +219,20 @@ export function TimeWheel24h({
             );
           })}
 
-          {/* Live "NOW" golden needle */}
-          <line
-            x1="200"
-            y1="200"
-            x2={nowX.toFixed(1)}
-            y2={nowY.toFixed(1)}
-            stroke="#fff7e2"
-            strokeWidth="1.5"
-            strokeDasharray="3 3"
-          />
-          <circle cx={nowX.toFixed(1)} cy={nowY.toFixed(1)} r="4" fill="#fff7e2" />
+          {now && (
+            <>
+              <line
+                x1="200"
+                y1="200"
+                x2={nowX.toFixed(1)}
+                y2={nowY.toFixed(1)}
+                stroke="#fff7e2"
+                strokeWidth="1.5"
+                strokeDasharray="3 3"
+              />
+              <circle cx={nowX.toFixed(1)} cy={nowY.toFixed(1)} r="4" fill="#fff7e2" />
+            </>
+          )}
           <circle
             cx="200"
             cy="200"

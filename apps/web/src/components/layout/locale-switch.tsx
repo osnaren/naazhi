@@ -3,8 +3,8 @@
 import { LOCALE_LABELS, LOCALES, type Locale } from '@naazhi/i18n';
 import { cn } from '@naazhi/ui';
 import { useLocale, useTranslations } from 'next-intl';
-import { useParams } from 'next/navigation';
 import { useTransition } from 'react';
+import { localeQuery } from '@/features/today/selection';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { useFeedback } from '@/lib/settings/use-feedback';
 
@@ -14,7 +14,6 @@ export function LocaleSwitch({ className }: { className?: string }) {
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
-  const params = useParams();
   const feedback = useFeedback();
   const [pending, startTransition] = useTransition();
 
@@ -22,8 +21,10 @@ export function LocaleSwitch({ className }: { className?: string }) {
     if (next === locale) return;
     feedback.play('toggle');
     startTransition(() => {
-      // @ts-expect-error -- params always match the current pathname
-      router.replace({ pathname, params }, { locale: next, scroll: false });
+      router.replace(
+        { pathname, query: pathname === '/today' ? localeQuery() : undefined },
+        { locale: next, scroll: false },
+      );
     });
   };
 
