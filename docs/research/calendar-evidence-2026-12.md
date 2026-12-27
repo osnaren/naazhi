@@ -4,6 +4,10 @@
 
 Three distinct issues need different evidence. A calendar can disagree with itself, it can use the wrong civil date, or it can follow a different convention from a printed almanac. Fix each at its source.
 
+## Foundation follow-up
+
+See [independent checks and remaining evidence](../guides/foundation-handover.md). The timings below document the old defect. Neither Nalla Neram path is approved for use.
+
 ## What was checked
 
 The [desktop review](../product/review-discussion-2026-12.md) compared English and Tamil on the development preview. A separate local probe ran copies of the core TypeScript functions with explicit file extensions for Node, fixed instants and weekday overrides. No application code was modified. The probe checks behaviour on selected dates. It is not an astronomical certification.

@@ -7,7 +7,7 @@ portraits, content and sound are made, what is weak, what is unverified, and wha
 
 ## Setup
 
-You need Node 22 (`.nvmrc`) and pnpm 10 (pinned in `package.json`; `corepack enable` provides it).
+You need Node 24 (`.nvmrc`) and pnpm 10 (pinned in `package.json`; `corepack enable` provides it).
 
 ```bash
 git clone https://github.com/osnaren/naazhi.git

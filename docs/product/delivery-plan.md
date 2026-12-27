@@ -4,7 +4,11 @@
 
 Use this for upcoming work on `develop`. The [roadmap](roadmap.md) mirrors the public site. Update that page and its content files together when release scope is confirmed. This plan introduces no release dates or public promises.
 
-## Start here · First coding change
+## Foundation implementation
+
+CAL-01, CAL-02, CAL-03, WEB-01 and WEB-02 are implemented on the foundation branch. The [handover](../guides/foundation-handover.md) records verification and limits. Nalla Neram remains withheld pending source review. [Decision 0003](../decisions/0003-calendar-foundation.md) records the UX-01 direction. The sequence below retains the original acceptance criteria.
+
+## Original first coding change
 
 **CAL-01 — Keep the Tamil year stable across January.** Scope the first change to the core and its tests. It needs no design approval, hosting changes or new services.
 

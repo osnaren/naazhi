@@ -1,6 +1,6 @@
 # Calendar contract · One reading per date, place and method
 
-**Status:** Proposed · **Updated:** 2026-12-28 · **Related:** [Architecture today](overview.md) and [FRD](../product/frd.md)
+**Status:** Foundation implemented in part · [Decision and limits](../decisions/0003-calendar-foundation.md) · **Updated:** 2026-12-28 · **Related:** [Architecture today](overview.md) and [FRD](../product/frd.md)
 
 ## The boundary to introduce
 

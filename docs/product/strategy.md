@@ -18,12 +18,12 @@ A timing row can become a working model of daylight. A name result can lead to t
 number. A nakshatra can open a lesson on lunar motion. The [delivery plan](delivery-plan.md) starts
 with the accuracy of the daily calendar.
 
-| Pillar    | What it means                                                                                       | Status            |
-| --------- | --------------------------------------------------------------------------------------------------- | ----------------- |
-| Explore   | The grahas, rasis and nakshatras, shown well enough to be worth looking at                          | Partly built      |
-| Learn     | Short lessons, a glossary and a worked explanation for each tool                                    | Partly built      |
-| Calculate | The tools Tamil families use (name number, panchangam, jathagam, porutham), with answers that teach | Partly built      |
-| Today     | A city-based daily sheet, timing wheel and week view with one source for each answer                | Partly built      |
+| Pillar    | What it means                                                                                       | Status       |
+| --------- | --------------------------------------------------------------------------------------------------- | ------------ |
+| Explore   | The grahas, rasis and nakshatras, shown well enough to be worth looking at                          | Partly built |
+| Learn     | Short lessons, a glossary and a worked explanation for each tool                                    | Partly built |
+| Calculate | The tools Tamil families use (name number, panchangam, jathagam, porutham), with answers that teach | Partly built |
+| Today     | A city-based daily sheet, timing wheel and week view with one source for each answer                | Partly built |
 
 ## Positioning
 

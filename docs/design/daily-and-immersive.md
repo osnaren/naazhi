@@ -57,3 +57,5 @@ A small illustrated gecko walks across a wooden beam. The reader chooses a regio
 - Ask one reader for tomorrow's time and another how the section is chosen. Watch where each taps before giving hints. Choose a design on both speed and teachability. See [the pilot](../product/prd.md#how-we-decide-whether-this-is-working) and [media plan](../research/media-and-hosting-2026-12.md).
 
 <!-- cspell:words Yamagandam Tiro kolam -->
+
+<!-- cspell:words WCAG -->

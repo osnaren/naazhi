@@ -71,6 +71,7 @@ changes and dated observations. They do not certify the current calendar.
 
 **Guides**
 
+- [Foundation handover and verification](guides/foundation-handover.md)
 - [Calendar verification and pilot tasks](guides/calendar-verification.md)
 - [Handover: working locally](guides/handover.md)
 - [Adding a tool](guides/adding-a-tool.md)
@@ -79,6 +80,7 @@ changes and dated observations. They do not certify the current calendar.
 
 **Decisions**
 
+- [0003 · Calendar foundation and future design](decisions/0003-calendar-foundation.md) _(decided)_
 - [Decision log](decisions/README.md)
 - [0002 · A Tamil daily calendar that teaches through interaction](decisions/0002-daily-calendar-and-learning.md) _(decided)_
 - [0001: Sacred Observatory Cinema direction](decisions/0001-sacred-observatory-direction.md) _(decided)_

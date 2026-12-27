@@ -6,6 +6,7 @@ trade-offs gets its own file from the [decision template](../_templates/decision
 
 | Date       | Decision                                                                                                                                                      | Status     |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 2026-12-28 | [0003. Local calendar readings and the next design phase](0003-calendar-foundation.md)                                                                        | Decided    |
 | 2026-12-28 | [0002. A Tamil daily calendar that teaches through interaction](0002-daily-calendar-and-learning.md)                                                          | Decided    |
 | 2026-12-25 | [0001: Sacred Observatory Cinema direction and Tamil craft system](0001-sacred-observatory-direction.md) (Option A + per-graha worlds + _Panai Olai_ relief)  | Decided    |
 | 2026-12-25 | The three landing hero sketches (temple square, sky tonight, lamp) are not the direction; see [hero directions](../design/hero-directions.md)                 | Rejected   |
