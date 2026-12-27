@@ -1,4 +1,6 @@
 'use client';
+import { savedCity } from '@/features/today/selection';
+import { localDay } from '@naazhi/core';
 
 import { useAudio } from '@naazhi/audio/react';
 import { computeNaazhigai, sirupozhudhuFromNaazhigai, type NaazhigaiReading } from '@naazhi/core';
@@ -83,6 +85,8 @@ export function CelestialScrollJourney({ grahas }: { grahas: readonly GrahaCard[
   const [grahaIdx, setGrahaIdx] = useState(0);
   const [kolamIdx, setKolamIdx] = useState(0);
   const [naazhigai, setNaazhigai] = useState(14);
+  const ct = useTranslations('todayPage');
+  const [clockBasis, setClockBasis] = useState('');
   const [liveReading, setLiveReading] = useState<NaazhigaiReading | null>(null);
 
   const lastGrahaIdxRef = useRef(0);
@@ -96,11 +100,22 @@ export function CelestialScrollJourney({ grahas }: { grahas: readonly GrahaCard[
 
   // Live Tamil Naazhigai clock for Act I header badge
   useEffect(() => {
-    const refresh = () => setLiveReading(computeNaazhigai(new Date()));
+    const refresh = () => {
+      const city = savedCity();
+      const clock = computeNaazhigai(new Date(), city.coords);
+      setClockBasis(
+        city.name[locale] + ' · ' + ct('since', { date: localDay(clock.sunrise, city.timeZone) }),
+      );
+      setLiveReading(clock);
+    };
     refresh();
     const id = window.setInterval(refresh, 8000);
-    return () => window.clearInterval(id);
-  }, []);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [ct, locale]);
 
   // Gentle pointer parallax on desktop for the persistent 3D Graha
   useEffect(() => {
@@ -376,7 +391,10 @@ export function CelestialScrollJourney({ grahas }: { grahas: readonly GrahaCard[
                 className="chola-bevel-sm inline-flex items-center gap-2.5 border border-line-strong bg-surface/80 px-3.5 py-1.5 font-mono text-[0.7rem] tracking-[0.14em] text-ink-soft uppercase transition-colors hover:border-gold lang-ta:font-sans lang-ta:text-xs lang-ta:normal-case"
               >
                 <span className="size-1.5 rotate-45 bg-kungumam shadow-[0_0_8px_var(--nz-kungumam)]" />
-                <span className="text-gold-bright">{clockDisplay}</span>
+                <span className="text-gold-bright">
+                  {clockDisplay}
+                  <small className="block">{clockBasis}</small>
+                </span>
               </Link>
 
               <button

@@ -1,6 +1,10 @@
 import { DAYLIGHT_RULE, OBSERVATORY_CITIES, addDays } from '@naazhi/core';
 export type TodayTab = 'panchangam' | 'week' | 'sheet';
 export type Selection = { city: string; date: string | null; view: TodayTab };
+export function savedCity() {
+  const { selection } = parseSelection('');
+  return OBSERVATORY_CITIES.find((c) => c.id === selection.city)!;
+}
 const storageKey = 'naazhi.city';
 export function rememberCity(id: string) {
   try {
@@ -60,11 +64,7 @@ export function publicQuery(s: Selection) {
 }
 export function localeQuery() {
   const { selection, invalid, revised } = parseSelection(window.location.search);
-  if (invalid || revised) {
-    const input = new URLSearchParams(window.location.search);
-    return Object.fromEntries(
-      [...input].filter(([key]) => ['city', 'date', 'view', 'method', 'rev'].includes(key)),
-    );
-  }
+  if (invalid) return { city: 'unsupported' };
+  if (revised) return { ...Object.fromEntries(publicQuery(selection)), rev: 'unavailable' };
   return Object.fromEntries(publicQuery(selection));
 }

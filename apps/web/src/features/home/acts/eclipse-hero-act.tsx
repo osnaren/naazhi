@@ -1,4 +1,6 @@
 'use client';
+import { savedCity } from '@/features/today/selection';
+import { localDay } from '@naazhi/core';
 
 import { useAudio } from '@naazhi/audio/react';
 import { computeNaazhigai, type NaazhigaiReading } from '@naazhi/core';
@@ -31,14 +33,27 @@ export function EclipseHeroAct() {
   const sectionRef = useRef<HTMLElement>(null);
   const animRef = useRef<number | null>(null);
   const [dawn, setDawn] = useState(0.16);
+  const ct = useTranslations('todayPage');
+  const [clockBasis, setClockBasis] = useState('');
   const [reading, setReading] = useState<NaazhigaiReading | null>(null);
 
   useEffect(() => {
-    const refresh = () => setReading(computeNaazhigai(new Date()));
+    const refresh = () => {
+      const city = savedCity();
+      const clock = computeNaazhigai(new Date(), city.coords);
+      setClockBasis(
+        city.name[locale] + ' · ' + ct('since', { date: localDay(clock.sunrise, city.timeZone) }),
+      );
+      setReading(clock);
+    };
     refresh();
     const id = window.setInterval(refresh, 8000);
-    return () => window.clearInterval(id);
-  }, []);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [ct, locale]);
 
   useEffect(() => {
     return () => {
@@ -137,7 +152,10 @@ export function EclipseHeroAct() {
           <div data-act1-fade className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-2.5 border border-line-strong bg-surface/80 px-3.5 py-1.5 font-mono text-[0.7rem] tracking-[0.14em] text-ink-soft uppercase lang-ta:font-sans lang-ta:text-xs lang-ta:normal-case">
               <span className="size-1.5 rounded-full bg-kungumam shadow-[0_0_8px_var(--nz-kungumam)]" />
-              <span className="text-gold-bright">{clockDisplay}</span>
+              <span className="text-gold-bright">
+                {clockDisplay}
+                <small className="block">{clockBasis}</small>
+              </span>
             </span>
 
             <button

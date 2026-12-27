@@ -1,9 +1,9 @@
-import { localDay, OBSERVATORY_CITIES, computeDailyPanchangam } from '@naazhi/core';
+import { localDay, computeDailyPanchangam } from '@naazhi/core';
 import { pick, type Locale } from '@naazhi/i18n';
 import { useTranslations } from 'next-intl';
 import { useState, useEffect } from 'react';
 import { fmtTime } from '@/lib/calendar-time';
-import { parseSelection } from './selection';
+import { savedCity } from './selection';
 
 export function HomeReading({ locale }: { locale: Locale }) {
   const t = useTranslations('todayPage');
@@ -11,8 +11,7 @@ export function HomeReading({ locale }: { locale: Locale }) {
   useEffect(() => {
     let key = '';
     function refresh() {
-      const { selection } = parseSelection('');
-      const city = OBSERVATORY_CITIES.find((c) => c.id === selection.city)!;
+      const city = savedCity();
       const day = localDay(new Date(), city.timeZone);
       if (key === day + city.id) return;
       key = day + city.id;

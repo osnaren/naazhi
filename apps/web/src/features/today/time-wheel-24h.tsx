@@ -1,7 +1,7 @@
 'use client';
 
 import { fmtTime } from '@/lib/calendar-time';
-import type { DailyPanchangam } from '@naazhi/core';
+import { containsInstant, type DailyPanchangam } from '@naazhi/core';
 import type { Locale } from '@naazhi/i18n';
 import { cn } from '@naazhi/ui';
 import { useMemo, useState } from 'react';
@@ -72,6 +72,11 @@ export function TimeWheel24h({
 
   const sunriseMin = minutesInZone(panchangam.kalams.sunrise, timeZone);
   const sunsetMin = minutesInZone(panchangam.kalams.sunset, timeZone);
+  const liveWindow = now
+    ? [panchangam.kalams.rahuKalam, panchangam.kalams.yamagandam, panchangam.kalams.gulikai].find(
+        (w) => containsInstant(w, +now),
+      )
+    : null;
   const nowMin = now ? minutesInZone(now, timeZone) : 0;
 
   const slices = useMemo<WheelSlice[]>(() => {
@@ -255,6 +260,7 @@ export function TimeWheel24h({
             {active.rangeText}
           </p>
           <p className="mt-1.5 text-[0.65rem] text-muted">{labels.tapHint}</p>
+          {liveWindow && <p className="text-xs text-gold">● {labels[liveWindow.id]}</p>}
         </div>
       </div>
 

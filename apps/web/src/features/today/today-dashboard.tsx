@@ -4,9 +4,10 @@ import { fmtTime } from '@/lib/calendar-time';
 import {
   addDays,
   localDay,
-  computeDailyPanchangam,
+  CALENDAR_METHODS,
+  DAYLIGHT_RULE,
+  daylightKalams,
   computeNaazhigai,
-  computeSevenDayPanchangam,
   OBSERVATORY_CITIES,
   VAARAM_INFO,
   WEEKDAY_SOOLAM,
@@ -82,22 +83,21 @@ function fmtShortDate(date: Date, timeZone: string, locale: Locale): string {
   }).format(date);
 }
 
-const STANDARD_WEEKDAY_TABLE = [
-  { day: 1, rahu: '07:30 – 09:00', yama: '10:30 – 12:00', gulikai: '13:30 – 15:00' },
-  { day: 2, rahu: '15:00 – 16:30', yama: '09:00 – 10:30', gulikai: '12:00 – 13:30' },
-  { day: 3, rahu: '12:00 – 13:30', yama: '07:30 – 09:00', gulikai: '10:30 – 12:00' },
-  { day: 4, rahu: '13:30 – 15:00', yama: '06:00 – 07:30', gulikai: '09:00 – 10:30' },
-  { day: 5, rahu: '10:30 – 12:00', yama: '15:00 – 16:30', gulikai: '07:30 – 09:00' },
-  { day: 6, rahu: '09:00 – 10:30', yama: '13:30 – 15:00', gulikai: '06:00 – 07:30' },
-  { day: 0, rahu: '16:30 – 18:00', yama: '12:00 – 13:30', gulikai: '15:00 – 16:30' },
-] as const;
+// Illustrative 12-hour chart. Derive it from the same weekday maps as the dial.
+const STANDARD_WEEKDAY_TABLE = [1, 2, 3, 4, 5, 6, 0].map((day) => {
+  const k = daylightKalams(new Date('2000-01-01T06:00Z'), new Date('2000-01-01T18:00Z'), day);
+  const range = (w: typeof k.rahuKalam) =>
+    w.start.toISOString().slice(11, 16) + ' – ' + w.end.toISOString().slice(11, 16);
+  return { day, rahu: range(k.rahuKalam), yama: range(k.yamagandam), gulikai: range(k.gulikai) };
+});
 
 function readSelection(day: string, city: (typeof OBSERVATORY_CITIES)[number], tab: TodayTab) {
   if (!day) return null;
   try {
+    const method = CALENDAR_METHODS[DAYLIGHT_RULE.id];
     return tab === 'week'
-      ? computeSevenDayPanchangam(day, city.coords, undefined, city.timeZone)
-      : [computeDailyPanchangam(day, city.coords, undefined, city.timeZone)];
+      ? method.week(day, city.coords, undefined, city.timeZone)
+      : [method.day(day, city.coords, undefined, city.timeZone)];
   } catch (error) {
     if (error instanceof RangeError) return null;
     throw error;
