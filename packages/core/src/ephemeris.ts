@@ -1037,9 +1037,17 @@ export function computeDailyPanchangam(
   }
   const sunAtSunrise = siderealSunLongitude(sunrise);
 
-  // Tamil year turns at Chithirai 1 (~Apr 14): months 10..12 (Thai, Maasi, Panguni) belong to prior Gregorian start year
-  const gregYear = sunrise.getUTCFullYear();
-  const tamilStartGregYear = sunRasiIdx >= 9 && sunrise.getUTCMonth() < 4 ? gregYear - 1 : gregYear;
+  // The first local sunset in Mesha marks the start of Chithirai.
+  const gregYear = date.getUTCFullYear();
+  let lo = 0;
+  let hi = 181;
+  while (hi - lo > 1) {
+    const mid = Math.floor((lo + hi) / 2);
+    const { sunset: candidate } = approximateSunTimes(new Date(Date.UTC(gregYear, 0, mid + 1)), coords);
+    if (siderealSunLongitude(candidate) < 180) hi = mid;
+    else lo = mid;
+  }
+  const tamilStartGregYear = +date < Date.UTC(gregYear, 0, hi + 1) ? gregYear - 1 : gregYear;
   const samvatsaraIdx = (((tamilStartGregYear - 1987) % 60) + 60) % 60;
   const tamilYear = TAMIL_60_YEARS[samvatsaraIdx]!;
 

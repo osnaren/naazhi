@@ -61,3 +61,34 @@ describe('in-house Thirukanitham solar + lunar ephemeris', () => {
     expect(week[6]!.tamilDay).toBe(17); // 1 Jan 2027 = Margazhi 17
   });
 });
+
+describe('Q01 Chennai sunset calendar', () => {
+  const read = (day: string) => computeDailyPanchangam(new Date(day + 'T06:00Z'), CHENNAI_COORDS);
+  it.each([
+    ['2026-12-31', 'மார்கழி', 16, 'பராபவ'],
+    ['2027-01-01', 'மார்கழி', 17, 'பராபவ'],
+    ['2027-01-15', 'தை', 1, 'பராபவ'],
+    ['2027-04-13', 'பங்குனி', 30, 'பராபவ'],
+    ['2027-04-14', 'சித்திரை', 1, 'பிலவங்க'],
+    ['2028-04-13', 'பங்குனி', 31, 'பிலவங்க'],
+    ['2028-04-14', 'சித்திரை', 1, 'கீலக'],
+  ] as const)('%s', (day, month, n, year) => {
+    const p = read(day);
+    expect([p.tamilMonth.name.ta, p.tamilDay, p.tamilYear.ta]).toEqual([month, n, year]);
+  });
+  it('changes only on assigned Chithirai starts', () => {
+    let previous = read('2026-12-30');
+    const changes: string[] = [];
+    for (
+      const d = new Date('2026-12-31');
+      d <= new Date('2028-04-16');
+      d.setUTCDate(d.getUTCDate() + 1)
+    ) {
+      const day = d.toISOString().slice(0, 10);
+      const next = read(day);
+      if (next.tamilYear !== previous.tamilYear) changes.push(day);
+      previous = next;
+    }
+    expect(changes).toEqual(['2027-04-14', '2028-04-14']);
+  });
+});
