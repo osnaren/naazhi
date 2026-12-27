@@ -46,7 +46,7 @@ changes and dated observations. They do not certify the current calendar.
 - [Code-rendered media, hosting and costs](research/media-and-hosting-2026-12.md)
 - [Tamil traditions](research/tamil-traditions.md): navagraha layout, naazhigai, kolam, the square chart, crafts, sound, and what needs care
 - [Reference sites](research/reference-sites.md): what the studied 3D showcase sites actually do
-- [In-house astronomy](research/in-house-astronomy.md): why and how Naazhi computes the sky itself
+- [Solar calculations, package review and verification](research/solar-review.md) · [Branch decision](decisions/0004-local-astronomy.md)
 
 **Design**
 

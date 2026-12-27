@@ -166,5 +166,5 @@ with sharp). Text is English only, because the image renderer (Satori) can't sha
 2. Pick one hero idea and build it to film quality before anything else: one subject, real moving light,
    close to the camera. See "What would lift the look most" in [hero directions](../design/hero-directions.md#what-would-lift-the-look-most).
 3. Let planet shaders take a light position (`LIGHT_DIR` in `packages/three/src/bodies.tsx`).
-4. Start the in-house sky engine as its own package and pull request, with JPL Horizons fixtures.
+4. Review [the local astronomy decision](../decisions/0004-local-astronomy.md) and add independent JPL Horizons fixtures before extending the supported precision.
 5. Get the Tamil copy and the tradition questions reviewed.

@@ -8,6 +8,8 @@ Use this for upcoming work on `develop`. The [roadmap](roadmap.md) mirrors the p
 
 CAL-01, CAL-02, CAL-03, WEB-01 and WEB-02 are implemented on the foundation branch. The [handover](../guides/foundation-handover.md) records verification and limits. Nalla Neram remains withheld pending source review. [Decision 0003](../decisions/0003-calendar-foundation.md) records the UX-01 direction. The sequence below retains the original acceptance criteria.
 
+The [solar-2 review](../research/solar-review.md) verifies daytime mappings and corrects sidereal and horizon calculations. Q06 still needs a reviewed household source. UX-01 baseline testing found first-screen and narrow week failures. No new homepage or lesson has shipped.
+
 ## Original first coding change
 
 **CAL-01 — Keep the Tamil year stable across January.** Scope the first change to the core and its tests. It needs no design approval, hosting changes or new services.

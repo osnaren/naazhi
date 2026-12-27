@@ -1,6 +1,6 @@
 # In-house astronomy
 
-**Status:** Decided, not built · **Updated:** 2026-12
+**Status:** Original decision. See [the foundation branch exception](../decisions/0004-local-astronomy.md) · **Updated:** 2026-12
 
 Naazhi will compute planet positions itself, from published series, rather than depend on a third-party
 astrology or ephemeris library. The methods are published science, and doing it in-house keeps the

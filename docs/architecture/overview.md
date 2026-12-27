@@ -86,4 +86,4 @@ Themes are blocks of CSS variables on `data-theme` (`packages/ui/src/styles/them
 - [Planets and portraits](../features/planets.md) in detail
 - [Adding a tool](../guides/adding-a-tool.md)
 - [Scene system](scene-system.md) _(proposed)_
-- [In-house astronomy](../research/in-house-astronomy.md) _(decided, not built)_
+- [Local astronomy and calendar rules](../decisions/0004-local-astronomy.md) _(foundation branch)_
