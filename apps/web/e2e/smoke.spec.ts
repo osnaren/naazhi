@@ -44,7 +44,9 @@ test.describe('numerology', () => {
     await page.goto('/en/numerology');
     await page.getByRole('textbox', { name: 'Name' }).fill('Murugan');
     await page.getByRole('button', { name: 'Reveal' }).click();
-    await expect(page.getByText('The warrior')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: 'The warrior', exact: true })).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(page.getByRole('link', { name: 'Mars' }).first()).toBeVisible();
     await expect(page).toHaveURL(/\/en\/numerology$/);
   });
@@ -55,7 +57,9 @@ test.describe('numerology', () => {
     );
     // Phones fold the form away after a reveal so the result has the screen.
     if (!isMobile) await expect(page.locator('input[lang="en"]')).toHaveValue('Murugan');
-    await expect(page.getByText('வீரர்')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: 'வீரர்', exact: true })).toBeVisible({
+      timeout: 15_000,
+    });
   });
 
   test('switches to Pythagorean', async ({ page }) => {
@@ -67,8 +71,8 @@ test.describe('numerology', () => {
 });
 
 test('language switch keeps the page', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'The switch sits in the menu on phones');
   await page.goto('/en/grahas/guru');
+  if (isMobile) await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('button', { name: 'தமிழ்' }).first().click();
   await expect(page).toHaveURL(/\/ta\/grahas\/guru$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ta');
@@ -107,4 +111,21 @@ test('Q09 preview and cancellation exclude birth data', async ({ page }) => {
       expect(value).not.toContain('1991');
     } else expect(value).toBeNull();
   }
+});
+
+test('Q09 homepage handoff stays out of links', async ({ page }) => {
+  await page.goto('/en');
+  const name = page.locator('#home-name-kolam-input');
+  await name.fill('Murugan');
+  const link = page
+    .locator('section')
+    .filter({ has: name })
+    .locator('a[href="/en/numerology"]')
+    .first();
+  await expect(link).toHaveAttribute('href', '/en/numerology');
+  await link.click();
+  await expect(page).toHaveURL(/numerology$/);
+  await expect(page.getByRole('heading', { name: 'The warrior', exact: true })).toBeVisible({
+    timeout: 15000,
+  });
 });
