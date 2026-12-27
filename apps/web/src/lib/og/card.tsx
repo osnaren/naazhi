@@ -177,6 +177,6 @@ export async function ogCard({
         </div>
       </div>
     </div>,
-    { ...OG_SIZE, fonts },
+    { ...OG_SIZE, fonts: fonts.length ? fonts : undefined },
   );
 }
