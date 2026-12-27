@@ -1,7 +1,8 @@
+// cspell:words dpsi elon
 /**
- * In-house pure TypeScript Solar & Lunar Ephemeris and Complete Tamil Panchangam Engine.
+ * Local TypeScript Solar & Lunar Ephemeris and Complete Tamil Panchangam Engine.
  *
- * Implements Meeus Astronomical Algorithms (Ch. 25 Solar, Ch. 47 Lunar periodic terms) +
+ * Uses Astronomy Engine for geocentric ecliptic positions of date and
  * Lahiri (Chitrapaksha) Ayanamsa so Naazhi computes real Thirukanitham daily Panchangams
  * completely locally with zero third-party APIs or AGPL dependencies:
  *  - Estimated Tamil Solar Date + 60-Year Tamil Samvatsara Year
@@ -12,6 +13,15 @@
  *  - Soolam & Parigaram, Abhijit Muhurtham, Nalla Neram withheld pending review
  *  - 12-Rasi Chandra Bala (daily Moon transit summary) & 7-Day Panchangam generator
  */
+import {
+  Body,
+  Ecliptic,
+  EclipticGeoMoon,
+  GeoVector,
+  MakeTime,
+  SunPosition,
+  e_tilt,
+} from 'astronomy-engine';
 import { NAKSHATRA_IDS, RASI_IDS, type GrahaId, type NakshatraId, type RasiId } from './ids';
 import type { Localized } from './locales';
 import { localDay, addDays, solarEvents, CHENNAI_COORDS, type GeoCoords } from './naazhigai';
@@ -37,90 +47,39 @@ export function julianDay(date: Date): number {
   return date.getTime() / DAY_MS + 2440587.5;
 }
 
-/** Lahiri (Chitrapaksha) Ayanamsa in degrees (anchored at J2000 = 23°51′11″). */
+// Days since J2000 UT. Astronomy Engine handles dynamical time internally.
+function astroTime(jd: number) {
+  return MakeTime(jd - 2451545);
+}
+
+/** Mean Lahiri offset. The J2000 reference excludes nutation (see solar-review.md). */
 export function lahiriAyanamsa(jd: number): number {
-  const t = (jd - 2451545.0) / 36525;
-  return 23.8530556 + (50.290966 * t * 100 + 1.11161 * t * t) / 3600;
+  const t = (jd - 2451545) / 36525;
+  return 23.85709235 + (5029.0966 * t + 1.11161 * t * t) / 3600;
 }
 
-/** Apparent geocentric tropical longitude of the Sun in degrees (Meeus Ch. 25, ~0.01°). */
+// True ecliptic positions require the same nutation in the origin of longitude.
+// Keep the mean node and GMST-based ascendant on the mean offset.
+function apparentLahiri(jd: number): number {
+  return lahiriAyanamsa(jd) + e_tilt(astroTime(jd)).dpsi / 3600;
+}
+
 export function tropicalSunLongitude(jd: number): number {
-  const t = (jd - 2451545.0) / 36525;
-  const l0 = mod360(280.46646 + 36000.76983 * t + 0.0003032 * t * t);
-  const m = mod360(357.52911 + 35999.05029 * t - 0.0001537 * t * t);
-  const mr = m * DEG;
-  const c =
-    (1.914602 - 0.004817 * t - 0.000014 * t * t) * Math.sin(mr) +
-    (0.019993 - 0.000101 * t) * Math.sin(2 * mr) +
-    0.000289 * Math.sin(3 * mr);
-  const omega = (125.04 - 1934.136 * t) * DEG;
-  return mod360(l0 + c - 0.00569 - 0.00478 * Math.sin(omega));
+  return SunPosition(astroTime(jd)).elon;
 }
 
-/**
- * Top 24 principal periodic terms from Meeus Table 47.A for geocentric lunar longitude
- * [D, M, M', F, coefficient in 1e-6 degrees]. Achieves ~1–2 arcminute precision.
- */
-const LUNAR_TERMS: readonly (readonly [number, number, number, number, number])[] = [
-  [0, 0, 1, 0, 6288774],
-  [2, 0, -1, 0, 1274027],
-  [2, 0, 0, 0, 658314],
-  [0, 0, 2, 0, 213618],
-  [0, 1, 0, 0, -185116],
-  [0, 0, 0, 2, -114332],
-  [2, 0, -2, 0, 58793],
-  [2, -1, -1, 0, 57066],
-  [2, 0, 1, 0, 53322],
-  [2, -1, 0, 0, 45758],
-  [0, 1, -1, 0, -40923],
-  [1, 0, 0, 0, -34720],
-  [0, 1, 1, 0, -30383],
-  [2, 0, 0, -2, 15327],
-  [0, 0, 1, 2, -12528],
-  [0, 0, 1, -2, 10980],
-  [4, 0, -1, 0, 10675],
-  [0, 0, 3, 0, 10034],
-  [4, 0, -2, 0, 8548],
-  [2, 1, -1, 0, -7888],
-  [2, 1, 0, 0, -6766],
-  [1, 0, -1, 0, -5163],
-  [1, 1, 0, 0, 4987],
-  [2, -1, 1, 0, 4036],
-];
-
-/** Geocentric tropical longitude of the Moon in degrees (Meeus Ch. 47). */
 export function tropicalMoonLongitude(jd: number): number {
-  const t = (jd - 2451545.0) / 36525;
-  const t2 = t * t;
-  const t3 = t2 * t;
-  const lp = mod360(218.3164477 + 481267.88123421 * t - 0.0015786 * t2 + t3 / 538841);
-  const d = mod360(297.8501921 + 445267.1114034 * t - 0.0018819 * t2 + t3 / 545868);
-  const m = mod360(357.5291092 + 35999.0502909 * t - 0.0001536 * t2);
-  const mp = mod360(134.9633964 + 477198.8675055 * t + 0.0087414 * t2 + t3 / 69699);
-  const f = mod360(93.272095 + 483202.0175233 * t - 0.0036539 * t2);
-  const e = 1 - 0.002516 * t - 0.0000074 * t2;
-
-  let sumL = 0;
-  for (const [cd, cm, cmp, cf, coeff] of LUNAR_TERMS) {
-    const arg = (cd * d + cm * m + cmp * mp + cf * f) * DEG;
-    const eFactor = Math.abs(cm) === 1 ? e : Math.abs(cm) === 2 ? e * e : 1;
-    sumL += coeff * eFactor * Math.sin(arg);
-  }
-  const a1 = mod360(119.75 + 131.849 * t) * DEG;
-  const a2 = mod360(53.09 + 479264.29 * t) * DEG;
-  sumL += 3958 * Math.sin(a1) + 1962 * Math.sin((lp - f) * DEG) + 318 * Math.sin(a2);
-
-  return mod360(lp + sumL / 1_000_000);
+  return EclipticGeoMoon(astroTime(jd)).lon;
 }
 
 export function siderealSunLongitude(date: Date): number {
   const jd = julianDay(date);
-  return mod360(tropicalSunLongitude(jd) - lahiriAyanamsa(jd));
+  return mod360(tropicalSunLongitude(jd) - apparentLahiri(jd));
 }
 
 export function siderealMoonLongitude(date: Date): number {
   const jd = julianDay(date);
-  return mod360(tropicalMoonLongitude(jd) - lahiriAyanamsa(jd));
+  return mod360(tropicalMoonLongitude(jd) - apparentLahiri(jd));
 }
 
 /** Live rising sidereal Rasi (Lagnam / Ascendant) for a date & observer coordinates. */
@@ -678,138 +637,13 @@ function detectSpecialObservances(
   return list;
 }
 
-/**
- * Low-precision Keplerian heliocentric orbital elements at J2000 (JPL Standish) for computing
- * approximate daily sidereal Rasi placements of Mars, Mercury, Jupiter, Venus, Saturn, and
- * lunar nodes Rahu/Ketu so the Daily Sheet renders a live 4×4 South Indian Graha Nilai chart.
- */
-interface OrbitalEl {
-  a: number;
-  e0: number;
-  eDot: number;
-  i0: number;
-  l0: number;
-  lDot: number;
-  w0: number;
-  wDot: number;
-  o0: number;
-  oDot: number;
-}
-
-const PLANET_ELEMENTS: Record<
-  'earth' | 'budhan' | 'sukran' | 'sevvai' | 'guru' | 'sani',
-  OrbitalEl
-> = {
-  earth: {
-    a: 1.0000026,
-    e0: 0.0167112,
-    eDot: -0.0000439,
-    i0: 0,
-    l0: 100.46457,
-    lDot: 35999.37245,
-    w0: 102.93768,
-    wDot: 0.32327,
-    o0: 0,
-    oDot: 0,
-  },
-  budhan: {
-    a: 0.3870993,
-    e0: 0.2056359,
-    eDot: 0.0000191,
-    i0: 7.00498,
-    l0: 252.25032,
-    lDot: 149472.67411,
-    w0: 77.4578,
-    wDot: 0.16048,
-    o0: 48.33077,
-    oDot: -0.12534,
-  },
-  sukran: {
-    a: 0.7233357,
-    e0: 0.0067767,
-    eDot: -0.0000411,
-    i0: 3.39468,
-    l0: 181.9791,
-    lDot: 58517.81539,
-    w0: 131.60247,
-    wDot: 0.00268,
-    o0: 76.67984,
-    oDot: -0.27769,
-  },
-  sevvai: {
-    a: 1.5237103,
-    e0: 0.0933941,
-    eDot: 0.0000788,
-    i0: 1.84969,
-    l0: -4.55343,
-    lDot: 19140.30268,
-    w0: -23.94363,
-    wDot: 0.44441,
-    o0: 49.55954,
-    oDot: -0.29257,
-  },
-  guru: {
-    a: 5.202887,
-    e0: 0.0483862,
-    eDot: -0.0001325,
-    i0: 1.3044,
-    l0: 34.39644,
-    lDot: 3034.74613,
-    w0: 14.72848,
-    wDot: 0.21253,
-    o0: 100.47391,
-    oDot: 0.20469,
-  },
-  sani: {
-    a: 9.5366759,
-    e0: 0.0538618,
-    eDot: -0.0005099,
-    i0: 2.48599,
-    l0: 49.95424,
-    lDot: 1222.49362,
-    w0: 92.59888,
-    wDot: -0.41897,
-    o0: 113.66242,
-    oDot: -0.28868,
-  },
-};
-
-function heliocentricXY(el: OrbitalEl, T: number): [number, number] {
-  const e = el.e0 + el.eDot * T;
-  const L = mod360(el.l0 + el.lDot * T);
-  const wBar = mod360(el.w0 + el.wDot * T);
-  const O = mod360(el.o0 + el.oDot * T);
-  const w = (wBar - O) * DEG;
-  const M = mod360(L - wBar) * DEG;
-  // Solve Kepler's equation E - e*sin(E) = M (5 Newton iterations)
-  let E = M + e * Math.sin(M);
-  for (let iter = 0; iter < 5; iter++) {
-    E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
-  }
-  const xp = el.a * (Math.cos(E) - e);
-  const yp = el.a * Math.sqrt(1 - e * e) * Math.sin(E);
-  const cosO = Math.cos(O * DEG);
-  const sinO = Math.sin(O * DEG);
-  const cosW = Math.cos(w);
-  const sinW = Math.sin(w);
-  const cosI = Math.cos(el.i0 * DEG);
-  const x = (cosW * cosO - sinW * sinO * cosI) * xp + (-sinW * cosO - cosW * sinO * cosI) * yp;
-  const y = (cosW * sinO + sinW * cosO * cosI) * xp + (-sinW * sinO + cosW * cosO * cosI) * yp;
-  return [x, y];
-}
-
 /** Computes daily sidereal longitudes & Rasi placements for all 9 Navagrahas. */
 export function computeDailyGrahaPositions(date: Date): readonly GrahaTransit[] {
   const jd = julianDay(date);
   const T = (jd - 2451545.0) / 36525;
   const ayan = lahiriAyanamsa(jd);
-  const [ex, ey] = heliocentricXY(PLANET_ELEMENTS.earth, T);
-
-  const geoSidereal = (key: 'budhan' | 'sukran' | 'sevvai' | 'guru' | 'sani') => {
-    const [px, py] = heliocentricXY(PLANET_ELEMENTS[key], T);
-    const trop = mod360(Math.atan2(py - ey, px - ex) / DEG);
-    return mod360(trop - ayan);
-  };
+  const offset = apparentLahiri(jd);
+  const geoSidereal = (body: Body) => mod360(Ecliptic(GeoVector(body, date, true)).elon - offset);
 
   const sunLon = siderealSunLongitude(date);
   const moonLon = siderealMoonLongitude(date);
@@ -821,11 +655,11 @@ export function computeDailyGrahaPositions(date: Date): readonly GrahaTransit[] 
   const raw: readonly (readonly [GrahaId, number])[] = [
     ['suriyan', sunLon],
     ['chandran', moonLon],
-    ['sevvai', geoSidereal('sevvai')],
-    ['budhan', geoSidereal('budhan')],
-    ['guru', geoSidereal('guru')],
-    ['sukran', geoSidereal('sukran')],
-    ['sani', geoSidereal('sani')],
+    ['sevvai', geoSidereal(Body.Mars)],
+    ['budhan', geoSidereal(Body.Mercury)],
+    ['guru', geoSidereal(Body.Jupiter)],
+    ['sukran', geoSidereal(Body.Venus)],
+    ['sani', geoSidereal(Body.Saturn)],
     ['rahu', rahuLon],
     ['kethu', kethuLon],
   ];
@@ -1023,15 +857,17 @@ export function computeDailyPanchangam(
   const tamilMonth = TAMIL_MONTHS[sunRasiIdx]!;
 
   // Count days since Surya entered this sidereal rasi (using local sunset rule)
-  let tamilDay = 1;
-  for (let back = 1; back <= 32; back++) {
+  // Solar longitude advances monotonically over this interval and a sign lasts
+  // less than 33 days. Find the first preceding sunset in the previous sign.
+  let same = 0,
+    different = 33;
+  while (different - same > 1) {
+    const back = Math.floor((same + different) / 2);
     const prevSun = siderealSunLongitude(events(addDays(civilDate, -back)).sunset);
-    if (Math.floor(prevSun / 30) % 12 === sunRasiIdx) {
-      tamilDay++;
-    } else {
-      break;
-    }
+    if (Math.floor(prevSun / 30) === sunRasiIdx) same = back;
+    else different = back;
   }
+  const tamilDay = different;
   const sunAtSunrise = siderealSunLongitude(sunrise);
 
   // Binary search the first sunset in Mesha or later in the first half

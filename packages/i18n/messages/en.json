@@ -361,7 +361,7 @@
     "liveLagnam": "Lagnam at sunrise",
     "segmentNote": "Segment {seg} of 8 ({mins} min each)",
     "howComputed": "How this was calculated · Thirukanitham",
-    "howComputedBody": "Naazhi computes Solar & Lunar sidereal longitudes in-house with Lahiri Ayanamsa and divides local sunrise-to-sunset daylight into 8 equal segments for Rahu Kalam, Yamagandam, Gulikai, and Gowri Panchangam.",
+    "howComputedBody": "Naazhi uses Astronomy Engine locally for Sun and Moon positions and applies the Lahiri offset. It divides local daylight into eight equal parts for Rahu Kalam, Yamagandam, Gulikai and daytime Gowri Panchangam.",
     "daylightBar": "24-Hour Brass Time Wheel & Five Limbs",
     "tapWheelHint": "Tap any arc to inspect",
     "tabs": {

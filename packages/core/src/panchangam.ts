@@ -4,7 +4,7 @@
  */
 import type { GrahaId, RasiId } from './ids';
 import type { Localized } from './locales';
-import { localDay, solarEvents, type GeoCoords } from './naazhigai';
+import { localDay, SOLAR_ZENITH, solarEvents, type GeoCoords } from './naazhigai';
 
 export interface ObservatoryCity {
   readonly id: string;
@@ -134,16 +134,18 @@ const GULIKAI_SEGMENT = [7, 6, 5, 4, 3, 2, 1] as const;
 
 export const DAYLIGHT_RULE = {
   id: 'thirukanitham',
-  revision: 'solar-1',
-  sunriseZenith: 90.833,
+  revision: 'solar-2',
+  sunriseZenith: SOLAR_ZENITH,
   monthBoundary: 'local-sunset',
   source: 'https://www.drikpanchang.com/panchang/rahu-kaal.html?geoname-id=1264527',
   reviewed: '2026-12-28',
   precision: 'truncate-minute',
+  ephemeris: 'astronomy-engine-2.1.19-lahiri-mean-plus-nutation',
+  weekdaySource: 'https://mahadasha.com/yamaganda-kaal',
   fields: {
     rahuKalam: { segments: RAHU_SEGMENT, sourceId: 'drik-rahu', review: 'engineering' },
-    yamagandam: { segments: YAMA_SEGMENT, sourceId: 'legacy-yama', review: 'pending' },
-    gulikai: { segments: GULIKAI_SEGMENT, sourceId: 'legacy-gulikai', review: 'pending' },
+    yamagandam: { segments: YAMA_SEGMENT, sourceId: 'mahadasha-yama', review: 'engineering' },
+    gulikai: { segments: GULIKAI_SEGMENT, sourceId: 'mahadasha-gulikai', review: 'engineering' },
   },
 } as const;
 

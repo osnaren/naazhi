@@ -131,7 +131,7 @@ test.describe('calendar foundation', () => {
       await other.addInitScript(() => localStorage.setItem('naazhi.city', 'new-york'));
       await other.goto(url!);
       await expect(preview(other)).toHaveValue(await preview(page).inputValue());
-      await other.goto(url!.replace('solar-1', 'old'));
+      await other.goto(url!.replace('solar-2', 'solar-1'));
       await expect(other.getByText(/Earlier revision/)).toBeVisible();
     } finally {
       await other.close();

@@ -6,10 +6,9 @@
  *   - 60 naazhigai (each = 24 minutes = 1,440 seconds)
  *   - 60 vinaadi per naazhigai (each = 24 seconds)
  *
- * Uses the NOAA solar declination & hour-angle approximation (with standard -0.833° upper-limb
- * atmospheric refraction), accurate to ~1–2 minutes across tropical/subtropical latitudes.
- * Phase 2's full ephemeris will replace this seamlessly when shipped.
+ * Fixed sea-level centre altitude includes the nominal solar radius and refraction.
  */
+import { Body, Observer, SearchAltitude } from 'astronomy-engine';
 
 export type SirupozhudhuId = 'vaigarai' | 'kaalai' | 'nanpagal' | 'erpaadu' | 'maalai' | 'yaamam';
 
@@ -38,56 +37,23 @@ export interface NaazhigaiReading {
   readonly sirupozhudhu: SirupozhudhuId;
 }
 
-const DEG = Math.PI / 180;
+export const SOLAR_ZENITH = 90.833;
 const DAY_MS = 86_400_000;
 
-/** Approximate UTC sunrise and sunset for the UTC calendar day containing `date`. */
+/** Solar day whose mean noon is anchored to the given UTC date at Greenwich. */
 export function approximateSunTimes(
   date: Date,
   coords: GeoCoords = CHENNAI_COORDS,
 ): { sunrise: Date; sunset: Date } {
-  const startOfYear = Date.UTC(date.getUTCFullYear(), 0, 1);
-  const dayOfYear = Math.floor((date.getTime() - startOfYear) / DAY_MS) + 1;
-  const gamma =
-    ((2 * Math.PI) /
-      (new Date(Date.UTC(date.getUTCFullYear(), 1, 29)).getUTCMonth() === 1 ? 366 : 365)) *
-    (dayOfYear - 1);
-
-  // NOAA equation of time (minutes) and solar declination (radians)
-  const eqTime =
-    229.18 *
-    (0.000075 +
-      0.001868 * Math.cos(gamma) -
-      0.032077 * Math.sin(gamma) -
-      0.014615 * Math.cos(2 * gamma) -
-      0.040849 * Math.sin(2 * gamma));
-
-  const decl =
-    0.006918 -
-    0.399912 * Math.cos(gamma) +
-    0.070257 * Math.sin(gamma) -
-    0.006758 * Math.cos(2 * gamma) +
-    0.000907 * Math.sin(2 * gamma) -
-    0.002697 * Math.cos(3 * gamma) +
-    0.00148 * Math.sin(3 * gamma);
-
-  const latRad = coords.lat * DEG;
-  const zenithRad = 90.833 * DEG;
-  const cosHa =
-    (Math.cos(zenithRad) - Math.sin(latRad) * Math.sin(decl)) / (Math.cos(latRad) * Math.cos(decl));
-  if (!(Math.abs(cosHa) < 1)) throw new RangeError('No sunrise or sunset');
-  const haDeg = Math.acos(cosHa) / DEG;
-
-  const noonUtcMinutes = 720 - 4 * coords.lon - eqTime;
-  const sunriseUtcMinutes = noonUtcMinutes - haDeg * 4;
-  const sunsetUtcMinutes = noonUtcMinutes + haDeg * 4;
-
-  const dayMidnightUtc = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
-
-  return {
-    sunrise: new Date(dayMidnightUtc + sunriseUtcMinutes * 60_000),
-    sunset: new Date(dayMidnightUtc + sunsetUtcMinutes * 60_000),
-  };
+  const observer = new Observer(coords.lat, coords.lon, 0);
+  const midnight = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+  const noon = new Date(midnight + (0.5 - coords.lon / 360) * DAY_MS);
+  // Search outwards from mean solar noon. No additional refraction is applied.
+  const altitude = 90 - SOLAR_ZENITH;
+  const sunrise = SearchAltitude(Body.Sun, observer, 1, noon, -0.5, altitude)?.date;
+  const sunset = SearchAltitude(Body.Sun, observer, -1, noon, 0.5, altitude)?.date;
+  if (!sunrise || !sunset || sunrise >= sunset) throw new RangeError('No sunrise or sunset');
+  return { sunrise, sunset };
 }
 
 /**
