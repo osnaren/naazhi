@@ -14,9 +14,10 @@
  */
 import { NAKSHATRA_IDS, RASI_IDS, type GrahaId, type NakshatraId, type RasiId } from './ids';
 import type { Localized } from './locales';
-import { approximateSunTimes, CHENNAI_COORDS, type GeoCoords } from './naazhigai';
+import { localDay, addDays, solarEvents, CHENNAI_COORDS, type GeoCoords } from './naazhigai';
 import {
-  computeWeekdayKalams,
+  daylightKalams,
+  zoneFor,
   TAMIL_MONTHS,
   type TamilMonthInfo,
   type TimeWindow,
@@ -296,17 +297,6 @@ export const WEEKDAY_SOOLAM: readonly {
   { direction: { en: 'East', ta: 'கிழக்கு' }, parigaram: { en: 'Curd', ta: 'தயிர்' } },
 ];
 
-/** Traditional Tamil Wall-Calendar Fixed Nalla Neram windows (Sun=0..Sat=6). */
-export const TRADITIONAL_NALLA_NERAM: readonly (readonly [string, string])[] = [
-  ['07:45 – 08:45 AM', '03:15 – 04:15 PM'],
-  ['06:15 – 07:15 AM', '04:45 – 05:45 PM'],
-  ['07:45 – 08:45 AM', '04:45 – 05:45 PM'],
-  ['09:15 – 10:15 AM', '04:45 – 05:45 PM'],
-  ['10:45 – 11:45 AM', '12:15 – 01:15 PM'],
-  ['09:15 – 10:15 AM', '04:45 – 05:45 PM'],
-  ['07:45 – 08:45 AM', '04:45 – 05:45 PM'],
-];
-
 /** Gowri Panchangam 8-part cycle (good: uthi, amirtham, labam, dhanam, sugam; caution: rogam, soram, visham). */
 export interface GowriSlot {
   readonly index: number;
@@ -335,9 +325,10 @@ export function computeGowriPanchangam(
   sunrise: Date,
   sunset: Date,
   weekday: number,
+  nextSunrise: Date,
 ): { day: readonly GowriSlot[]; night: readonly GowriSlot[] } {
   const daySeg = (sunset.getTime() - sunrise.getTime()) / 8;
-  const nextSunrise = new Date(sunrise.getTime() + DAY_MS);
+
   const nightSeg = (nextSunrise.getTime() - sunset.getTime()) / 8;
 
   const dStart = GOWRI_DAY_START[weekday]!;
@@ -404,7 +395,7 @@ function findTransition(
   const stepMs = 2 * 3_600_000;
   let lo = startMs;
   let hi: number | null = null;
-  for (let t = startMs + stepMs; t <= endMs + 1; t += stepMs) {
+  for (let t = startMs + stepMs; lo < endMs; t += stepMs) {
     const sample = Math.min(t, endMs);
     if (indexFn(sample) !== startVal) {
       hi = sample;
@@ -586,9 +577,10 @@ export function computePlanetaryHoras(
   sunrise: Date,
   sunset: Date,
   weekday: number,
+  nextSunrise: Date,
 ): readonly HoraSlot[] {
   const dayLen = sunset.getTime() - sunrise.getTime();
-  const nextSunriseMs = sunrise.getTime() + DAY_MS;
+  const nextSunriseMs = +nextSunrise;
   const nightLen = nextSunriseMs - sunset.getTime();
   const startIdx = WEEKDAY_HORA_START[weekday] ?? 0;
 
@@ -991,9 +983,10 @@ export interface DailyPanchangam {
   readonly kural: DailyKural;
   readonly moonRasi: RasiId;
   readonly chandrashtamaRasi: RasiId;
-  readonly liveLagnam: RasiId;
+  readonly sunriseLagnam: RasiId;
   readonly kalams: WeekdayKalamReading;
-  readonly traditionalNallaNeram: readonly [string, string];
+  readonly civilDate: string;
+  readonly timeZone: string;
   readonly abhijitMuhurtham: TimeWindow;
   readonly soolam: { readonly direction: Localized; readonly parigaram: Localized };
   readonly gowri: { readonly day: readonly GowriSlot[]; readonly night: readonly GowriSlot[] };
@@ -1009,18 +1002,27 @@ export interface DailyPanchangam {
  * Computes the complete Thirukanitham Tamil Daily Panchangam for any Date and city coordinates.
  */
 export function computeDailyPanchangam(
-  date: Date,
+  instant: Date | string,
   coords: GeoCoords = CHENNAI_COORDS,
-  weekdayOverride?: number,
+  _legacyWeekday?: number,
+  timeZone = zoneFor(coords),
 ): DailyPanchangam {
-  const { sunrise, sunset } = approximateSunTimes(date, coords);
+  const civilDate = typeof instant === 'string' ? addDays(instant, 0) : localDay(instant, timeZone);
+  const date = new Date(civilDate);
+  function events(day: string) {
+    const result = solarEvents(day, coords, timeZone);
+    if (!result) throw new RangeError('Solar events unavailable');
+    return result;
+  }
+  const { sunrise, sunset } = events(civilDate);
+  const nextSunrise = events(addDays(civilDate, 1)).sunrise;
   const startMs = sunrise.getTime();
-  const endMs = startMs + DAY_MS;
+  const endMs = +nextSunrise;
 
   // 1. Exact Tamil Solar Month, Day #, and 60-Year Samvatsara Name
   // Authentic Tamil Nadu Sankranti rule: if Surya enters a rasi before local sunset, that day
   // counts as Day 1 of the new Tamil month (evaluated at local sunset).
-  const sunsetMs = sunset.getTime();
+
   const sunAtSunset = siderealSunLongitude(sunset);
   const sunRasiIdx = Math.floor(sunAtSunset / 30) % 12;
   const tamilMonth = TAMIL_MONTHS[sunRasiIdx]!;
@@ -1028,7 +1030,7 @@ export function computeDailyPanchangam(
   // Count days since Surya entered this sidereal rasi (using local sunset rule)
   let tamilDay = 1;
   for (let back = 1; back <= 32; back++) {
-    const prevSun = siderealSunLongitude(new Date(sunsetMs - back * DAY_MS));
+    const prevSun = siderealSunLongitude(events(addDays(civilDate, -back)).sunset);
     if (Math.floor(prevSun / 30) % 12 === sunRasiIdx) {
       tamilDay++;
     } else {
@@ -1037,17 +1039,18 @@ export function computeDailyPanchangam(
   }
   const sunAtSunrise = siderealSunLongitude(sunrise);
 
-  // The first local sunset in Mesha marks the start of Chithirai.
+  // Binary search the first sunset in Mesha or later in the first half
+  // of the civil year. January is still in the previous zodiac cycle.
   const gregYear = date.getUTCFullYear();
-  let lo = 0;
-  let hi = 181;
+  let lo = 0,
+    hi = 181;
+  const jan = gregYear + '-01-01';
   while (hi - lo > 1) {
     const mid = Math.floor((lo + hi) / 2);
-    const { sunset: candidate } = approximateSunTimes(new Date(Date.UTC(gregYear, 0, mid + 1)), coords);
-    if (siderealSunLongitude(candidate) < 180) hi = mid;
+    if (siderealSunLongitude(events(addDays(jan, mid)).sunset) < 180) hi = mid;
     else lo = mid;
   }
-  const tamilStartGregYear = +date < Date.UTC(gregYear, 0, hi + 1) ? gregYear - 1 : gregYear;
+  const tamilStartGregYear = civilDate < addDays(jan, hi) ? gregYear - 1 : gregYear;
   const samvatsaraIdx = (((tamilStartGregYear - 1987) % 60) + 60) % 60;
   const tamilYear = TAMIL_60_YEARS[samvatsaraIdx]!;
 
@@ -1090,9 +1093,9 @@ export function computeDailyPanchangam(
   const chandrashtamaRasi = RASI_IDS[chandrashtamaIdx]!;
 
   // 3. Weekday Kalams, Gowri Panchangam, Soolam, Abhijit Muhurtham & Chandra Bala
-  const kalams = computeWeekdayKalams(date, coords, weekdayOverride);
+  const kalams = daylightKalams(sunrise, sunset, date.getUTCDay());
   const weekday = kalams.weekday;
-  const gowri = computeGowriPanchangam(sunrise, sunset, weekday);
+  const gowri = computeGowriPanchangam(sunrise, sunset, weekday, nextSunrise);
   const solarNoonMs = (sunrise.getTime() + sunset.getTime()) / 2;
   const halfAbhijitMs = (sunset.getTime() - sunrise.getTime()) / 30; // 1/15th of daylight centered on solar noon
   const abhijitMuhurtham: TimeWindow = {
@@ -1120,13 +1123,15 @@ export function computeDailyPanchangam(
 
   const saka = computeSakaDate(date);
   const hijri = computeHijriDate(date);
-  const horas = computePlanetaryHoras(sunrise, sunset, weekday);
+  const horas = computePlanetaryHoras(sunrise, sunset, weekday, nextSunrise);
   const observances = detectSpecialObservances(tIdx, sIdx, sunRasiIdx, tamilDay);
   const grahaTransits = computeDailyGrahaPositions(sunrise);
   const kural = dailyThirukkural(date);
 
   return {
-    date,
+    date: sunrise,
+    civilDate,
+    timeZone,
     tamilYear,
     tamilMonth,
     tamilDay,
@@ -1169,9 +1174,9 @@ export function computeDailyPanchangam(
     kural,
     moonRasi,
     chandrashtamaRasi,
-    liveLagnam: computeSiderealLagnam(date, coords),
+    sunriseLagnam: computeSiderealLagnam(sunrise, coords),
     kalams,
-    traditionalNallaNeram: TRADITIONAL_NALLA_NERAM[weekday]!,
+
     abhijitMuhurtham,
     soolam: WEEKDAY_SOOLAM[weekday]!,
     gowri,
@@ -1181,13 +1186,13 @@ export function computeDailyPanchangam(
 
 /** Computes a 7-day Panchangam forecast starting from `startDate`. */
 export function computeSevenDayPanchangam(
-  startDate: Date,
+  startDate: Date | string,
   coords: GeoCoords = CHENNAI_COORDS,
-  startWeekday?: number,
+  _legacyWeekday?: number,
+  timeZone = zoneFor(coords),
 ): readonly DailyPanchangam[] {
-  const baseWeekday = startWeekday ?? startDate.getDay();
-  return Array.from({ length: 7 }, (_, offset) => {
-    const d = new Date(startDate.getTime() + offset * DAY_MS);
-    return computeDailyPanchangam(d, coords, (baseWeekday + offset) % 7);
-  });
+  const day = typeof startDate === 'string' ? startDate : localDay(startDate, timeZone);
+  return Array.from({ length: 7 }, (_, i) =>
+    computeDailyPanchangam(addDays(day, i), coords, undefined, timeZone),
+  );
 }

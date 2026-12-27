@@ -48,7 +48,10 @@ export function approximateSunTimes(
 ): { sunrise: Date; sunset: Date } {
   const startOfYear = Date.UTC(date.getUTCFullYear(), 0, 1);
   const dayOfYear = Math.floor((date.getTime() - startOfYear) / DAY_MS) + 1;
-  const gamma = ((2 * Math.PI) / 365) * (dayOfYear - 1);
+  const gamma =
+    ((2 * Math.PI) /
+      (new Date(Date.UTC(date.getUTCFullYear(), 1, 29)).getUTCMonth() === 1 ? 366 : 365)) *
+    (dayOfYear - 1);
 
   // NOAA equation of time (minutes) and solar declination (radians)
   const eqTime =
@@ -72,8 +75,8 @@ export function approximateSunTimes(
   const zenithRad = 90.833 * DEG;
   const cosHa =
     (Math.cos(zenithRad) - Math.sin(latRad) * Math.sin(decl)) / (Math.cos(latRad) * Math.cos(decl));
-  const clampedCos = Math.max(-1, Math.min(1, cosHa));
-  const haDeg = Math.acos(clampedCos) / DEG;
+  if (!(Math.abs(cosHa) < 1)) throw new RangeError('No sunrise or sunset');
+  const haDeg = Math.acos(cosHa) / DEG;
 
   const noonUtcMinutes = 720 - 4 * coords.lon - eqTime;
   const sunriseUtcMinutes = noonUtcMinutes - haDeg * 4;
@@ -107,18 +110,15 @@ export function computeNaazhigai(
   now: Date = new Date(),
   coords: GeoCoords = CHENNAI_COORDS,
 ): NaazhigaiReading {
-  let { sunrise, sunset } = approximateSunTimes(now, coords);
-
-  // If `now` is before today's sunrise, the Tamil day still belongs to yesterday's sunrise.
-  if (now.getTime() < sunrise.getTime()) {
-    const yesterday = new Date(now.getTime() - DAY_MS);
-    ({ sunrise, sunset } = approximateSunTimes(yesterday, coords));
-  } else if (now.getTime() - sunrise.getTime() >= DAY_MS) {
-    const tomorrow = new Date(now.getTime() + DAY_MS);
-    ({ sunrise, sunset } = approximateSunTimes(tomorrow, coords));
-  }
-
-  const elapsedMs = Math.max(0, (now.getTime() - sunrise.getTime()) % DAY_MS);
+  // Find the most recent actual rise, including dates east of UTC.
+  const candidates = [-1, 0, 1].map((offset) =>
+    approximateSunTimes(new Date(+now + offset * DAY_MS), coords),
+  );
+  const { sunrise, sunset } =
+    candidates.filter((event) => event.sunrise <= now).at(-1) ??
+    approximateSunTimes(new Date(+now - 2 * DAY_MS), coords);
+  // Hold the final tick if tomorrow's sunrise is slightly later.
+  const elapsedMs = Math.min(DAY_MS - 1, +now - +sunrise);
   const minutesSinceSunrise = elapsedMs / 60_000;
   // Exact integer vinaadi (24 seconds = 24,000 ms) avoids floating-point boundary drift.
   const totalVinaadi = Math.floor(elapsedMs / 24_000);
@@ -134,4 +134,45 @@ export function computeNaazhigai(
     sunset,
     sirupozhudhu: sirupozhudhuFromNaazhigai(naazhigai),
   };
+}
+
+const formatters = new Map<string, Intl.DateTimeFormat>();
+export function localDay(instant: Date, timeZone: string): string {
+  let formatter = formatters.get(timeZone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat('sv-SE', {
+      timeZone,
+      calendar: 'gregory',
+      numberingSystem: 'latn',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    });
+    formatters.set(timeZone, formatter);
+  }
+  return formatter.format(instant);
+}
+
+/** UTC midnight here is an arithmetic carrier, never a local instant. */
+export function addDays(day: string, offset: number): string {
+  const d = new Date(day + 'T00:00Z');
+  if (!Number.isInteger(offset) || d.toISOString().slice(0, 10) !== day)
+    throw new RangeError('Invalid civil day');
+  d.setUTCDate(d.getUTCDate() + offset);
+  return d.toISOString().slice(0, 10);
+}
+
+export function solarEvents(day: string, coords: GeoCoords, timeZone: string) {
+  if (!(Math.abs(coords.lat) <= 90 && Math.abs(coords.lon) <= 180)) return null;
+  for (const delta of [0, -1, 1]) {
+    const carrier = new Date(addDays(day, delta));
+    try {
+      const events = approximateSunTimes(carrier, coords);
+      if (localDay(events.sunrise, timeZone) === day && localDay(events.sunset, timeZone) === day)
+        return events;
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+    }
+  }
+  return null;
 }

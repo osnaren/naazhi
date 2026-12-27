@@ -19,12 +19,7 @@ describe('panchangam & Tamil calendar reference engine', () => {
       expect(k.segmentMinutes).toBeLessThan(100);
       expect(k.rahuKalam.start.getTime()).toBeLessThan(k.rahuKalam.end.getTime());
       expect(k.rahuKalam.segment).not.toBe(k.yamagandam.segment);
-      expect(k.nallaNeram).toHaveLength(2);
-      for (const n of k.nallaNeram) {
-        expect(n.segment).not.toBe(k.rahuKalam.segment);
-        expect(n.segment).not.toBe(k.yamagandam.segment);
-        expect(n.segment).not.toBe(k.gulikai.segment);
-      }
+      expect(k.nallaNeram.status).toBe('pending-source');
     }
   });
 

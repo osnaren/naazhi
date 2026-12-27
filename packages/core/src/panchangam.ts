@@ -4,7 +4,7 @@
  */
 import type { GrahaId, RasiId } from './ids';
 import type { Localized } from './locales';
-import { approximateSunTimes, type GeoCoords } from './naazhigai';
+import { localDay, solarEvents, type GeoCoords } from './naazhigai';
 
 export interface ObservatoryCity {
   readonly id: string;
@@ -106,8 +106,8 @@ export interface WeekdayKalamReading {
   readonly rahuKalam: TimeWindow;
   readonly yamagandam: TimeWindow;
   readonly gulikai: TimeWindow;
-  /** Traditional auspicious morning and afternoon windows clear of Rahu/Yama/Gulikai. */
-  readonly nallaNeram: readonly TimeWindow[];
+  readonly nallaNeram: { readonly status: 'pending-source' };
+  readonly method: typeof DAYLIGHT_RULE;
 }
 
 export const VAARAM_INFO: readonly { readonly graha: GrahaId; readonly name: Localized }[] = [
@@ -125,51 +125,72 @@ const RAHU_SEGMENT = [8, 2, 7, 5, 6, 4, 3] as const;
 const YAMA_SEGMENT = [5, 4, 3, 2, 1, 7, 6] as const;
 const GULIKAI_SEGMENT = [7, 6, 5, 4, 3, 2, 1] as const;
 
-function segmentWindow(sunrise: Date, segmentMs: number, segment: number): TimeWindow {
-  const start = new Date(sunrise.getTime() + (segment - 1) * segmentMs);
-  const end = new Date(sunrise.getTime() + segment * segmentMs);
-  return { start, end, segment };
+export const DAYLIGHT_RULE = {
+  id: 'thirukanitham',
+  revision: 'solar-1',
+  sunriseZenith: 90.833,
+  monthBoundary: 'local-sunset',
+  source: 'https://www.drikpanchang.com/panchang/rahu-kaal.html?geoname-id=1264527',
+  reviewed: '2026-12-28',
+  precision: 'truncate-minute',
+  rahu: RAHU_SEGMENT,
+} as const;
+
+export function zoneFor(coords: GeoCoords) {
+  const city = OBSERVATORY_CITIES.find(
+    (c) => c.coords.lat === coords.lat && c.coords.lon === coords.lon,
+  );
+  if (!city) throw new RangeError('Specify a time zone for this location');
+  return city.timeZone;
 }
 
-/**
- * Computes exact local Rahu Kalam, Yamagandam, Gulikai, and clear Nalla Neram segments
- * directly from the day's local sunrise-to-sunset span divided into 8 equal parts.
- */
-export function computeWeekdayKalams(
-  date: Date,
-  coords: GeoCoords,
-  weekdayOverride?: number,
-): WeekdayKalamReading {
-  const { sunrise, sunset } = approximateSunTimes(date, coords);
-  const daylightMs = Math.max(60_000, sunset.getTime() - sunrise.getTime());
-  const segmentMs = daylightMs / 8;
-  const weekday = weekdayOverride ?? date.getDay();
-  const info = VAARAM_INFO[weekday]!;
+export function containsInstant(window: Pick<TimeWindow, 'start' | 'end'>, ms: number) {
+  return +window.start <= ms && ms < +window.end;
+}
 
-  const rahuSeg = RAHU_SEGMENT[weekday]!;
-  const yamaSeg = YAMA_SEGMENT[weekday]!;
-  const gulikaiSeg = GULIKAI_SEGMENT[weekday]!;
+export function divideDaylight(sunrise: Date, sunset: Date): readonly TimeWindow[] {
+  const duration = +sunset - +sunrise;
+  if (!(duration >= 8)) throw new RangeError('Unavailable daylight');
+  const edges = Array.from(
+    { length: 9 },
+    (_, i) => new Date(+sunrise + Math.floor((i * duration) / 8)),
+  );
+  return edges.slice(0, 8).map((start, i) => ({ start, end: edges[i + 1]!, segment: i + 1 }));
+}
 
-  const blocked = new Set<number>([rahuSeg, yamaSeg, gulikaiSeg]);
-  // Pick first clear morning eighth (segments 1..4) and first clear afternoon eighth (segments 5..8)
-  const morningSeg = [2, 3, 1, 4].find((s) => !blocked.has(s)) ?? 2;
-  const afternoonSeg = [6, 7, 5, 8].find((s) => !blocked.has(s)) ?? 6;
-
+export function daylightKalams(sunrise: Date, sunset: Date, weekday: number): WeekdayKalamReading {
+  const info = VAARAM_INFO[weekday];
+  if (!info) throw new RangeError('Invalid weekday');
+  const parts = divideDaylight(sunrise, sunset);
   return {
     weekday,
     vaaram: info.name,
     rulingGraha: info.graha,
     sunrise,
     sunset,
-    segmentMinutes: Math.round(segmentMs / 60_000),
-    rahuKalam: segmentWindow(sunrise, segmentMs, rahuSeg),
-    yamagandam: segmentWindow(sunrise, segmentMs, yamaSeg),
-    gulikai: segmentWindow(sunrise, segmentMs, gulikaiSeg),
-    nallaNeram: [
-      segmentWindow(sunrise, segmentMs, morningSeg),
-      segmentWindow(sunrise, segmentMs, afternoonSeg),
-    ],
+    segmentMinutes: (+sunset - +sunrise) / 480000,
+    rahuKalam: parts[DAYLIGHT_RULE.rahu[weekday]! - 1]!,
+    yamagandam: parts[YAMA_SEGMENT[weekday]! - 1]!,
+    gulikai: parts[GULIKAI_SEGMENT[weekday]! - 1]!,
+    method: DAYLIGHT_RULE,
+    nallaNeram: { status: 'pending-source' },
   };
+}
+
+export function computeWeekdayKalams(
+  date: Date,
+  coords: GeoCoords,
+  weekdayOverride?: number,
+  timeZone = zoneFor(coords),
+) {
+  const day = localDay(date, timeZone);
+  const events = solarEvents(day, coords, timeZone);
+  if (!events) throw new RangeError('Solar events unavailable');
+  return daylightKalams(
+    events.sunrise,
+    events.sunset,
+    weekdayOverride ?? new Date(day).getUTCDay(),
+  );
 }
 
 export interface TamilMonthInfo {
