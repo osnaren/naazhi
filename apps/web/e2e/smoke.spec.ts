@@ -46,7 +46,7 @@ test.describe('numerology', () => {
     await page.getByRole('button', { name: 'Reveal' }).click();
     await expect(page.getByText('The warrior')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole('link', { name: 'Mars' }).first()).toBeVisible();
-    await expect(page).toHaveURL(/name=Murugan/);
+    await expect(page).toHaveURL(/\/en\/numerology$/);
   });
 
   test('reads Tamil names and opens shared links', async ({ page, isMobile }) => {
@@ -72,4 +72,39 @@ test('language switch keeps the page', async ({ page, isMobile }) => {
   await page.getByRole('button', { name: 'தமிழ்' }).first().click();
   await expect(page).toHaveURL(/\/ta\/grahas\/guru$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ta');
+});
+
+test('Q09 preview and cancellation exclude birth data', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(request.url() + ' ' + (request.postData() ?? '')));
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: (text: string) => sessionStorage.setItem('clip', text) },
+    });
+    Object.defineProperty(navigator, 'share', { value: undefined });
+  });
+  await page.goto('/en/numerology');
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill('முருகன்');
+  await page.locator('input[lang="en"]').fill('MuruganTest');
+  await page.locator('input[type=date]').fill('1991-03-17');
+  await page.getByRole('button', { name: 'Reveal' }).click();
+  const share = page.getByRole('button', { name: 'Share', exact: true }).last();
+  await expect(share).toBeVisible({ timeout: 15000 });
+  await expect(page).toHaveURL(/numerology$/);
+  expect(requests.join(' ')).not.toMatch(/MuruganTest|1991-03-17|முருகன்|%E0%AE%AE/i);
+  for (const accept of [false, true]) {
+    const dialogPromise = page.waitForEvent('dialog');
+    const click = share.click();
+    const dialog = await dialogPromise;
+    expect(dialog.message()).toContain('MuruganTest');
+    expect(dialog.message()).not.toContain('1991-03-17');
+    if (accept) await dialog.accept();
+    else await dialog.dismiss();
+    await click;
+    const value = await page.evaluate(() => sessionStorage.getItem('clip'));
+    if (accept) {
+      expect(value).toContain('as=MuruganTest');
+      expect(value).not.toContain('1991');
+    } else expect(value).toBeNull();
+  }
 });

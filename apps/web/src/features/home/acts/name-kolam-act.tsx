@@ -1,4 +1,5 @@
 'use client';
+import { queueName } from '@/features/numerology/handoff';
 
 import type { GrahaId } from '@naazhi/core';
 import { toTamilNumerals } from '@naazhi/i18n';
@@ -26,7 +27,7 @@ const MOHANAM_SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19] as const;
  * Act V — Your Name as a Living Kolam (Signature Interactive Moment).
  * Typing any English or Tamil name plucks a Carnatic veena note per letter, generates a
  * mathematically unique closed Sikku Kolam, counts compound & root numbers live, rises the
- * 3D ruling graha, and hands off seamlessly to `/numerology?name=...`.
+ * 3D ruling graha, and hands off seamlessly to `/numerology`.
  */
 export function NameKolamAct({
   defaultName,
@@ -52,8 +53,6 @@ export function NameKolamAct({
       feedback.play('veenaPluck', { pitch: MOHANAM_SCALE[idx] });
     }
   };
-
-  const targetHref = `/numerology?name=${encodeURIComponent(name.trim() || defaultName)}`;
 
   return (
     <section
@@ -141,9 +140,12 @@ export function NameKolamAct({
             </div>
 
             <Link
-              href={targetHref}
+              href="/numerology"
               className={buttonClasses({ variant: 'primary', size: 'lg' })}
-              onClick={() => feedback.play('reveal')}
+              onNavigate={() => {
+                queueName(name.trim() || defaultName);
+                feedback.play('reveal');
+              }}
             >
               {t('openReading')}
               <ArrowRight className="size-4" aria-hidden />

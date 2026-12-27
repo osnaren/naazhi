@@ -81,7 +81,10 @@ export function Reading({
     }
   };
 
+  const confirmShare = () =>
+    window.confirm(t('shareDisclosure') + '\n' + decodeURIComponent(shareUrl.replaceAll('+', ' ')));
   const shareCardImage = async () => {
+    if (!confirmShare()) return;
     if (busy) return;
     setBusy(true);
     feedback.play('tap');
@@ -94,7 +97,12 @@ export function Reading({
       } else if (navigator.share) {
         await navigator.share({ title: displayName, text, url: shareUrl });
       } else {
-        await navigator.clipboard.writeText(`${text} ${shareUrl}`);
+        try {
+          await navigator.clipboard.writeText(text + ' ' + shareUrl);
+        } catch {
+          window.prompt(t('shareDisclosure'), shareUrl);
+          return;
+        }
       }
       setSaveState('shared');
       setTimeout(() => setSaveState('idle'), 2400);
@@ -106,6 +114,7 @@ export function Reading({
   };
 
   const share = async () => {
+    if (!confirmShare()) return;
     feedback.play('tap');
     const text = t('shareText', { name: displayName, n: reading.root!, graha: graha.name });
     if (navigator.share) {
@@ -113,10 +122,15 @@ export function Reading({
         await navigator.share({ title: displayName, text, url: shareUrl });
         return;
       } catch {
-        // Share sheet dismissed; fall back to copying.
+        return;
       }
     }
-    await navigator.clipboard.writeText(`${text} ${shareUrl}`);
+    try {
+      await navigator.clipboard.writeText(text + ' ' + shareUrl);
+    } catch {
+      window.prompt(t('shareDisclosure'), shareUrl);
+      return;
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 2400);
   };

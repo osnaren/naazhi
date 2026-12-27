@@ -1,4 +1,5 @@
 'use client';
+import { takeName } from './handoff';
 
 import { useAmbientScene } from '@naazhi/audio/react';
 import { pick } from '@naazhi/i18n';
@@ -29,6 +30,7 @@ import { useFormatNumber } from './use-format-number';
 import { useNameHistory } from './use-history';
 
 interface Revealed {
+  shareUrl: string;
   reading: NameReading;
   displayName: string;
   birth: DateReading | null;
@@ -121,7 +123,10 @@ export function NumerologyTool({
       setDone(false);
       runCounter.current += 1;
       const displayName = input.name.trim();
-      setRevealed({ reading, displayName, birth, destiny, runId: runCounter.current });
+      const params = new URLSearchParams({ name: displayName, system: input.system });
+      if (input.spelling && hasTamil(input.name)) params.set('as', input.spelling);
+      const shareUrl = window.location.origin + window.location.pathname + '?' + params;
+      setRevealed({ shareUrl, reading, displayName, birth, destiny, runId: runCounter.current });
       addHistory({
         name: displayName,
         system: input.system,
@@ -129,10 +134,6 @@ export function NumerologyTool({
         total: reading.total,
       });
       feedback.play('reveal');
-
-      const params = new URLSearchParams({ name: displayName, system: input.system });
-      if (input.spelling && hasTamil(input.name)) params.set('as', input.spelling);
-      window.history.replaceState(null, '', `${window.location.pathname}?${params}`);
 
       if (isNarrow()) {
         setFolded(true);
@@ -147,8 +148,9 @@ export function NumerologyTool({
   // Open a shared link: /numerology?name=Murugan&system=chaldean
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const shared = params.get('name');
+    const shared = params.get('name') ?? takeName();
     if (!shared) return;
+    window.history.replaceState(null, '', window.location.pathname);
     const sys = params.get('system');
     const nextSystem = sys && numerologySystems.has(sys) ? sys : numerologySystems.defaultItem.id;
     const as = params.get('as') ?? undefined;
@@ -179,11 +181,6 @@ export function NumerologyTool({
       new Set(revealed?.reading.letters.filter((l) => l.value !== null).map((l) => l.char) ?? []),
     [revealed],
   );
-  const shareUrl =
-    typeof window === 'undefined'
-      ? ''
-      : `${window.location.origin}${window.location.pathname}${window.location.search}`;
-
   const shownRoot = done && revealed ? revealed.reading.root : (live?.root ?? null);
   const resultGraha =
     done && revealed?.reading.graha ? grahas.find((g) => g.id === revealed.reading.graha) : null;
@@ -367,7 +364,7 @@ export function NumerologyTool({
             displayName={revealed.displayName}
             birth={revealed.birth}
             destiny={revealed.destiny}
-            shareUrl={shareUrl}
+            shareUrl={revealed.shareUrl}
             numbers={numbers}
             grahas={grahas}
           />
