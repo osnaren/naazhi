@@ -94,6 +94,13 @@ export interface TimeWindow {
   readonly segment: number;
 }
 
+export type DaylightField = 'rahuKalam' | 'yamagandam' | 'gulikai';
+export interface NamedWindow extends TimeWindow {
+  readonly id: DaylightField;
+  readonly methodId: string;
+  readonly sourceId: string;
+  readonly dayOffset: 0;
+}
 export interface WeekdayKalamReading {
   /** 0 = Sunday .. 6 = Saturday. */
   readonly weekday: number;
@@ -103,9 +110,9 @@ export interface WeekdayKalamReading {
   readonly sunset: Date;
   /** Duration of one 1/8th daylight segment in minutes. */
   readonly segmentMinutes: number;
-  readonly rahuKalam: TimeWindow;
-  readonly yamagandam: TimeWindow;
-  readonly gulikai: TimeWindow;
+  readonly rahuKalam: NamedWindow;
+  readonly yamagandam: NamedWindow;
+  readonly gulikai: NamedWindow;
   readonly nallaNeram: { readonly status: 'pending-source' };
   readonly method: typeof DAYLIGHT_RULE;
 }
@@ -133,7 +140,11 @@ export const DAYLIGHT_RULE = {
   source: 'https://www.drikpanchang.com/panchang/rahu-kaal.html?geoname-id=1264527',
   reviewed: '2026-12-28',
   precision: 'truncate-minute',
-  rahu: RAHU_SEGMENT,
+  fields: {
+    rahuKalam: { segments: RAHU_SEGMENT, sourceId: 'drik-rahu', review: 'engineering' },
+    yamagandam: { segments: YAMA_SEGMENT, sourceId: 'legacy-yama', review: 'pending' },
+    gulikai: { segments: GULIKAI_SEGMENT, sourceId: 'legacy-gulikai', review: 'pending' },
+  },
 } as const;
 
 export function zoneFor(coords: GeoCoords) {
@@ -162,6 +173,16 @@ export function daylightKalams(sunrise: Date, sunset: Date, weekday: number): We
   const info = VAARAM_INFO[weekday];
   if (!info) throw new RangeError('Invalid weekday');
   const parts = divideDaylight(sunrise, sunset);
+  function select(id: DaylightField): NamedWindow {
+    const field = DAYLIGHT_RULE.fields[id];
+    return {
+      ...parts[field.segments[weekday]! - 1]!,
+      id,
+      methodId: DAYLIGHT_RULE.id,
+      sourceId: field.sourceId,
+      dayOffset: 0,
+    };
+  }
   return {
     weekday,
     vaaram: info.name,
@@ -169,9 +190,9 @@ export function daylightKalams(sunrise: Date, sunset: Date, weekday: number): We
     sunrise,
     sunset,
     segmentMinutes: (+sunset - +sunrise) / 480000,
-    rahuKalam: parts[DAYLIGHT_RULE.rahu[weekday]! - 1]!,
-    yamagandam: parts[YAMA_SEGMENT[weekday]! - 1]!,
-    gulikai: parts[GULIKAI_SEGMENT[weekday]! - 1]!,
+    rahuKalam: select('rahuKalam'),
+    yamagandam: select('yamagandam'),
+    gulikai: select('gulikai'),
     method: DAYLIGHT_RULE,
     nallaNeram: { status: 'pending-source' },
   };
@@ -370,24 +391,6 @@ export const TAMIL_MONTHS: readonly TamilMonthInfo[] = [
     highlight: { en: 'Panguni Uthiram temple weddings across Tamil Nadu', ta: 'பங்குனி உத்திரம்' },
   },
 ];
-
-/** Approximates the active Tamil solar month for any Gregorian date. */
-export function approximateTamilMonth(date: Date): TamilMonthInfo {
-  const m = date.getMonth() + 1;
-  const d = date.getDate();
-  const key = m * 100 + d;
-  // Ordered chronologically within the calendar year (Jan..Dec)
-  const ordered = [...TAMIL_MONTHS].sort(
-    (a, b) => a.startMonth * 100 + a.startDay - (b.startMonth * 100 + b.startDay),
-  );
-  let match = ordered[ordered.length - 1]!; // Margazhi wraps across Dec 16 -> Jan 13
-  for (const month of ordered) {
-    if (key >= month.startMonth * 100 + month.startDay) {
-      match = month;
-    }
-  }
-  return match;
-}
 
 export interface BhavaInfo {
   readonly number: number;

@@ -4,18 +4,19 @@
  * Implements Meeus Astronomical Algorithms (Ch. 25 Solar, Ch. 47 Lunar periodic terms) +
  * Lahiri (Chitrapaksha) Ayanamsa so Naazhi computes real Thirukanitham daily Panchangams
  * completely locally with zero third-party APIs or AGPL dependencies:
- *  - Exact Tamil Solar Date + 60-Year Tamil Samvatsara Year
+ *  - Estimated Tamil Solar Date + 60-Year Tamil Samvatsara Year
  *  - All 5 Limbs (Thithi & Paksham, Nakshatram, Yogam, Karanam, Vaaram) with transition times
  *  - Nokku Naal (Mel / Keel / Sama Nokku) & Chandrashtamam
- *  - Live Rising Lagnam (Sidereal Ascendant)
+ *  - Sunrise Lagnam (Sidereal Ascendant)
  *  - Gowri Panchangam (Day 8 + Night 8 segments)
- *  - Soolam & Parigaram, Abhijit Muhurtham, Traditional Fixed Nalla Neram
+ *  - Soolam & Parigaram, Abhijit Muhurtham, Nalla Neram withheld pending review
  *  - 12-Rasi Chandra Bala (daily Moon transit summary) & 7-Day Panchangam generator
  */
 import { NAKSHATRA_IDS, RASI_IDS, type GrahaId, type NakshatraId, type RasiId } from './ids';
 import type { Localized } from './locales';
 import { localDay, addDays, solarEvents, CHENNAI_COORDS, type GeoCoords } from './naazhigai';
 import {
+  DAYLIGHT_RULE,
   daylightKalams,
   zoneFor,
   TAMIL_MONTHS,
@@ -524,15 +525,9 @@ export function computeSakaDate(date: Date): CalendarConcordance {
 
 /** Tabular Hijri (Islamic civil) calendar concordance for any Gregorian date. */
 export function computeHijriDate(date: Date): CalendarConcordance {
-  const y = date.getUTCFullYear();
-  const m = date.getUTCMonth() + 1;
-  const d = date.getUTCDate();
-  const jd =
-    Math.floor((1461 * (y + 4800 + Math.floor((m - 14) / 12))) / 4) +
-    Math.floor((367 * (m - 2 - 12 * Math.floor((m - 14) / 12))) / 12) -
-    Math.floor((3 * Math.floor((y + 4900 + Math.floor((m - 14) / 12)) / 100)) / 4) +
-    d -
-    32075;
+  // Integer Julian day at noon of the civil date. The previous port
+  // floored negative month quotients where integer truncation was needed.
+  const jd = Math.floor(julianDay(date) + 0.5);
   let l = jd - 1948440 + 10632;
   const n = Math.floor((l - 1) / 10631);
   l = l - 10631 * n + 354;
@@ -1019,8 +1014,8 @@ export function computeDailyPanchangam(
   const startMs = sunrise.getTime();
   const endMs = +nextSunrise;
 
-  // 1. Exact Tamil Solar Month, Day #, and 60-Year Samvatsara Name
-  // Authentic Tamil Nadu Sankranti rule: if Surya enters a rasi before local sunset, that day
+  // 1. Estimated Tamil Solar Month, Day #, and 60-Year Samvatsara Name
+  // Tamil Nadu Sankranti rule: if Surya enters a rasi before local sunset, that day
   // counts as Day 1 of the new Tamil month (evaluated at local sunset).
 
   const sunAtSunset = siderealSunLongitude(sunset);
@@ -1054,7 +1049,7 @@ export function computeDailyPanchangam(
   const samvatsaraIdx = (((tamilStartGregYear - 1987) % 60) + 60) % 60;
   const tamilYear = TAMIL_60_YEARS[samvatsaraIdx]!;
 
-  // 2. Five Limbs (evaluated at local sunrise + exact transitions over the next 24 hours)
+  // 2. Five Limbs (evaluated at local sunrise + first transitions through the next sunrise)
   const thithiIndexAt = (ms: number) => {
     const d = new Date(ms);
     return Math.floor(mod360(siderealMoonLongitude(d) - siderealSunLongitude(d)) / 12) % 30;
@@ -1196,3 +1191,21 @@ export function computeSevenDayPanchangam(
     computeDailyPanchangam(addDays(day, i), coords, undefined, timeZone),
   );
 }
+
+/** Compatibility helper. Resolve through the same local sunset as the daily sheet. */
+export function approximateTamilMonth(
+  instant: Date,
+  coords: GeoCoords = CHENNAI_COORDS,
+  timeZone = zoneFor(coords),
+) {
+  return computeDailyPanchangam(instant, coords, undefined, timeZone).tamilMonth;
+}
+
+/** Only implemented traditions belong here. Never resolve an unknown rule to the default. */
+export const CALENDAR_METHODS = {
+  [DAYLIGHT_RULE.id]: {
+    rule: DAYLIGHT_RULE,
+    day: computeDailyPanchangam,
+    week: computeSevenDayPanchangam,
+  },
+} as const;

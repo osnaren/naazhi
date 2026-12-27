@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { approximateTamilMonth } from '../ephemeris';
 import { CHENNAI_COORDS } from '../naazhigai';
 import {
-  approximateTamilMonth,
   computeWeekdayKalams,
   GLOSSARY_TERMS,
   JATHAGAM_BHAVAS,
@@ -28,6 +28,9 @@ describe('panchangam & Tamil calendar reference engine', () => {
     expect(approximateTamilMonth(new Date('2026-01-15T06:00:00Z')).id).toBe('thai');
     expect(approximateTamilMonth(new Date('2026-01-05T06:00:00Z')).id).toBe('margazhi');
     expect(approximateTamilMonth(new Date('2026-12-25T06:00:00Z')).id).toBe('margazhi');
+    expect(approximateTamilMonth(new Date('2027-01-13T20:00Z')).id).toBe('margazhi');
+    expect(approximateTamilMonth(new Date('2027-01-14T20:00Z')).id).toBe('thai');
+    expect(approximateTamilMonth(new Date('2027-04-13T20:00Z')).id).toBe('chithirai');
     expect(TAMIL_MONTHS).toHaveLength(12);
   });
 

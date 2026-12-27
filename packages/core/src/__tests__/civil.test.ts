@@ -4,6 +4,7 @@ import {
   computeSevenDayPanchangam as week,
   OBSERVATORY_CITIES,
   computeNaazhigai,
+  computeHijriDate,
   divideDaylight,
   containsInstant,
   localDay,
@@ -85,4 +86,30 @@ describe('civil sheets', () => {
       end: set,
     });
   });
+});
+
+// Timeanddate city centres, rounded minutes. Engineering tolerance only.
+it.each([
+  ['chennai', '2026-12-27T00:59Z', '2026-12-27T12:20Z'],
+  ['new-york', '2026-12-27T12:18Z', '2026-12-27T21:35Z'],
+])('checks %s against independent rise and set minutes', (id, rise, set) => {
+  const city = OBSERVATORY_CITIES.find((c) => c.id === id)!;
+  const { sunrise, sunset } = daily('2026-12-27', city.coords).kalams;
+  expect(Math.abs(+sunrise - Date.parse(rise))).toBeLessThan(120000);
+  expect(Math.abs(+sunset - Date.parse(set))).toBeLessThan(120000);
+});
+
+it('matches the civil tabular calendar through a leap cycle', () => {
+  const fmt = new Intl.DateTimeFormat('en-u-ca-islamic-civil', {
+    timeZone: 'UTC',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  });
+  for (let i = 0; i < 1461; i++) {
+    const day = new Date(Date.UTC(2024, 0, i + 1));
+    const parts = Object.fromEntries(fmt.formatToParts(day).map((p) => [p.type, Number(p.value)]));
+    const h = computeHijriDate(day);
+    expect([h.year, h.day], day.toISOString()).toEqual([parts.year, parts.day]);
+  }
 });
