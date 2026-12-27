@@ -6,6 +6,13 @@ the rest.
 
 New here? Start with the [handover guide](guides/handover.md).
 
+## Start here for the daily calendar
+
+Read [the product requirements](product/prd.md) and [functional requirements](product/frd.md).
+The [delivery plan](product/delivery-plan.md) starts with a reproducible Tamil year defect.
+It tracks development work separately from the public roadmap. The new documents describe proposed
+changes and dated observations. They do not certify the current calendar.
+
 ## Map
 
 | Folder                         | What goes in it                                                         |
@@ -23,18 +30,27 @@ New here? Start with the [handover guide](guides/handover.md).
 
 **Product**
 
+- [Discussion 1 · Initial review and audience](product/review-discussion-2026-12.md)
+- [Discussion 2 · Founder direction and creative ideas](product/direction-discussion-2026-12.md)
+- [Product requirements (PRD)](product/prd.md)
+- [Functional requirements (FRD)](product/frd.md)
+- [Delivery plan and first coding task](product/delivery-plan.md)
 - [Strategy](product/strategy.md): positioning, audience, tone, the four pillars
 - [Roadmap](product/roadmap.md): the phases, as also shown on `/roadmap`
 - [Cinematic storyline](product/cinematic-storyline.md): one day told in naazhigai _(proposed)_
 
 **Research**
 
+- [Calendar evidence, local dates and source review](research/calendar-evidence-2026-12.md)
+- [Market, distribution and naming](research/market-and-name-2026-12.md)
+- [Code-rendered media, hosting and costs](research/media-and-hosting-2026-12.md)
 - [Tamil traditions](research/tamil-traditions.md): navagraha layout, naazhigai, kolam, the square chart, crafts, sound, and what needs care
 - [Reference sites](research/reference-sites.md): what the studied 3D showcase sites actually do
 - [In-house astronomy](research/in-house-astronomy.md): why and how Naazhi computes the sky itself
 
 **Design**
 
+- [The day as an instrument · Phone layouts and three exhibits](design/daily-and-immersive.md)
 - [Design system](design/design-system.md): what ships today, and the proposed temple-and-lamp system
 - [Redesign history](design/redesign-history.md): the first look, why it was rejected, and the redesign
 - [Page review, Dec 2026](design/page-review-2026-12.md): every page, what is weak, what it could become
@@ -44,6 +60,7 @@ New here? Start with the [handover guide](guides/handover.md).
 
 **Architecture**
 
+- [Calendar contract · Shared dates, rules and readings](architecture/calendar-contract.md)
 - [Overview](architecture/overview.md): packages, content pipeline, languages, themes, 3D, SEO
 - [Scene system](architecture/scene-system.md): a director and scene registry for the landing journey _(proposed)_
 
@@ -54,6 +71,7 @@ New here? Start with the [handover guide](guides/handover.md).
 
 **Guides**
 
+- [Calendar verification and pilot tasks](guides/calendar-verification.md)
 - [Handover: working locally](guides/handover.md)
 - [Adding a tool](guides/adding-a-tool.md)
 - Editing content: [packages/content/content/README.md](../packages/content/content/README.md)
@@ -62,6 +80,7 @@ New here? Start with the [handover guide](guides/handover.md).
 **Decisions**
 
 - [Decision log](decisions/README.md)
+- [0002 · A Tamil daily calendar that teaches through interaction](decisions/0002-daily-calendar-and-learning.md) _(decided)_
 - [0001: Sacred Observatory Cinema direction](decisions/0001-sacred-observatory-direction.md) _(decided)_
 
 ## Status labels

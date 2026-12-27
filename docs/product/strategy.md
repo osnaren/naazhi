@@ -2,26 +2,28 @@
 
 **Status:** Decided, partly built · **Updated:** 2026-12
 
-Naazhi is a place to learn the sky as Tamil tradition reads it, not one more calculator. Every result
-explains itself, in Tamil and English.
+Naazhi helps people read a Tamil calendar and discover how it works. A family can find a local time
+quickly. A curious reader can explore the same result through a bilingual, interactive explanation.
 
 ## The gap
 
-Sites such as Prokerala, Tamilcube, OnlineJyotish and AstroSage already own searches like "free
-jathagam" and "porutham". They are dense portals of tables and ads, and their results never explain
-themselves. One more calculator would lose to them.
+Tamil households already have useful calendars. The opportunity is to make it easy to check a time,
+see which convention produced it and learn why another calendar might differ. Read the
+[market observations](../research/market-and-name-2026-12.md) and the
+[product decision](../decisions/0002-daily-calendar-and-learning.md).
 
-## The angle: every result is a doorway
+## Every result is a doorway
 
-A visitor gets an answer and, with it, why it is so: the graha behind a number, the story and symbol of
-a nakshatra, and the arithmetic that produced it.
+A timing row can become a working model of daylight. A name result can lead to the graha behind a
+number. A nakshatra can open a lesson on lunar motion. The [delivery plan](delivery-plan.md) starts
+with the accuracy of the daily calendar.
 
 | Pillar    | What it means                                                                                       | Status            |
 | --------- | --------------------------------------------------------------------------------------------------- | ----------------- |
 | Explore   | The grahas, rasis and nakshatras, shown well enough to be worth looking at                          | Partly built      |
-| Learn     | Short lessons, a glossary later, and a "how this was calculated" view on every tool                 | Partly built      |
-| Calculate | The tools Tamil families use (name number, panchangam, jathagam, porutham), with answers that teach | Name number built |
-| Today     | A daily panchangam per city: the reason to come back, and the strongest search page type            | Planned           |
+| Learn     | Short lessons, a glossary and a worked explanation for each tool                                    | Partly built      |
+| Calculate | The tools Tamil families use (name number, panchangam, jathagam, porutham), with answers that teach | Partly built      |
+| Today     | A city-based daily sheet, timing wheel and week view with one source for each answer                | Partly built      |
 
 ## Positioning
 
