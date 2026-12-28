@@ -114,6 +114,7 @@ export interface WeekdayKalamReading {
   readonly yamagandam: NamedWindow;
   readonly gulikai: NamedWindow;
   readonly nallaNeram: { readonly status: 'pending-source' };
+  readonly gowriNallaNeram: { readonly status: 'pending-source' };
   readonly method: typeof DAYLIGHT_RULE;
 }
 
@@ -203,6 +204,7 @@ export function daylightKalams(sunrise: Date, sunset: Date, weekday: number): We
     gulikai: select('gulikai'),
     method: DAYLIGHT_RULE,
     nallaNeram: { status: 'pending-source' },
+    gowriNallaNeram: { status: 'pending-source' },
   };
 }
 

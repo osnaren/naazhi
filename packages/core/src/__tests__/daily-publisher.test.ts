@@ -76,3 +76,27 @@ describe('Published eight-part Gowri convention', () => {
     expect(() => computeGowriPanchangam(a, b, 1, a)).toThrow(RangeError);
   });
 });
+
+describe('local Thirukanitham against dated Chennai sheets', () => {
+  it.each([
+    ['01-14', 'thai', 1, '17:52', '03:03', 1],
+    ['01-15', 'thai', 2, '20:16', '05:47', 1],
+    ['11-14', 'aippasi', 28, '23:24', '20:24', 0],
+    ['12-21', 'margazhi', 6, '17:36', '13:08', 0],
+    ['12-24', 'margazhi', 9, '06:57', '01:47', 1],
+  ] as const)(
+    'keeps the two unpublished fields independent of the full schedule on %s',
+    (date, month, day, tithi, star, offset) => {
+      const civil = '2026-' + date;
+      const p = computeDailyPanchangam(civil);
+      expect([p.tamilMonth.id, p.tamilDay]).toEqual([month, day]);
+      const ist = (value: string) => Date.parse(civil + 'T' + value + ':00+05:30');
+      expect(Math.abs(+p.thithi.endsAt! - ist(tithi))).toBeLessThan(120000);
+      expect(Math.abs(+p.nakshatram.endsAt! - ist(star) - offset * 86400000)).toBeLessThan(120000);
+      expect(p.kalams.nallaNeram).toEqual({ status: 'pending-source' });
+      expect(p.kalams.gowriNallaNeram).toEqual({ status: 'pending-source' });
+      expect(p.gowri.day).toHaveLength(8);
+      expect(p.gowri.night).toHaveLength(8);
+    },
+  );
+});
