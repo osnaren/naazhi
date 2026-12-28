@@ -41,6 +41,7 @@ changes and dated observations. They do not certify the current calendar.
 
 **Research**
 
+- [வாசன், Tamil almanac methods and the Aippasi comparison](research/vasan.md)
 - [Calendar evidence, local dates and source review](research/calendar-evidence-2026-12.md)
 - [Market, distribution and naming](research/market-and-name-2026-12.md)
 - [Code-rendered media, hosting and costs](research/media-and-hosting-2026-12.md)
