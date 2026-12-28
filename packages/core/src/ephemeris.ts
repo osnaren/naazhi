@@ -15,6 +15,12 @@
  */
 import { householdTimes, type HouseholdTimes } from './household';
 import {
+  pradoshamEvening,
+  detectSpecialObservances,
+  type PRADOSHAM_RULE,
+  type ObservationWindow,
+} from './observances';
+import {
   Body,
   Ecliptic,
   EclipticGeoMoon,
@@ -377,6 +383,9 @@ export interface HoraSlot {
 }
 
 export interface SpecialObservance {
+  readonly rule?: typeof PRADOSHAM_RULE.id;
+  readonly overlap?: ObservationWindow | null;
+  readonly reason?: 'between-evenings' | 'evening-overlap';
   readonly id: string;
   readonly name: Localized;
   readonly kind: 'vratham' | 'festival' | 'caution';
@@ -542,85 +551,6 @@ export function computePlanetaryHoras(
     });
   }
   return slots;
-}
-
-/**
- * Traditional Tamil Kari Naal days (monthIndex 0=Chithirai..11=Panguni → Tamil day numbers).
- * Kept as cultural calendar reference across Tamil Panchangams.
- */
-const KARI_NAAL_BY_MONTH: readonly (readonly number[])[] = [
-  [6, 15], // Chithirai
-  [7, 16, 17], // Vaikasi
-  [1, 6], // Aani
-  [2, 10, 20], // Aadi
-  [2, 9, 28], // Aavani
-  [16, 29], // Purattasi
-  [6, 20], // Aippasi
-  [1, 10, 17], // Karthigai
-  [6, 9, 11], // Margazhi
-  [1, 2, 3, 11, 17], // Thai
-  [15, 16, 17], // Maasi
-  [6, 15, 19], // Panguni
-];
-
-function detectSpecialObservances(
-  thithiIndex: number,
-  starIndex: number,
-  tamilMonthIndex: number,
-  tamilDay: number,
-): readonly SpecialObservance[] {
-  const list: SpecialObservance[] = [];
-  if (thithiIndex === 14) {
-    list.push({
-      id: 'pournami',
-      name: { en: 'Pournami (Full Moon)', ta: 'பௌர்ணமி' },
-      kind: 'vratham',
-    });
-  }
-  if (thithiIndex === 29) {
-    list.push({
-      id: 'amavasai',
-      name: { en: 'Amavasai (New Moon)', ta: 'அமாவாசை' },
-      kind: 'vratham',
-    });
-  }
-  if (thithiIndex === 10 || thithiIndex === 25) {
-    list.push({
-      id: 'ekadasi',
-      name: { en: 'Ekadasi Vratham', ta: 'ஏகாதசி விரதம்' },
-      kind: 'vratham',
-    });
-  }
-  if (thithiIndex === 12 || thithiIndex === 27) {
-    list.push({ id: 'pradosham', name: { en: 'Pradosham', ta: 'பிரதோஷம்' }, kind: 'vratham' });
-  }
-  if (thithiIndex === 18) {
-    list.push({
-      id: 'sankatahara-chaturthi',
-      name: { en: 'Sankatahara Chaturthi', ta: 'சங்கடஹர சதுர்த்தி' },
-      kind: 'vratham',
-    });
-  } else if (thithiIndex === 3) {
-    list.push({
-      id: 'chaturthi',
-      name: { en: 'Chaturthi Vratham', ta: 'சதுர்த்தி விரதம்' },
-      kind: 'vratham',
-    });
-  }
-  if (thithiIndex === 5 || thithiIndex === 20) {
-    list.push({ id: 'sashti', name: { en: 'Sashti Vratham', ta: 'சஷ்டி விரதம்' }, kind: 'vratham' });
-  }
-  if (starIndex === 2) {
-    list.push({
-      id: 'krithigai',
-      name: { en: 'Krithigai Star', ta: 'கிருத்திகை விரதம்' },
-      kind: 'vratham',
-    });
-  }
-  if (KARI_NAAL_BY_MONTH[tamilMonthIndex]?.includes(tamilDay)) {
-    list.push({ id: 'kari-naal', name: { en: 'Kari Naal', ta: 'கரிநாள்' }, kind: 'caution' });
-  }
-  return list;
 }
 
 /** Computes daily sidereal longitudes & Rasi placements for all 9 Navagrahas. */
@@ -831,7 +761,8 @@ export function computeDailyPanchangam(
     return result;
   }
   const { sunrise, sunset } = events(civilDate);
-  const nextSunrise = events(addDays(civilDate, 1)).sunrise;
+  const tomorrow = events(addDays(civilDate, 1));
+  const nextSunrise = tomorrow.sunrise;
   const startMs = sunrise.getTime();
   const endMs = +nextSunrise;
 
@@ -942,7 +873,17 @@ export function computeDailyPanchangam(
   const saka = computeSakaDate(date);
   const hijri = computeHijriDate(date);
   const horas = computePlanetaryHoras(sunrise, sunset, weekday, nextSunrise);
-  const observances = detectSpecialObservances(tIdx, sIdx, sunRasiIdx, tamilDay);
+  const evening = pradoshamEvening((offset) => {
+    if (offset === 0) return { start: sunset, end: nextSunrise };
+    if (offset === -1) {
+      const prior = solarEvents(addDays(civilDate, -1), coords, timeZone);
+      return prior ? { start: prior.sunset, end: sunrise } : null;
+    }
+
+    const after = solarEvents(addDays(civilDate, 2), coords, timeZone);
+    return after ? { start: tomorrow.sunset, end: after.sunrise } : null;
+  }, thithiIndexAt);
+  const observances = detectSpecialObservances(evening, tIdx, sIdx, sunRasiIdx, tamilDay);
   const grahaTransits = computeDailyGrahaPositions(sunrise);
   const kural = dailyThirukkural(date);
 

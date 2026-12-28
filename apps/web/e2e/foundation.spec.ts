@@ -148,7 +148,7 @@ test.describe('calendar foundation', () => {
       await other.addInitScript(() => localStorage.setItem('naazhi.city', 'new-york'));
       await other.goto(url!);
       await expect(preview(other)).toHaveValue(await preview(page).inputValue());
-      await other.goto(url!.replace('solar-4', 'solar-2'));
+      await other.goto(url!.replace('solar-5', 'solar-2'));
       await expect(other.getByText(/Earlier revision/)).toBeVisible();
     } finally {
       await other.close();
@@ -248,4 +248,14 @@ test('Vakya scope survives language changes without relabelling other cities', a
   await expect(page.getByText('கௌரி நல்ல நேரம்', { exact: true })).toBeVisible();
   await expect(page.locator('main')).toContainText('தை 1');
   await expect(page.locator('main')).toContainText('18:30–19:30');
+});
+
+test('sheet follows local evening Pradosham across consecutive dates', async ({ page }) => {
+  const url = '/en/today?city=chennai&view=sheet&date=2026-10-';
+  await page.goto(url + '23');
+  const badge = page.getByText('Pradosham', { exact: true });
+  await expect(badge).toBeVisible();
+  await page.goto(url + '24');
+  await expect(input(page)).toHaveValue('2026-10-24');
+  await expect(badge).toHaveCount(0);
 });

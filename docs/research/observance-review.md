@@ -2,7 +2,42 @@
 
 <!-- cspell:words muhurtas Sarva Muhurtha Chinthamani Trayodashi Pradosham Aparahna Aippasi Karthigai Tharapalan Tarabalam Vasan naazhigai Dinamalar Vetri -->
 
-## Which evening is பிரதோஷம்?
+## Implemented evening rule (solar-5)
+
+The daily sheet uses `pradosham-evening-1`. Compare Trayodashi in either half with the first fifth of the actual local night, measured from sunset to next sunrise in elapsed milliseconds. Intervals exclude their end. Prefer the longer overlap among adjacent evenings, then the later evening on a tie. When Trayodashi fits entirely between windows, select the later day with a null overlap. Withhold when required solar events are unavailable. Never present the overlap as a prescribed worship time.
+
+[Shastra Panchangam](https://shastrapanchangam.com/en/pradosham/) supports the neither-evening fallback and describes roughly 144 minutes. It does not establish our proportional window or a universal minimum overlap. The longer-overlap preference is an empirical choice. [AstroTamil in Tamil](https://astrotamil.in/blog/pradosham-viradham-vilakkam/) discusses worship **before** sunset. Do not mix that guidance into this date rule. Tamil Google AI Mode served only as a discovery aid. Obtain edition-specific review before attributing this method to Vasan or Vakya.
+
+Compared every local civil date with Drik Panchang under UTC and America/Los_Angeles hosts. Both runs matched 224 of 224 with no extras across 3,286 days. The three dates recovered by the fallback were New York 2026-08-10 and 2028-02-08 and Sydney 2026-12-22. This checks one publisher's dates, without validating minute boundaries.
+
+- [Chennai 2027](https://www.drikpanchang.com/vrats/pradoshdates.html?geoname-id=1264527&year=2027) matched 25 dates.
+- [Chennai 2026](https://www.drikpanchang.com/vrats/pradoshdates.html?geoname-id=1264527&year=2026) matched 25 dates.
+- [London 2026](https://www.drikpanchang.com/vrats/pradoshdates.html?geoname-id=2643743&year=2026) matched 25 dates.
+- [New York 2028](https://www.drikpanchang.com/vrats/pradoshdates.html?geoname-id=5128581&year=2028) matched 25 dates.
+- [New York 2026](https://www.drikpanchang.com/vrats/pradoshdates.html?geoname-id=5128581&year=2026) matched 24 dates.
+- [New York 2027](https://www.drikpanchang.com/vrats/pradoshdates.html?geoname-id=5128581&year=2027) matched 25 dates.
+- [Sydney 2026](https://www.drikpanchang.com/vrats/pradoshdates.html?geoname-id=2147714&year=2026) matched 25 dates.
+- [Delhi 2027](https://www.drikpanchang.com/vrats/pradoshdates.html?geoname-id=1261481&year=2027) matched 25 dates.
+- [Delhi 2026](https://www.drikpanchang.com/vrats/pradoshdates.html?geoname-id=1261481&year=2026) matched 25 dates.
+
+Local audit artifacts under `scratch/almanacs` include `annual.cjs`, `final-UTC.log` and `final-annual.log`. The third sitemap pass attempted 198 pages and indexed 193 with headings across 12 hosts in `third-index.csv`. Of those, 138 had over 200 Tamil characters. Indexing does not imply editorial review.
+
+### Other Chennai dates in 2026
+
+Exact intersections below compare sunrise markers to publication dates. They measure the risk of substituting one for the other. Retain existing IDs for compatibility. The sheet now identifies the sunrise basis in both languages.
+
+| Reference                                                                                                     | Sunrise markers | Published | Shared | Separate rule to investigate                                   |
+| ------------------------------------------------------------------------------------------------------------- | --------------: | --------: | -----: | -------------------------------------------------------------- |
+| [Sankatahara](https://www.drikpanchang.com/vrats/sankashti-chaturthi-dates.html?geoname-id=1264527&year=2026) |              14 |        13 |      5 | Local moonrise, including absent moonrise                      |
+| [Vinayaka](https://www.drikpanchang.com/vrats/vinayaka-chaturthi-dates.html?geoname-id=1264527&year=2026)     |              10 |        12 |      9 | Midday coverage                                                |
+| [Skanda](https://www.drikpanchang.com/vrats/skanda-sashti-dates.html?geoname-id=1264527&year=2026)            |              24 |        12 |      7 | Waxing half and Panchami conjunction                           |
+| [Ekadasi](https://www.drikpanchang.com/vrats/ekadashidates.html?geoname-id=1264527&year=2026)                 |              24 |        28 |     23 | Separate community calendars and next-day breaking of the fast |
+
+[Ganesh Chaturthi](https://www.drikpanchang.com/festivals/ganesh-chaturthi/ganesh-chaturthi-date-time.html?year=2026&geoname-id=1264527) provides a regression case. Chaturthi began at 07:06 IST on September 14. The midday festival fell that day while the sunrise marker appeared September 15. Keep annual festivals distinct from monthly fasts. For Tamil learning content compare [Sashti](https://astrotamil.in/blog/sashti-viradham-murai/) and [Ekadasi](https://astrotamil.in/blog/ekadasi-viradham-murai/) separately from astronomical date selection.
+
+Verification included 110 core tests in each host zone, 26 workspace tasks, production build and 24 desktop and phone foundation checks including the October 23–24 sheet transition.
+
+## Historical sunrise audit before solar-5
 
 The daily sheet consumes the core observance list. At ce06af5 the core passes the sunrise tithi to detectSpecialObservances, which selects indices 12 and 27. [Drik Panchang Chennai 2026](https://www.drikpanchang.com/vrats/pradoshdates.html?geoname-id=1264527) describes a local evening criterion. The [2027 table](https://www.drikpanchang.com/vrats/pradoshdates.html?geoname-id=1264527&year=2027) provided a second year after selecting the candidate. Compare exact local dates, including both lunar halves.
 
