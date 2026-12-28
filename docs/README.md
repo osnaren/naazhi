@@ -41,6 +41,7 @@ changes and dated observations. They do not certify the current calendar.
 
 **Research**
 
+- [Tamil calendar discovery and observance audit](research/observance-review.md)
 - [Roadmap discovery and evidence gaps](research/roadmap-discovery.md)
 - [Testing two weekday schedules across years](research/weekday-windows.md)
 - [Tamil astrology sources, local collection and household schedules](research/astrology-sources.md)
