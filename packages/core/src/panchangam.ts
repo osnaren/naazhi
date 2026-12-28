@@ -113,8 +113,6 @@ export interface WeekdayKalamReading {
   readonly rahuKalam: NamedWindow;
   readonly yamagandam: NamedWindow;
   readonly gulikai: NamedWindow;
-  readonly nallaNeram: { readonly status: 'pending-source' };
-  readonly gowriNallaNeram: { readonly status: 'pending-source' };
   readonly method: typeof DAYLIGHT_RULE;
 }
 
@@ -135,7 +133,7 @@ const GULIKAI_SEGMENT = [7, 6, 5, 4, 3, 2, 1] as const;
 
 export const DAYLIGHT_RULE = {
   id: 'thirukanitham',
-  revision: 'solar-3',
+  revision: 'solar-4',
   sunriseZenith: SOLAR_ZENITH,
   monthBoundary: 'local-sunset',
   source: 'https://www.drikpanchang.com/panchang/rahu-kaal.html?geoname-id=1264527',
@@ -203,8 +201,6 @@ export function daylightKalams(sunrise: Date, sunset: Date, weekday: number): We
     yamagandam: select('yamagandam'),
     gulikai: select('gulikai'),
     method: DAYLIGHT_RULE,
-    nallaNeram: { status: 'pending-source' },
-    gowriNallaNeram: { status: 'pending-source' },
   };
 }
 

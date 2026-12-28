@@ -10,9 +10,10 @@
  *  - Nokku Naal (Mel / Keel / Sama Nokku) & Chandrashtamam
  *  - Sunrise Lagnam (Sidereal Ascendant)
  *  - Gowri Panchangam (Day 8 + Night 8 segments)
- *  - Soolam & Parigaram, Abhijit Muhurtham, Nalla Neram withheld pending review
+ *  - Soolam & Parigaram, Abhijit Muhurtham, independent IST household tables
  *  - 12-Rasi Chandra Bala (daily Moon transit summary) & 7-Day Panchangam generator
  */
+import { householdTimes, type HouseholdTimes } from './household';
 import {
   Body,
   Ecliptic,
@@ -772,6 +773,7 @@ export interface LimbReading {
 }
 
 export interface DailyPanchangam {
+  readonly household: HouseholdTimes;
   readonly date: Date;
   readonly tamilYear: Localized;
   readonly tamilMonth: TamilMonthInfo;
@@ -992,6 +994,7 @@ export function computeDailyPanchangam(
     chandrashtamaRasi,
     sunriseLagnam: computeSiderealLagnam(sunrise, coords),
     kalams,
+    household: householdTimes(civilDate, timeZone),
 
     abhijitMuhurtham,
     soolam: WEEKDAY_SOOLAM[weekday]!,

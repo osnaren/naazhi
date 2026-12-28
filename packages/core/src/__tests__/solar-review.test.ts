@@ -71,7 +71,7 @@ describe('sidereal frame and published daylight rules', () => {
         expect(+field.end).toBe(Math.floor(((index + 1) * 39001003) / 8));
         expect(k.method.fields[field.id].review).toBe('engineering');
       }
-      expect(k.nallaNeram).toEqual({ status: 'pending-source' });
+      expect(k).not.toHaveProperty('nallaNeram');
     }
   });
 });

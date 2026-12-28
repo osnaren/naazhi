@@ -27,7 +27,7 @@ describe('December 2026 Chennai publisher comparison', () => {
       expect([k.rahuKalam, k.yamagandam, k.gulikai].map((w) => minute(w.start))).toEqual(
         [rahu, yama, gulikai].map((t) => ist(t) / 60000),
       );
-      expect(k.nallaNeram).toEqual({ status: 'pending-source' });
+      expect(p.household?.nallaNeram).toHaveLength(2);
     },
   );
 });
@@ -85,7 +85,7 @@ describe('local Thirukanitham against dated Chennai sheets', () => {
     ['12-21', 'margazhi', 6, '17:36', '13:08', 0],
     ['12-24', 'margazhi', 9, '06:57', '01:47', 1],
   ] as const)(
-    'keeps the two unpublished fields independent of the full schedule on %s',
+    'keeps the two weekday rows independent of the full schedule on %s',
     (date, month, day, tithi, star, offset) => {
       const civil = '2026-' + date;
       const p = computeDailyPanchangam(civil);
@@ -93,8 +93,8 @@ describe('local Thirukanitham against dated Chennai sheets', () => {
       const ist = (value: string) => Date.parse(civil + 'T' + value + ':00+05:30');
       expect(Math.abs(+p.thithi.endsAt! - ist(tithi))).toBeLessThan(120000);
       expect(Math.abs(+p.nakshatram.endsAt! - ist(star) - offset * 86400000)).toBeLessThan(120000);
-      expect(p.kalams.nallaNeram).toEqual({ status: 'pending-source' });
-      expect(p.kalams.gowriNallaNeram).toEqual({ status: 'pending-source' });
+      expect(p.household?.nallaNeram).toHaveLength(2);
+      expect(p.household?.gowriNallaNeram).toHaveLength(p.kalams.weekday === 4 ? 1 : 2);
       expect(p.gowri.day).toHaveLength(8);
       expect(p.gowri.night).toHaveLength(8);
     },
