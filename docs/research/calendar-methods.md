@@ -1,5 +1,7 @@
 # Chennai calendar methods and the two good-time rows
 
+Historical comparison. See [native implementation](native-vakya.md) for current coverage and the removal of the publisher widget.
+
 <!-- cspell:words Rashtriya karana -->
 
 Reviewed 28 December 2026 in Chrome. All comparison times use IST. See the [first comparison](daily-publisher-review.md) for the daylight and solar checks.

@@ -39,6 +39,8 @@ Start with [core tests](../../packages/core/src/__tests__/ephemeris.test.ts), [w
 
 ## Q06 · One answer across surfaces
 
+With solar-4 use the [separate AstroTamil weekday tables](../research/native-vakya.md). Check the four dial IDs under ist-weekday-1/2026-12-27, the two differently labelled rows, the PNG footer and the lesson. Switch to Thursday and expect one Gowri entry. Switch to New York and expect no Indian household intervals. For the Chennai Vakya solar view verify Thai 1 on January 15, 2026, no lunar values and no remote calendar requests. An old namma-1 link must show a revision warning.
+
 **FR-03, FR-04.** Recreate Chennai on 27 December 2026. Open each Nalla Neram window on Home, Today, dial, sheet and week, then copy text and inspect the exported image. All surfaces must match for a named method. Require both interval IDs, a visible source and matching lesson text. Withhold an unreviewed method. Test separate labels if a second documented convention is shown.
 
 ## Q07 · Keep the question intact

@@ -10,7 +10,9 @@ CAL-01, CAL-02, CAL-03, WEB-01 and WEB-02 are implemented on the foundation bran
 
 The [solar-2 review](../research/solar-review.md) verifies daytime mappings and corrects sidereal and horizon calculations. Q06 still needs a reviewed household source. UX-01 baseline testing found first-screen and narrow week failures. No new homepage or lesson has shipped.
 
-The [solar-3 review](../research/daily-publisher-review.md) records the selected Gowri convention and a conflicting Monday afternoon household window. The Q06 source hold continues.
+The [solar-3 review](../research/daily-publisher-review.md) records the selected Gowri convention and a conflicting Monday afternoon household window.
+
+**CAL-03 update · solar-4.** [Native methods and verification](../research/native-vakya.md) record two distinct India weekday tables, the Chennai Vakya solar comparison for three editions and removal of the external card. Q06 uses the named AstroTamil convention. Other regional tables and Vakya lunar calculations remain withheld. Homepage redesign stays with UX-01.
 
 ## Original first coding change
 
