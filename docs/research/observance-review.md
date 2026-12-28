@@ -2,6 +2,34 @@
 
 <!-- cspell:words muhurtas Sarva Muhurtha Chinthamani Trayodashi Pradosham Aparahna Aippasi Karthigai Tharapalan Tarabalam Vasan naazhigai Dinamalar Vetri -->
 
+<!-- cspell:words Dvadashi Dharmasindhu Mihira Vaishnava Srirangam -->
+
+## Monthly fasts in solar-6
+
+This supersedes the solar-5 sunrise labels below. Computation is local, with no runtime lookup. Date labels express one convention. They do not prescribe fasting, worship hours or breaking a fast.
+
+| Calendar and comparison                                                                                       | Matched | City-years                                                       |
+| ------------------------------------------------------------------------------------------------------------- | ------: | ---------------------------------------------------------------- |
+| [Sankatahara](https://www.drikpanchang.com/vrats/sankashti-chaturthi-dates.html?geoname-id=1264527&year=2027) | 101/101 | Chennai, Delhi and New York 2026–27, London and Sydney 2026      |
+| [Vinayaka](https://www.drikpanchang.com/vrats/vinayaka-chaturthi-dates.html?geoname-id=1264527&year=2027)     |   61/61 | Chennai 2026–27, New York, London and Sydney 2026                |
+| [Skanda Sashti](https://www.drikpanchang.com/vrats/skanda-sashti-dates.html?geoname-id=1264527&year=2027)     |   48/48 | Chennai 2026–27, London and Sydney 2026                          |
+| [Household Ekadasi](https://www.drikpanchang.com/vrats/ekadashidates.html?geoname-id=5128581&year=2028)       | 245/245 | Chennai, Delhi and London 2026–27, New York 2026–28, Sydney 2026 |
+
+Compared every civil day, including non-events. No extra dates against the selected reference. The first 23 tables informed development. Delhi 2027 for Sankatahara and Ekadasi, London 2027 and New York 2028 for Ekadasi were additional checks. Local artifacts in scratch/almanacs include fast.json, fast.cjs and holdout.log. Run the script from packages/core using Node with --no-experimental-strip-types. The Ekadasi reference keeps the first of consecutive published alternatives.
+
+- Sankatahara uses the first moonrise from sunrise up to the next sunrise, including after midnight. Compare the preceding day. When both moonrises qualify use the first, when neither qualifies use the second. Withhold if either rise is missing. [Dharmasindhu discussion](https://mihira.app/blog/moonrise-vrat-tithi) contradicts the Tamil Google AI Mode answer on the neither case. The text takes precedence.
+- Vinayaka uses the middle fifth of daylight. Longer overlap, earlier tie and earlier day between windows are empirical choices requiring review. New York March 21, 2026 has no overlap, so the engine returns no puja window.
+- Skanda selects the first daylight touching waxing Sashti, including the transition from Panchami. [Tamil Sashti list](https://freetamiljathagam.in/sashti) is a comparison lead. The monthly rule alone cannot identify the annual six-day festival.
+- Household Ekadasi checks the next sunrise for Dvadashi. If that tithi is skipped at sunrise, use the day before the Ekadasi sunrise. This reconstructs a publisher convention. [Vaishnava practice](https://shastrapanchangam.com/en/ekadashi/) needs a separate predawn test and exceptions. The [Tamil 2027 list](https://nammatamilcalendar.com/festivals/2027/ekadashi/) shares only 23 of 25 dates. It includes January 19 and March 3 where our unmatched dates are January 18 and July 29. It lists both March 3 and 4. Do not silently combine lists. Treat [Srirangam temple events](https://srirangaminfo.com/Srirangam-Vaikunda-Ekadasi.php) separately.
+
+## Further calculation work
+
+The core exposes birth placements, rising longitude and [D9 divisions](https://lotusastro.com/learn/how-to-calculate-navamsa-chart) using the existing sidereal model and mean nodes. The [starting dasa balance](https://tarashastra.com/learn/birth-nakshatra-vimshottari-dasha) comes from the fraction of the birth star remaining. Each [subperiod](https://antardasha.com/calculators/vedic-dasha/) uses the next lord's weight divided by 120, starting with the major lord. Results span nine major periods from the start of the birth period. Negative years precede birth. An edition must define year length before showing civil dates. Review ascendant accuracy near polar latitudes and sign boundaries before publication.
+
+The eclipse query distinguishes a [local Madrid solar event](https://www.timeanddate.com/eclipse/in/spain/madrid?iso=20260812) from the [global March lunar maximum](https://www.timeanddate.com/eclipse/lunar/2026-march-03). Global peak says nothing about local visibility. Jupiter and Saturn sign changes use six-hour samples and one-second bisection over at most 366 days. A brief reversal inside one sample could be missed. Numerical resolution is not physical accuracy.
+
+These are private-input, in-memory core functions without new screens or storage. Outstanding work includes independent ephemeris validation, civil birth-time ambiguity, reviewed porutham and naming tables, purpose-specific muhurtham exclusions, temple calendars, regional festivals, Vakya lunar data and edition-specific fasting exceptions. Do not derive interpretations or relationship scores from these astronomical tests.
+
 ## Implemented evening rule (solar-5)
 
 The daily sheet uses `pradosham-evening-1`. Compare Trayodashi in either half with the first fifth of the actual local night, measured from sunset to next sunrise in elapsed milliseconds. Intervals exclude their end. Prefer the longer overlap among adjacent evenings, then the later evening on a tie. When Trayodashi fits entirely between windows, select the later day with a null overlap. Withhold when required solar events are unavailable. Never present the overlap as a prescribed worship time.

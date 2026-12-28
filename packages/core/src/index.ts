@@ -7,3 +7,5 @@ export * from './ephemeris';
 export * from './household';
 export * from './observances';
 export * from './vakya';
+export * from './natal';
+export * from './sky';

@@ -93,6 +93,10 @@ export function siderealMoonLongitude(date: Date): number {
 
 /** Live rising sidereal Rasi (Lagnam / Ascendant) for a date & observer coordinates. */
 export function computeSiderealLagnam(date: Date, coords: GeoCoords): RasiId {
+  return RASI_IDS[Math.floor(siderealAscendantLongitude(date, coords) / 30) % 12]!;
+}
+
+export function siderealAscendantLongitude(date: Date, coords: GeoCoords): number {
   const jd = julianDay(date);
   const t = (jd - 2451545.0) / 36525;
   const gmst = mod360(280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * t * t);
@@ -103,7 +107,7 @@ export function computeSiderealLagnam(date: Date, coords: GeoCoords): RasiId {
   const x = -(Math.sin(lstRad) * Math.cos(epsRad) + Math.tan(latRad) * Math.sin(epsRad));
   const ascTropical = mod360(Math.atan2(y, x) / DEG);
   const ascSidereal = mod360(ascTropical - lahiriAyanamsa(jd));
-  return RASI_IDS[Math.floor(ascSidereal / 30) % 12]!;
+  return ascSidereal;
 }
 
 /** All 60 Tamil Samvatsara Year names (1987 = Prabhava .. 2046 = Akshaya). */
