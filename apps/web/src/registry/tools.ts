@@ -203,8 +203,8 @@ export const TOOLS: readonly Tool[] = [
     id: 'panchangam',
     title: { en: 'Full daily panchangam', ta: 'முழு தினசரி பஞ்சாங்கம்' },
     description: {
-      en: 'Thithi, nakshatram, yogam, karanam and Gowri panchangam for your city, with exact transition times.',
-      ta: 'உங்கள் ஊருக்கான திதி, நட்சத்திரம், யோகம், கரணம், கௌரி பஞ்சாங்கம் — சரியான முடிவு நேரத்துடன்.',
+      en: 'Thithi, nakshatram, yogam, karanam and Gowri panchangam for your city, with estimated transition times.',
+      ta: 'உங்கள் ஊருக்கான திதி, நட்சத்திரம், யோகம், கரணம், கௌரி பஞ்சாங்கம் — தோராயமான முடிவு நேரத்துடன்.',
     },
     icon: 'calendar',
     pillar: 'today',

@@ -28,6 +28,7 @@ import { localDay, addDays, solarEvents, CHENNAI_COORDS, type GeoCoords } from '
 import {
   DAYLIGHT_RULE,
   daylightKalams,
+  divideDaylight,
   zoneFor,
   TAMIL_MONTHS,
   type TamilMonthInfo,
@@ -277,44 +278,28 @@ const GOWRI_CYCLE: readonly { readonly name: Localized; readonly auspicious: boo
   { name: { en: 'Visham', ta: 'விஷம்' }, auspicious: false },
 ];
 
-/** Starting index into GOWRI_CYCLE for Day & Night per weekday (Sun=0..Sat=6). */
-const GOWRI_DAY_START = [0, 1, 2, 3, 4, 5, 6] as const;
-const GOWRI_NIGHT_START = [4, 6, 0, 2, 3, 5, 7] as const;
-
 export function computeGowriPanchangam(
   sunrise: Date,
   sunset: Date,
   weekday: number,
   nextSunrise: Date,
 ): { day: readonly GowriSlot[]; night: readonly GowriSlot[] } {
-  const daySeg = (sunset.getTime() - sunrise.getTime()) / 8;
+  if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6)
+    throw new RangeError('Invalid weekday');
 
-  const nightSeg = (nextSunrise.getTime() - sunset.getTime()) / 8;
-
-  const dStart = GOWRI_DAY_START[weekday]!;
-  const nStart = GOWRI_NIGHT_START[weekday]!;
-
-  const day = Array.from({ length: 8 }, (_, i) => {
-    const info = GOWRI_CYCLE[(dStart + i) % 8]!;
-    return {
-      index: i + 1,
-      ...info,
-      start: new Date(sunrise.getTime() + i * daySeg),
-      end: new Date(sunrise.getTime() + (i + 1) * daySeg),
-    };
-  });
-
-  const night = Array.from({ length: 8 }, (_, i) => {
-    const info = GOWRI_CYCLE[(nStart + i) % 8]!;
-    return {
-      index: i + 1,
-      ...info,
-      start: new Date(sunset.getTime() + i * nightSeg),
-      end: new Date(sunset.getTime() + (i + 1) * nightSeg),
-    };
-  });
-
-  return { day, night };
+  // The selected table has seven recurring names and one separately placed Visham.
+  // Encode the observed order, including distinct night positions. See daily-publisher-review.md.
+  function slots(start: Date, end: Date, first: number, visham: number): GowriSlot[] {
+    return divideDaylight(start, end).map(({ start, end, segment }) => {
+      const offset = segment - 1 - (segment > visham ? 1 : 0);
+      const label = segment === visham ? 7 : (first + offset) % 7;
+      return { index: segment, ...GOWRI_CYCLE[label]!, start, end };
+    });
+  }
+  return {
+    day: slots(sunrise, sunset, weekday, DAYLIGHT_RULE.fields.rahuKalam.segments[weekday]!),
+    night: slots(sunset, nextSunrise, (weekday + 4) % 7, DAYLIGHT_RULE.gowri.nightVisham[weekday]!),
+  };
 }
 
 /** Nokku Naal classification by Nakshatram index (0 = Aswini .. 26 = Revathi). */

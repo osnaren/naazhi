@@ -372,6 +372,7 @@
     "prevDay": "Previous day",
     "todayBtn": "Today",
     "nextDay": "Next day",
+    "gowriMethod": "Gowri follows the Astruza weekday table. Each day and night has eight equal parts. Night starts at local sunset and ends at the next sunrise. Other calendars may use a different order.",
     "gowriDay": "Gowri Panchangam · Day",
     "gowriNight": "Gowri Panchangam · Night",
     "chandraBalaTitle": "Daily 12-Rasi Chandra Bala (Moon Transit)",

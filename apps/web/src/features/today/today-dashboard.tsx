@@ -615,6 +615,7 @@ export function TodayDashboard({
           {/* Gowri Panchangam (Day 8 + Night 8) */}
           <section className="space-y-8">
             <AdhishthanaRule numeral="௩" label={t('gowriDay')} />
+            <p className="text-sm leading-relaxed text-muted">{t('gowriMethod')}</p>
             <div className="grid gap-6 lg:grid-cols-2">
               {[
                 { title: t('gowriDay'), slots: panchangam.gowri.day },

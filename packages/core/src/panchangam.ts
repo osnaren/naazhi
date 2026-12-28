@@ -134,13 +134,19 @@ const GULIKAI_SEGMENT = [7, 6, 5, 4, 3, 2, 1] as const;
 
 export const DAYLIGHT_RULE = {
   id: 'thirukanitham',
-  revision: 'solar-2',
+  revision: 'solar-3',
   sunriseZenith: SOLAR_ZENITH,
   monthBoundary: 'local-sunset',
   source: 'https://www.drikpanchang.com/panchang/rahu-kaal.html?geoname-id=1264527',
   reviewed: '2026-12-28',
   precision: 'truncate-minute',
   ephemeris: 'astronomy-engine-2.1.19-lahiri-mean-plus-nutation',
+  gowri: {
+    source: 'https://astruza.com/gowri-panchangam/',
+    review: 'engineering',
+    // Sunday first. Night belongs to the weekday of its starting sunset.
+    nightVisham: [4, 5, 3, 8, 2, 7, 6],
+  },
   weekdaySource: 'https://mahadasha.com/yamaganda-kaal',
   fields: {
     rahuKalam: { segments: RAHU_SEGMENT, sourceId: 'drik-rahu', review: 'engineering' },

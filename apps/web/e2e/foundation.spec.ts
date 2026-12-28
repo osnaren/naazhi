@@ -131,7 +131,7 @@ test.describe('calendar foundation', () => {
       await other.addInitScript(() => localStorage.setItem('naazhi.city', 'new-york'));
       await other.goto(url!);
       await expect(preview(other)).toHaveValue(await preview(page).inputValue());
-      await other.goto(url!.replace('solar-2', 'solar-1'));
+      await other.goto(url!.replace('solar-3', 'solar-2'));
       await expect(other.getByText(/Earlier revision/)).toBeVisible();
     } finally {
       await other.close();
@@ -166,5 +166,18 @@ test('Q03 Q04 New York local dates survive both DST weeks', async ({ page }) => 
     await expect(page.locator('#day-' + end)).toBeVisible();
     await page.locator('#day-' + end).click();
     await expect(input(page)).toHaveValue(end);
+  }
+});
+
+test('Monday Gowri uses the labelled day and night order', async ({ page }) => {
+  for (const locale of ['en', 'ta']) {
+    await page.goto('/' + locale + '/today?city=chennai&date=2026-12-28&view=panchangam');
+    await expect(page.locator('main').getByText(/Astruza/)).toBeVisible();
+    const night = page.getByRole('heading', {
+      name: locale === 'en' ? 'Gowri Panchangam · Night' : 'கௌரி பஞ்சாங்கம் · இரவு',
+    });
+    await expect(night.locator('..').locator('p').first()).toHaveText(
+      locale === 'en' ? 'Sugam' : 'சுகம்',
+    );
   }
 });

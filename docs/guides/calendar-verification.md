@@ -10,6 +10,13 @@ Freeze the clock and specify the city, coordinates, IANA zone, local day, locale
 
 Start with [core tests](../../packages/core/src/__tests__/ephemeris.test.ts), [weekday tests](../../packages/core/src/__tests__/panchangam.test.ts) and [solar tests](../../packages/core/src/__tests__/naazhigai.test.ts). Exercise visible outcomes with [Playwright](../../apps/web/e2e/smoke.spec.ts). Run the same fixture under different host time zones.
 
+### Daily publisher checks
+
+1. Compare the visible date, month and year inside each sheet to the requested date. Reject stale results even when the URL changed. In the [December review](../research/daily-publisher-review.md), yesterday, next day and the explicit date form returned the same heading. The printed day viewer worked. AstroTamil disabled the next button at 31 December despite displaying a longer range.
+2. Record the publisher, printed edition, location, zone and rule independently. Compare a full weekday cycle, a second example of the same weekday when available, and a month boundary. Keep government holidays separate from computed dates.
+3. Separate household Nalla Neram, printed Gowri windows and computed eight-part Gowri. Compare both endpoints, the midnight date and the sequence of labels. Verify the arithmetic against an independent reference before attributing differences to rounding.
+4. Preserve a conflicting example in the review log. Never infer a universal table from one matching interval. On a method change, run the [publisher regressions](../../packages/core/src/__tests__/daily-publisher.test.ts) and verify the old-link warning.
+
 ## Q01 · Year and date
 
 **FR-02, FR-03.** Chennai at 06:00 UTC. Assert 31 December 2026 and 1 January 2027 stay in பராபவ, with மார்கழி 16 and 17. January 15 is தை 1 in the same year. April 13 is பங்குனி 30. April 14 is சித்திரை 1, பிலவங்க. Check the whole span for a single expected transition and repeat across the April 2028 boundary using the second reference pair. Use the [date references](../research/calendar-evidence-2026-12.md#reference-dates) before freezing expectations.

@@ -1,6 +1,8 @@
 # Calendar foundation handover
 
-**Update for solar-2.** [Follow-up research and retest](../research/solar-review.md) supersedes the solar-1 estimates, pending weekday mappings and test totals below. [Decision 0004](../decisions/0004-local-astronomy.md) records the new dependency. Use rev=solar-2 for the current calculation.
+**Current revision · solar-3.** [Daily publisher comparison](../research/daily-publisher-review.md) records the Gowri change, outstanding printed-calendar differences and latest test totals. Use rev=solar-3 for current readings.
+
+**Update for solar-2.** [Follow-up research and retest](../research/solar-review.md) supersedes the solar-1 estimates, pending weekday mappings and test totals below. [Decision 0004](../decisions/0004-local-astronomy.md) records the new dependency. Retain rev=solar-2 for the older-link warning test.
 
 **Engineering review · 28 December 2026** · Branch `codex/calendar-foundation` from `8570489` on develop. Local verification only. No release, merge or deployment.
 
