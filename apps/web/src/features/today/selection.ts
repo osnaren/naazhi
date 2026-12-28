@@ -1,7 +1,6 @@
-import { DAYLIGHT_RULE, OBSERVATORY_CITIES, addDays } from '@naazhi/core';
+import { DAYLIGHT_RULE, OBSERVATORY_CITIES, VAKYA_SOLAR, addDays } from '@naazhi/core';
 export type TodayTab = 'panchangam' | 'week' | 'sheet';
-// A source view has no local calculation, share or export adapter.
-export const VAKYA_REFERENCE = { id: 'vakya', revision: 'namma-1', city: 'chennai' } as const;
+export const VAKYA_REFERENCE = VAKYA_SOLAR;
 export type MethodId = typeof DAYLIGHT_RULE.id | typeof VAKYA_REFERENCE.id;
 export type Selection = { method: MethodId; city: string; date: string | null; view: TodayTab };
 export function savedCity() {

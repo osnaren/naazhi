@@ -5,6 +5,7 @@ import { containsInstant, type DailyPanchangam } from '@naazhi/core';
 import type { Locale } from '@naazhi/i18n';
 import { cn } from '@naazhi/ui';
 import { useMemo, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useFeedback } from '@/lib/settings/use-feedback';
 
 interface WheelSlice {
@@ -68,6 +69,7 @@ export function TimeWheel24h({
   };
 }) {
   const feedback = useFeedback();
+  const t = useTranslations('todayPage');
   const [selectedId, setSelectedId] = useState<string>('rahu');
 
   const sunriseMin = minutesInZone(panchangam.kalams.sunrise, timeZone);
@@ -119,8 +121,24 @@ export function TimeWheel24h({
         radius: 126,
       },
     ];
+    if (panchangam.household) {
+      for (const field of ['nallaNeram', 'gowriNallaNeram'] as const) {
+        const ordinary = field === 'nallaNeram';
+        panchangam.household[field].forEach((w, i) =>
+          list.push({
+            id: w.id,
+            label: t(field) + ' ' + (i + 1),
+            startMin: w.startMin,
+            endMin: w.endMin,
+            rangeText: w.start + '–' + w.end,
+            color: ordinary ? '#6dbca5' : '#e7ad90',
+            radius: 105,
+          }),
+        );
+      }
+    }
     return list;
-  }, [panchangam, timeZone, locale, labels]);
+  }, [panchangam, timeZone, locale, labels, t]);
 
   const active = slices.find((s) => s.id === selectedId) ?? slices[0]!;
   const nowAngle = (nowMin / 1440) * Math.PI * 2 - Math.PI / 2;
@@ -266,9 +284,11 @@ export function TimeWheel24h({
 
       {/* Clickable Legend Pills */}
       <div className="flex flex-wrap justify-center gap-1.5">
-        {slices.slice(0, 5).map((s) => (
+        {slices.map((s) => (
           <button
             key={s.id}
+            data-interval={s.id}
+            aria-pressed={active.id === s.id}
             type="button"
             onClick={() => {
               setSelectedId(s.id);
@@ -286,6 +306,9 @@ export function TimeWheel24h({
           </button>
         ))}
       </div>
+      {panchangam.household && (
+        <p className="text-center text-xs text-muted">{t('householdBasis')}</p>
+      )}
     </div>
   );
 }

@@ -31,7 +31,7 @@ test.describe('calendar foundation', () => {
     await page.goto('/ta/today?city=chennai&view=sheet&name=Private');
     await expect(input(page)).toHaveValue('2026-12-27');
     await expect(page.getByText('LIVE', { exact: true })).toHaveCount(0);
-    await expect(page.locator('article')).toContainText('ஆதாரம் ஆய்வில் உள்ளது');
+    await expect(page.locator('article')).toContainText('07:45–08:45');
     await expect(page.locator('article')).toContainText('ரஜப் 17');
     const download = page.waitForEvent('download');
     await button(page, 'PNG படமாகச் சேமி').click();
@@ -40,11 +40,11 @@ test.describe('calendar foundation', () => {
     await file.saveAs(join(tmpdir(), isMobile ? 'naazhi-phone.png' : 'naazhi-desktop.png'));
     expect(await preview(page).inputValue()).not.toContain('Private');
   });
-  test('Q06 one Rahu interval and withheld table', async ({ page }) => {
+  test('Q06 one Rahu interval and separate household tables', async ({ page }) => {
     await freeze(page);
     await page.goto('/en');
     const lamp = page.getByTestId('home-reading');
-    await expect(lamp).toContainText('Source under review');
+    await expect(lamp).toContainText('07:45–08:45');
     await expect(lamp).toContainText('2026-12-27');
     const expected = (await lamp.innerText()).split('\n')[3]!;
     for (const view of ['panchangam', 'sheet', 'week']) {
@@ -56,8 +56,25 @@ test.describe('calendar foundation', () => {
       expect(range).toBe(expected);
       expect(range).toMatch(/04:25.*05:50/);
       await expect(page.locator('main')).toContainText(expected);
-      await expect(page.locator('main')).toContainText('Source under review');
-      await expect(page.locator('main')).not.toContainText('07:45 – 08:45');
+      await expect(page.locator('main')).toContainText('07:45–08:45');
+      expect(text).toContain('07:45–08:45 · 15:15–16:15');
+      expect(text).toContain('10:45–11:45 · 13:30–14:30');
+      expect(text).toContain('AstroTamil');
+      if (view === 'panchangam') {
+        for (const [field, number, range] of [
+          ['ordinary', 1, '07:45–08:45'],
+          ['ordinary', 2, '15:15–16:15'],
+          ['gowri', 1, '10:45–11:45'],
+          ['gowri', 2, '13:30–14:30'],
+        ] as const) {
+          const slot = page.locator(
+            '[data-interval="ist-weekday-1/2026-12-27/' + field + '/' + number + '"]',
+          );
+          await slot.click();
+          await expect(slot).toHaveAttribute('aria-pressed', 'true');
+          await expect(page.getByText(range, { exact: true }).first()).toBeVisible();
+        }
+      }
     }
   });
   test('Q07 selection survives reload, language, Back and denied storage', async ({
@@ -131,7 +148,7 @@ test.describe('calendar foundation', () => {
       await other.addInitScript(() => localStorage.setItem('naazhi.city', 'new-york'));
       await other.goto(url!);
       await expect(preview(other)).toHaveValue(await preview(page).inputValue());
-      await other.goto(url!.replace('solar-3', 'solar-2'));
+      await other.goto(url!.replace('solar-4', 'solar-2'));
       await expect(other.getByText(/Earlier revision/)).toBeVisible();
     } finally {
       await other.close();
@@ -182,53 +199,40 @@ test('Monday Gowri uses the labelled day and night order', async ({ page }) => {
   }
 });
 
-test('Vakya reference keeps both household rows separate and loads only on request', async ({
+test('Vakya solar dates and two independent weekday rows work without a widget', async ({
   page,
 }) => {
   await freeze(page);
-  const seen: string[] = [];
-  await page.route('https://nammacalendar.com/**', async (route) => {
-    seen.push(route.request().url());
-    await route.fulfill({ contentType: 'text/html', body: '<p>Publisher card</p>' });
+  const requests: string[] = [];
+  page.on('request', (r) => {
+    if (/nammacalendar|astrotamil|sringeri/.test(new URL(r.url()).hostname)) requests.push(r.url());
   });
-  await page.goto('/en/today?city=chennai&view=sheet&name=Private');
-  await page.getByText('Vakya · source', { exact: true }).click({ timeout: 3500 });
+  await page.goto('/en/today?city=chennai&view=sheet&date=2026-01-14');
+  await page.getByText('Vakya · solar', { exact: true }).click();
   await expect(page).toHaveURL(/method=vakya/);
+  const main = page.locator('main');
+  await expect(main).toContainText('Margazhi 30');
   await expect(page.locator('#calendar-share')).toHaveCount(0);
-  await expect(page.getByText('Gowri Nalla Neram', { exact: true })).toBeVisible();
-  const link = page.locator('a[href*="nammacalendar.com/panchangam/chennai/"]');
-  await expect(link).toHaveAttribute(
-    'href',
-    'https://nammacalendar.com/panchangam/chennai/2026-12-27/',
-  );
-  expect(seen).toEqual([]);
-  await button(page, 'Load today’s Chennai card').click();
-  await expect(page.locator('iframe[title*="Vakya"]')).toHaveAttribute(
-    'sandbox',
-    'allow-scripts allow-same-origin',
-  );
-  await expect(
-    page.frameLocator('iframe[title*="Vakya"]').getByText('Publisher card'),
-  ).toBeVisible();
-  expect(seen).toEqual(['https://nammacalendar.com/widget/panchangam/?city=chennai&lang=en']);
   await button(page, 'Next day').click();
-  await expect(page.locator('iframe[title*="Vakya"]')).toHaveCount(0);
-  await expect(link).toHaveAttribute('href', /2026-12-28\/$/);
-  await expect(button(page, 'Load today’s Chennai card')).toHaveCount(0);
+  await expect(main).toContainText('Thai 1');
+  await expect(main).toContainText('10:45–11:45 · 12:15–13:15');
+  await expect(main).toContainText('18:30–19:30');
   await page.reload();
-  await expect(input(page)).toHaveValue('2026-12-28');
+  await expect(input(page)).toHaveValue('2026-01-15');
   await page.getByText('Thirukanitham', { exact: true }).first().click();
-  await expect(page).toHaveURL(/view=sheet.*method=thirukanitham.*2026-12-28/);
+  await expect(page).toHaveURL(/view=sheet.*method=thirukanitham.*2026-01-15/);
   await expect(preview(page)).toHaveValue(/Gowri Nalla Neram/);
   await page.goBack();
-  await expect(page.locator('#calendar-share')).toHaveCount(0);
-  expect(seen).toHaveLength(1);
-  await page.goto('/en/today?city=chennai&method=vakya&date=2027-12-31');
-  await expect(link).toHaveAttribute('href', /2027-12-31\/$/);
-  await button(page, 'Next day').click();
-  await expect(input(page)).toHaveValue('2028-01-01');
-  await expect(link).toHaveCount(0);
-  await expect(page.locator('iframe[title*="Vakya"]')).toHaveCount(0);
+  await expect(main).toContainText('Thai 1');
+  await page.goto('/en/today?city=chennai&method=vakya&date=2027-04-14&rev=namma-1');
+  await expect(main).toContainText('Verified solar dates');
+  await expect(main).toContainText('earlier source');
+  await page.goto('/en/today?city=chennai&method=vakya&date=2024-05-14');
+  await expect(main.getByText(/Vaikasi 1$/)).toBeVisible();
+  await page.goto('/en/today?city=new-york&date=2026-12-27');
+  await expect(preview(page)).toHaveValue(/No verified table/);
+  await expect(page.locator('[data-interval^="ist-weekday-1"]')).toHaveCount(0);
+  expect(requests).toEqual([]);
 });
 test('Vakya scope survives language changes without relabelling other cities', async ({
   page,
@@ -242,9 +246,6 @@ test('Vakya scope survives language changes without relabelling other cities', a
   await button(page, 'தமிழ்').click();
   await expect(page).toHaveURL(/ta\/today.*method=vakya.*2026-01-15/);
   await expect(page.getByText('கௌரி நல்ல நேரம்', { exact: true })).toBeVisible();
-  await expect(page.locator('iframe[title*="வாக்கிய"]')).toHaveCount(0);
-  await expect(page.locator('a[href*="nammacalendar.com/panchangam/chennai/"]')).toHaveAttribute(
-    'href',
-    /2026-01-15\/$/,
-  );
+  await expect(page.locator('main')).toContainText('தை 1');
+  await expect(page.locator('main')).toContainText('18:30–19:30');
 });

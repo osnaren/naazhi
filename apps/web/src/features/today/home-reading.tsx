@@ -1,3 +1,4 @@
+import { householdText } from '@/lib/household';
 import { localDay, computeDailyPanchangam } from '@naazhi/core';
 import { pick, type Locale } from '@naazhi/i18n';
 import { useTranslations } from 'next-intl';
@@ -15,12 +16,10 @@ export function HomeReading({ locale }: { locale: Locale }) {
       const day = localDay(new Date(), city.timeZone);
       if (key === day + city.id) return;
       key = day + city.id;
-      const { rahuKalam } = computeDailyPanchangam(
-        day,
-        city.coords,
-        undefined,
-        city.timeZone,
-      ).kalams;
+      const {
+        kalams: { rahuKalam },
+        household,
+      } = computeDailyPanchangam(day, city.coords, undefined, city.timeZone);
       setSummary(
         [
           pick(city.name, locale),
@@ -29,7 +28,9 @@ export function HomeReading({ locale }: { locale: Locale }) {
           fmtTime(rahuKalam.start, city.timeZone, locale) +
             ' – ' +
             fmtTime(rahuKalam.end, city.timeZone, locale),
-          t('nallaNeram') + ' · ' + t('pending'),
+          ...(household ? [t('householdBasis')] : []),
+          t('nallaNeram') + ' · ' + householdText(household, 'nallaNeram', t('pending')),
+          t('gowriNallaNeram') + ' · ' + householdText(household, 'gowriNallaNeram', t('pending')),
         ].join('\n'),
       );
     }

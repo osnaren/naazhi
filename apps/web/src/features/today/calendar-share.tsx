@@ -1,4 +1,5 @@
 import { fmtTime } from '@/lib/calendar-time';
+import { householdText } from '@/lib/household';
 import type { DailyPanchangam, ObservatoryCity } from '@naazhi/core';
 import { pick, type Locale } from '@naazhi/i18n';
 import { useTranslations } from 'next-intl';
@@ -32,8 +33,9 @@ export function CalendarShare({
     pick(day.tamilYear, locale) + ' · ' + pick(day.tamilMonth.name, locale) + ' ' + day.tamilDay,
     t('rahuKalam') + ' ' + fmt(rahuKalam.start) + ' – ' + fmt(rahuKalam.end),
     t('basis', { n: rahuKalam.segment }) + ' · ' + method.id + ' ' + method.revision,
-    t('nallaNeram') + ' · ' + t('pending'),
-    t('gowriNallaNeram') + ' · ' + t('pending'),
+    ...(day.household ? [t('householdBasis')] : []),
+    t('nallaNeram') + ' · ' + householdText(day.household, 'nallaNeram', t('pending')),
+    t('gowriNallaNeram') + ' · ' + householdText(day.household, 'gowriNallaNeram', t('pending')),
   ].join('\n');
   const preview = text + '\n' + url;
   async function copy(value: string) {

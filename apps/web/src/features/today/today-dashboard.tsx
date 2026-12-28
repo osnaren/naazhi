@@ -32,6 +32,7 @@ import { Link } from '@/i18n/navigation';
 import type { GrahaCard } from '@/lib/content/graha-cards';
 import { useFeedback } from '@/lib/settings/use-feedback';
 import { VakyaReference } from './vakya-reference';
+import { householdText } from '@/lib/household';
 import { CalendarShare } from './calendar-share';
 import {
   parseSelection,
@@ -288,14 +289,7 @@ export function TodayDashboard({
     return (
       <div className="space-y-6">
         {controls}
-        <VakyaReference
-          key={[day, city.id, locale, current, selection.date].join('/')}
-          day={day}
-          isToday={isToday}
-          locale={locale}
-          city={city.id}
-          revised={revised}
-        />
+        <VakyaReference day={day} locale={locale} city={city.id} revised={revised} />
       </div>
     );
   if (!readings) return null;
@@ -368,7 +362,11 @@ export function TodayDashboard({
                 <th className="p-4">{t('tamilMonth')}</th>
                 <th className="p-4">{t('thithi')}</th>
                 <th className="p-4">{t('nakshatram')}</th>
-                <th className="p-4">{t('nallaNeram')}</th>
+                <th className="p-4">
+                  {t('nallaNeram')} · {t('gowriNallaNeram')}
+                  <br />
+                  {panchangam.household && t('householdBasis')}
+                </th>
                 <th className="p-4">{t('rahuKalam')}</th>
               </tr>
             </thead>
@@ -408,7 +406,15 @@ export function TodayDashboard({
                   <td className="p-4 text-ink">
                     {starNames[day.nakshatram.id] ?? day.nakshatram.id}
                   </td>
-                  <td className="p-4">{t('pending')}</td>
+                  <td className="p-4">
+                    {householdText(day.household, 'nallaNeram', t('pending'))}
+                    {day.household && (
+                      <div>
+                        {t('gowriNallaNeram')} ·{' '}
+                        {householdText(day.household, 'gowriNallaNeram', t('pending'))}
+                      </div>
+                    )}
+                  </td>
                   <td className="p-4 font-mono text-xs text-kungumam">
                     {fmtTime(day.kalams.rahuKalam.start, city.timeZone, locale)} –{' '}
                     {fmtTime(day.kalams.rahuKalam.end, city.timeZone, locale)}
@@ -631,9 +637,14 @@ export function TodayDashboard({
                     <dt className="font-mono text-[0.65rem] tracking-[0.18em] text-patina uppercase">
                       {t('nallaNeram')}
                     </dt>
-                    <dd className="font-display text-lg text-ink">{t('pending')}</dd>
+                    <dd className="font-display text-lg text-ink">
+                      {householdText(panchangam.household, 'nallaNeram', t('pending'))}
+                    </dd>
                     <dt className="text-sm text-patina">{t('gowriNallaNeram')}</dt>
-                    <dd className="text-sm text-ink">{t('pending')}</dd>
+                    <dd className="text-sm text-ink">
+                      {householdText(panchangam.household, 'gowriNallaNeram', t('pending'))}
+                      {panchangam.household && <div className="text-xs">{t('householdBasis')}</div>}
+                    </dd>
                     <dt className="text-xs text-muted">{t('abhijit')}</dt>
                     <dd className="text-xs text-muted">
                       {fmtTime(panchangam.abhijitMuhurtham.start, city.timeZone, locale)} –{' '}

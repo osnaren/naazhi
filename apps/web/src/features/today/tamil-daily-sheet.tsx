@@ -1,5 +1,6 @@
 'use client';
 
+import { householdText } from '@/lib/household';
 import { fmtTime } from '@/lib/calendar-time';
 import { useTranslations } from 'next-intl';
 import { containsInstant, localDay } from '@naazhi/core';
@@ -160,6 +161,8 @@ export function TamilDailySheet({
     starName,
     labels: {
       pending: t('pending'),
+      householdBasis: t('householdBasis'),
+      gowriNallaNeram: t('gowriNallaNeram'),
       basis: t('basis', { n: panchangam.kalams.rahuKalam.segment }),
       nallaNeram: labels.nallaNeram,
       rahuKalam: labels.rahuKalam,
@@ -446,9 +449,14 @@ export function TamilDailySheet({
                 <TimeWheelIcon className="size-3.5 text-[#1b5a47]" />
                 {labels.nallaNeram}
               </dt>
-              <dd className="mt-1 text-sm font-bold text-[#132920] tabular-nums">{t('pending')}</dd>
+              <dd className="mt-1 text-sm font-bold text-[#132920] tabular-nums">
+                {householdText(panchangam.household, 'nallaNeram', t('pending'))}
+              </dd>
               <dt className="mt-2 text-xs font-semibold text-[#1b5a47]">{t('gowriNallaNeram')}</dt>
-              <dd className="mt-1 text-sm font-bold text-[#132920]">{t('pending')}</dd>
+              <dd className="mt-1 text-sm font-bold text-[#132920]">
+                {householdText(panchangam.household, 'gowriNallaNeram', t('pending'))}
+                {panchangam.household && <div className="text-xs">{t('householdBasis')}</div>}
+              </dd>
             </div>
 
             <div className="py-3.5">

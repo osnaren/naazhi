@@ -24,4 +24,4 @@ Yogam adds the longitudes of the Sun and Moon together across 27 divisions, whil
 
 One of the most checked tables in every Tamil calendar is the trio of Rahu Kalam, Yamagandam, and Gulikai. There is nothing mysterious in their arithmetic: take the span from local sunrise to local sunset and cut it into eight equal parts (roughly 90 minutes near the equator).
 
-On Sunday Rahu Kalam occupies the last eighth of local daylight. The unused parts do not by themselves establish Nalla Neram. Naazhi withholds those times pending review of a named regional table. Gowri follows a separate schedule.
+Sunday’s final daylight eighth is Rahu Kalam. For Indian cities, Naazhi uses AstroTamil’s fixed weekday tables in IST. Sunday’s ordinary Nalla Neram starts at 07:45 and 15:15. Gowri Nalla Neram starts at 10:45 and 13:30. Each lasts one hour. The full Gowri schedule divides day and night separately. These fixed windows can overlap a local interval. Printed editions may differ.

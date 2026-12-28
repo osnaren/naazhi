@@ -1,4 +1,5 @@
 import { fmtTime } from '@/lib/calendar-time';
+import { householdText } from '@/lib/household';
 import type { DailyPanchangam } from '@naazhi/core';
 import { pick, toTamilNumerals, type Locale } from '@naazhi/i18n';
 
@@ -10,6 +11,8 @@ export interface DailySheetExportInput {
   starName: string;
   labels: {
     pending: string;
+    householdBasis: string;
+    gowriNallaNeram: string;
     basis: string;
     nallaNeram: string;
     rahuKalam: string;
@@ -284,7 +287,16 @@ export async function renderDailySheetBlob(
   ];
 
   const rightRows = [
-    { k: labels.nallaNeram, v: labels.pending, color: '#1b5a47' },
+    {
+      k: labels.nallaNeram,
+      v: householdText(p.household, 'nallaNeram', labels.pending),
+      color: '#1b5a47',
+    },
+    {
+      k: labels.gowriNallaNeram,
+      v: householdText(p.household, 'gowriNallaNeram', labels.pending),
+      color: '#1b5a47',
+    },
     { k: labels.rahuKalam, v: rahuText, color: '#b22a22' },
     { k: labels.yamagandam, v: yamaText, color: '#7a643d' },
     { k: labels.gulikai, v: gulikaiText, color: '#665c50' },
@@ -310,7 +322,7 @@ export async function renderDailySheetBlob(
   });
 
   rightRows.forEach((row, i) => {
-    const y = ledgerTop + i * rowH;
+    const y = ledgerTop + (i * rowH * 4) / rightRows.length;
     if (i > 0) {
       ctx.strokeStyle = '#ebe1cc';
       ctx.beginPath();
@@ -358,7 +370,13 @@ export async function renderDailySheetBlob(
   ctx.fillStyle = '#8a7c68';
   ctx.font = `500 12px ${monoFont}`;
   ctx.fillText(
-    [timeZone, labels.basis, p.kalams.method.id, p.kalams.method.revision].join(' · '),
+    [
+      timeZone,
+      labels.basis,
+      p.kalams.method.id,
+      p.kalams.method.revision,
+      ...(p.household ? [labels.householdBasis] : []),
+    ].join(' · '),
     W / 2,
     cardY + cardH - 22,
     cardW - 70,
