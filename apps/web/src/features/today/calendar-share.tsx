@@ -33,6 +33,7 @@ export function CalendarShare({
     t('rahuKalam') + ' ' + fmt(rahuKalam.start) + ' – ' + fmt(rahuKalam.end),
     t('basis', { n: rahuKalam.segment }) + ' · ' + method.id + ' ' + method.revision,
     t('nallaNeram') + ' · ' + t('pending'),
+    t('gowriNallaNeram') + ' · ' + t('pending'),
   ].join('\n');
   const preview = text + '\n' + url;
   async function copy(value: string) {

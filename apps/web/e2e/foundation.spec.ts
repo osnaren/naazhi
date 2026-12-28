@@ -181,3 +181,70 @@ test('Monday Gowri uses the labelled day and night order', async ({ page }) => {
     );
   }
 });
+
+test('Vakya reference keeps both household rows separate and loads only on request', async ({
+  page,
+}) => {
+  await freeze(page);
+  const seen: string[] = [];
+  await page.route('https://nammacalendar.com/**', async (route) => {
+    seen.push(route.request().url());
+    await route.fulfill({ contentType: 'text/html', body: '<p>Publisher card</p>' });
+  });
+  await page.goto('/en/today?city=chennai&view=sheet&name=Private');
+  await page.getByText('Vakya · source', { exact: true }).click({ timeout: 3500 });
+  await expect(page).toHaveURL(/method=vakya/);
+  await expect(page.locator('#calendar-share')).toHaveCount(0);
+  await expect(page.getByText('Gowri Nalla Neram', { exact: true })).toBeVisible();
+  const link = page.locator('a[href*="nammacalendar.com/panchangam/chennai/"]');
+  await expect(link).toHaveAttribute(
+    'href',
+    'https://nammacalendar.com/panchangam/chennai/2026-12-27/',
+  );
+  expect(seen).toEqual([]);
+  await button(page, 'Load today’s Chennai card').click();
+  await expect(page.locator('iframe[title*="Vakya"]')).toHaveAttribute(
+    'sandbox',
+    'allow-scripts allow-same-origin',
+  );
+  await expect(
+    page.frameLocator('iframe[title*="Vakya"]').getByText('Publisher card'),
+  ).toBeVisible();
+  expect(seen).toEqual(['https://nammacalendar.com/widget/panchangam/?city=chennai&lang=en']);
+  await button(page, 'Next day').click();
+  await expect(page.locator('iframe[title*="Vakya"]')).toHaveCount(0);
+  await expect(link).toHaveAttribute('href', /2026-12-28\/$/);
+  await expect(button(page, 'Load today’s Chennai card')).toHaveCount(0);
+  await page.reload();
+  await expect(input(page)).toHaveValue('2026-12-28');
+  await page.getByText('Thirukanitham', { exact: true }).first().click();
+  await expect(page).toHaveURL(/view=sheet.*method=thirukanitham.*2026-12-28/);
+  await expect(preview(page)).toHaveValue(/Gowri Nalla Neram/);
+  await page.goBack();
+  await expect(page.locator('#calendar-share')).toHaveCount(0);
+  expect(seen).toHaveLength(1);
+  await page.goto('/en/today?city=chennai&method=vakya&date=2027-12-31');
+  await expect(link).toHaveAttribute('href', /2027-12-31\/$/);
+  await button(page, 'Next day').click();
+  await expect(input(page)).toHaveValue('2028-01-01');
+  await expect(link).toHaveCount(0);
+  await expect(page.locator('iframe[title*="Vakya"]')).toHaveCount(0);
+});
+test('Vakya scope survives language changes without relabelling other cities', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/en/today?city=new-york&date=2026-01-15&method=vakya');
+  await expect(page.getByText(/only covers Chennai/)).toBeVisible({ timeout: 3500 });
+  await expect(page.locator('#calendar-share')).toHaveCount(0);
+  await button(page, 'Chennai (Madras)').click();
+  if (isMobile) await button(page, 'Menu').click();
+  await button(page, 'தமிழ்').click();
+  await expect(page).toHaveURL(/ta\/today.*method=vakya.*2026-01-15/);
+  await expect(page.getByText('கௌரி நல்ல நேரம்', { exact: true })).toBeVisible();
+  await expect(page.locator('iframe[title*="வாக்கிய"]')).toHaveCount(0);
+  await expect(page.locator('a[href*="nammacalendar.com/panchangam/chennai/"]')).toHaveAttribute(
+    'href',
+    /2026-01-15\/$/,
+  );
+});

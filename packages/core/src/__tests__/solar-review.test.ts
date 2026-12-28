@@ -76,6 +76,46 @@ describe('sidereal frame and published daylight rules', () => {
   });
 });
 
+// IMD Saka 1948. Compare an instant in IST and the Tamil Nadu civil start separately.
+// See docs/research/calendar-methods.md. Sign index zero is Mesha.
+describe('IMD solar transits and Tamil Nadu month starts', () => {
+  it('matches the four astronomical limb endings on 28 December in IST', () => {
+    const day = computeDailyPanchangam('2026-12-28');
+    for (const [field, time] of [
+      ['thithi', '14:59'],
+      ['nakshatram', '16:33'],
+      ['yogam', '17:55'],
+      ['karanam', '14:59'],
+    ] as const) {
+      const reference = Date.parse('2026-12-28T' + time + ':00+05:30');
+      expect(Math.abs(+day[field].endsAt! - reference), field).toBeLessThan(90000);
+    }
+  });
+
+  it.each([
+    [0, '2026-04-14', '09:33', '2026-04-14'],
+    [1, '2026-05-15', '06:22', '2026-05-15'],
+    [2, '2026-06-15', '12:53', '2026-06-15'],
+    [3, '2026-07-16', '23:39', '2026-07-17'],
+    [4, '2026-08-17', '07:59', '2026-08-17'],
+    [5, '2026-09-17', '07:53', '2026-09-17'],
+    [6, '2026-10-17', '19:52', '2026-10-18'],
+    [7, '2026-11-16', '19:43', '2026-11-17'],
+    [8, '2026-12-16', '10:25', '2026-12-16'],
+    [9, '2027-01-14', '21:10', '2027-01-15'],
+    [10, '2027-02-13', '10:09', '2027-02-13'],
+    [11, '2027-03-15', '07:00', '2027-03-15'],
+  ] as const)('checks sign %i on %s at %s IST and day one on %s', (sign, date, time, start) => {
+    const instant = Date.parse(date + 'T' + time + ':00+05:30');
+    const offset = (delta: number) =>
+      mod360(siderealSunLongitude(new Date(instant + delta)) - sign * 30 + 180) - 180;
+    expect(offset(-90000)).toBeLessThan(0);
+    expect(offset(90000)).toBeGreaterThan(0);
+    expect(computeDailyPanchangam(start).tamilDay).toBe(1);
+    if (date !== start) expect(computeDailyPanchangam(date).tamilDay).toBeGreaterThan(1);
+  });
+});
+
 it.each([
   ['chennai', '2026-12-27', '2026-12-27T00:59:00Z', '2026-12-27T12:20:42Z'],
   ['chennai', '2028-05-14', '2028-05-14T00:13:36Z', '2028-05-14T12:57:04Z'],

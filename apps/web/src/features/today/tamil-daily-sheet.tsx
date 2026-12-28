@@ -447,6 +447,8 @@ export function TamilDailySheet({
                 {labels.nallaNeram}
               </dt>
               <dd className="mt-1 text-sm font-bold text-[#132920] tabular-nums">{t('pending')}</dd>
+              <dt className="mt-2 text-xs font-semibold text-[#1b5a47]">{t('gowriNallaNeram')}</dt>
+              <dd className="mt-1 text-sm font-bold text-[#132920]">{t('pending')}</dd>
             </div>
 
             <div className="py-3.5">

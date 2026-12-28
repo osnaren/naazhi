@@ -31,11 +31,14 @@ import { Planet } from '@/components/stage/planet';
 import { Link } from '@/i18n/navigation';
 import type { GrahaCard } from '@/lib/content/graha-cards';
 import { useFeedback } from '@/lib/settings/use-feedback';
+import { VakyaReference } from './vakya-reference';
 import { CalendarShare } from './calendar-share';
 import {
   parseSelection,
   publicQuery,
   rememberCity,
+  VAKYA_REFERENCE,
+  type MethodId,
   type Selection,
   type TodayTab,
 } from './selection';
@@ -135,132 +138,123 @@ export function TodayDashboard({
   const current = clockMs ? localDay(liveNow, city.timeZone) : '';
   const day = selection.date ?? current;
   const isToday = day === current;
-  const readings = useReadings(invalid || !current ? '' : day, city, tab);
+  const reference = selection.method === VAKYA_REFERENCE.id;
+  const readings = useReadings(invalid || reference || !current ? '' : day, city, tab);
   useEffect(() => {
     if (search === null || invalid || revised) return;
     if (!new URLSearchParams(search).has('city')) navigate(selection, true);
-    if (selection.view === 'week') {
+    if (selection.method === DAYLIGHT_RULE.id && selection.view === 'week') {
       const focus = window.history.state?.calendarFocus;
       if (typeof focus === 'string') document.getElementById('day-' + focus)?.focus();
     }
   }, [selection, search, invalid, revised]);
   if (search === null || !clockMs) return <p role="status">{t('loading')}</p>;
-  if (!readings)
+  if (invalid || (!reference && !readings))
     return (
       <button
         type="button"
-        onClick={() => navigate({ city: 'chennai', view: 'panchangam', date: null }, true)}
+        onClick={() =>
+          navigate(
+            { method: DAYLIGHT_RULE.id, city: 'chennai', view: 'panchangam', date: null },
+            true,
+          )
+        }
       >
         {t('invalid')}
       </button>
     );
-  const panchangam = readings[0]!;
-  const sevenDays = readings;
-  const targetDate = panchangam.date;
-  const targetWeekday = panchangam.kalams.weekday;
-  const naazhi = computeNaazhigai(liveNow, city.coords);
   const update = (patch: Partial<Selection>) => navigate({ ...selection, ...patch });
-  const lord = grahas.find((g) => g.id === panchangam.kalams.rulingGraha) ?? grahas[0]!;
-  const world = GRAHA_WORLDS[lord.id];
-  const fillPct = Math.round(((naazhi.vinaadi + 1) / 60) * 100);
-  const starName = starNames[panchangam.nakshatram.id] ?? panchangam.nakshatram.id;
-  const nextStarName = panchangam.nakshatram.nextId
-    ? (starNames[panchangam.nakshatram.nextId] ?? panchangam.nakshatram.nextId)
-    : null;
-
-  return (
-    <div className="space-y-14">
-      {revised && <p role="alert">{t('revised')}</p>}
-      {/* Top Control Bar: City Selector + Date Stepper + Mode Tabs */}
-      <div className="space-y-6">
-        <div className="space-y-2.5">
-          <p className="font-mono text-[0.68rem] tracking-[0.2em] text-gold uppercase lang-ta:font-sans lang-ta:text-xs lang-ta:normal-case">
-            {t('cityLabel')} · {pick(city.region, locale)}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {OBSERVATORY_CITIES.map((c) => {
-              const on = c.id === city.id;
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => {
-                    rememberCity(c.id);
-                    update({ city: c.id });
-                    feedback.play('waterDrop');
-                  }}
-                  className={cn(
-                    'chola-bevel-sm cursor-pointer border px-3 py-1.5 text-xs font-medium transition-[border-color,background-color,color,transform] duration-200 active:scale-[0.97]',
-                    on
-                      ? 'border-gold bg-gold/18 text-gold-bright'
-                      : 'border-line bg-surface text-ink-soft hover:border-line-strong hover:text-ink',
-                  )}
-                >
-                  {pick(c.name, locale)}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-4 border-y border-line py-4">
-          {/* Yesterday / Today / Tomorrow Stepper + Direct Any-Date Picker */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-1.5">
+  const controls = (
+    <div className="space-y-6">
+      <div className="space-y-2.5">
+        <p className="font-mono text-[0.68rem] tracking-[0.2em] text-gold uppercase lang-ta:font-sans lang-ta:text-xs lang-ta:normal-case">
+          {t('cityLabel')} · {pick(city.region, locale)}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {OBSERVATORY_CITIES.map((c) => {
+            const on = c.id === city.id;
+            return (
               <button
+                key={c.id}
                 type="button"
+                aria-pressed={on}
                 onClick={() => {
-                  update({ date: addDays(day, -1) });
-                  feedback.play('tick');
-                }}
-                className="chola-bevel-sm inline-flex cursor-pointer items-center gap-1 border border-line bg-surface px-3 py-1.5 text-xs text-ink-soft transition-colors hover:border-gold hover:text-ink"
-              >
-                <ChevronLeft className="size-3.5" aria-hidden />
-                {t('prevDay')}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  update({ date: null });
-                  feedback.play('tap');
+                  rememberCity(c.id);
+                  update({ city: c.id });
+                  feedback.play('waterDrop');
                 }}
                 className={cn(
-                  'chola-bevel-sm cursor-pointer border px-3.5 py-1.5 text-xs font-medium transition-colors',
-                  isToday
+                  'chola-bevel-sm cursor-pointer border px-3 py-1.5 text-xs font-medium transition-[border-color,background-color,color,transform] duration-200 active:scale-[0.97]',
+                  on
                     ? 'border-gold bg-gold/18 text-gold-bright'
-                    : 'border-line bg-surface text-ink-soft hover:border-gold hover:text-ink',
+                    : 'border-line bg-surface text-ink-soft hover:border-line-strong hover:text-ink',
                 )}
               >
-                {t('todayBtn')}
+                {pick(c.name, locale)}
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  update({ date: addDays(day, 1) });
-                  feedback.play('tick');
-                }}
-                className="chola-bevel-sm inline-flex cursor-pointer items-center gap-1 border border-line bg-surface px-3 py-1.5 text-xs text-ink-soft transition-colors hover:border-gold hover:text-ink"
-              >
-                {t('nextDay')}
-                <ChevronRight className="size-3.5" aria-hidden />
-              </button>
-            </div>
+            );
+          })}
+        </div>
+      </div>
 
-            <input
-              type="date"
-              aria-label={t('dateLabel')}
-              min="1900-01-01"
-              max="2100-12-31"
-              value={day}
-              onChange={(e) => {
-                if (e.target.value && e.target.validity.valid) update({ date: e.target.value });
+      <div className="flex flex-wrap items-center justify-between gap-4 border-y border-line py-4">
+        {/* Yesterday / Today / Tomorrow Stepper + Direct Any-Date Picker */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                update({ date: addDays(day, -1) });
+                feedback.play('tick');
               }}
-              className="chola-bevel-sm cursor-pointer border border-line bg-surface px-2.5 py-1.5 font-mono text-xs text-ink-soft transition-colors hover:border-gold focus:border-gold focus:outline-none"
-            />
+              className="chola-bevel-sm inline-flex cursor-pointer items-center gap-1 border border-line bg-surface px-3 py-1.5 text-xs text-ink-soft transition-colors hover:border-gold hover:text-ink"
+            >
+              <ChevronLeft className="size-3.5" aria-hidden />
+              {t('prevDay')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                update({ date: null });
+                feedback.play('tap');
+              }}
+              className={cn(
+                'chola-bevel-sm cursor-pointer border px-3.5 py-1.5 text-xs font-medium transition-colors',
+                isToday
+                  ? 'border-gold bg-gold/18 text-gold-bright'
+                  : 'border-line bg-surface text-ink-soft hover:border-gold hover:text-ink',
+              )}
+            >
+              {t('todayBtn')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                update({ date: addDays(day, 1) });
+                feedback.play('tick');
+              }}
+              className="chola-bevel-sm inline-flex cursor-pointer items-center gap-1 border border-line bg-surface px-3 py-1.5 text-xs text-ink-soft transition-colors hover:border-gold hover:text-ink"
+            >
+              {t('nextDay')}
+              <ChevronRight className="size-3.5" aria-hidden />
+            </button>
           </div>
 
-          {/* 3 Switchable View Modes (Full Panchangam · Wall-Calendar Sheet · Next 7 Days) */}
+          <input
+            type="date"
+            aria-label={t('dateLabel')}
+            min="1900-01-01"
+            max="2100-12-31"
+            value={day}
+            onChange={(e) => {
+              if (e.target.value && e.target.validity.valid) update({ date: e.target.value });
+            }}
+            className="chola-bevel-sm cursor-pointer border border-line bg-surface px-2.5 py-1.5 font-mono text-xs text-ink-soft transition-colors hover:border-gold focus:border-gold focus:outline-none"
+          />
+        </div>
+
+        {/* 3 Switchable View Modes (Full Panchangam · Wall-Calendar Sheet · Next 7 Days) */}
+        {!reference && (
           <Segmented<TodayTab>
             label={t('eyebrow')}
             size="sm"
@@ -275,9 +269,54 @@ export function TodayDashboard({
               { value: 'week', label: t('tabs.week') },
             ]}
           />
-        </div>
+        )}
       </div>
+      <Segmented<MethodId>
+        className="flex-wrap"
+        size="sm"
+        label={t('calendarMethod')}
+        value={selection.method}
+        options={[
+          { value: DAYLIGHT_RULE.id, label: t('drikMethod') },
+          { value: VAKYA_REFERENCE.id, label: t('vakyaMethod') },
+        ]}
+        onChange={(method) => update({ method })}
+      />
+    </div>
+  );
+  if (reference)
+    return (
+      <div className="space-y-6">
+        {controls}
+        <VakyaReference
+          key={[day, city.id, locale, current, selection.date].join('/')}
+          day={day}
+          isToday={isToday}
+          locale={locale}
+          city={city.id}
+          revised={revised}
+        />
+      </div>
+    );
+  if (!readings) return null;
+  const panchangam = readings[0]!;
+  const sevenDays = readings;
+  const targetDate = panchangam.date;
+  const targetWeekday = panchangam.kalams.weekday;
+  const naazhi = computeNaazhigai(liveNow, city.coords);
 
+  const lord = grahas.find((g) => g.id === panchangam.kalams.rulingGraha) ?? grahas[0]!;
+  const world = GRAHA_WORLDS[lord.id];
+  const fillPct = Math.round(((naazhi.vinaadi + 1) / 60) * 100);
+  const starName = starNames[panchangam.nakshatram.id] ?? panchangam.nakshatram.id;
+  const nextStarName = panchangam.nakshatram.nextId
+    ? (starNames[panchangam.nakshatram.nextId] ?? panchangam.nakshatram.nextId)
+    : null;
+
+  return (
+    <div className="space-y-14">
+      {revised && <p role="alert">{t('revised')}</p>}
+      {controls}
       {/* =====================================================================
           MODE 2: HEIRLOOM TAMIL DAILY WALL-CALENDAR SHEET ("தினசரி நாள்காட்டி")
          ===================================================================== */}
@@ -590,14 +629,16 @@ export function TodayDashboard({
 
                   <div className="space-y-1.5 border border-patina/60 bg-surface p-5">
                     <dt className="font-mono text-[0.65rem] tracking-[0.18em] text-patina uppercase">
-                      {t('nallaNeram')} · {t('abhijit')}
+                      {t('nallaNeram')}
                     </dt>
                     <dd className="font-display text-lg text-ink">{t('pending')}</dd>
-                    <p className="text-xs text-muted">
-                      {t('abhijit')}:{' '}
+                    <dt className="text-sm text-patina">{t('gowriNallaNeram')}</dt>
+                    <dd className="text-sm text-ink">{t('pending')}</dd>
+                    <dt className="text-xs text-muted">{t('abhijit')}</dt>
+                    <dd className="text-xs text-muted">
                       {fmtTime(panchangam.abhijitMuhurtham.start, city.timeZone, locale)} –{' '}
                       {fmtTime(panchangam.abhijitMuhurtham.end, city.timeZone, locale)}
-                    </p>
+                    </dd>
                   </div>
                 </dl>
 

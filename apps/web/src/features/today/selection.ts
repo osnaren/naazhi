@@ -1,6 +1,9 @@
 import { DAYLIGHT_RULE, OBSERVATORY_CITIES, addDays } from '@naazhi/core';
 export type TodayTab = 'panchangam' | 'week' | 'sheet';
-export type Selection = { city: string; date: string | null; view: TodayTab };
+// A source view has no local calculation, share or export adapter.
+export const VAKYA_REFERENCE = { id: 'vakya', revision: 'namma-1', city: 'chennai' } as const;
+export type MethodId = typeof DAYLIGHT_RULE.id | typeof VAKYA_REFERENCE.id;
+export type Selection = { method: MethodId; city: string; date: string | null; view: TodayTab };
 export function savedCity() {
   const { selection } = parseSelection('');
   return OBSERVATORY_CITIES.find((c) => c.id === selection.city)!;
@@ -25,6 +28,7 @@ export function parseSelection(search: string) {
   const date = params.get('date');
   const view = params.get('view') ?? 'panchangam';
   const method = params.get('method') ?? DAYLIGHT_RULE.id;
+  const rule = method === VAKYA_REFERENCE.id ? VAKYA_REFERENCE : DAYLIGHT_RULE;
   let valid = true;
   if (date !== null) {
     try {
@@ -38,6 +42,7 @@ export function parseSelection(search: string) {
     }
   }
   const selection: Selection = {
+    method: rule.id,
     city: city?.id ?? 'chennai',
     date: valid ? date : null,
     view: view === 'sheet' || view === 'week' ? view : 'panchangam',
@@ -48,16 +53,17 @@ export function parseSelection(search: string) {
       (!city && params.has('city')) ||
       !valid ||
       view !== selection.view ||
-      method !== DAYLIGHT_RULE.id,
-    revised: params.has('rev') && params.get('rev') !== DAYLIGHT_RULE.revision,
+      params.getAll('method').length > 1 ||
+      method !== rule.id,
+    revised: params.has('rev') && params.get('rev') !== rule.revision,
   };
 }
 export function publicQuery(s: Selection) {
   const params = new URLSearchParams({
     city: s.city,
     view: s.view,
-    method: DAYLIGHT_RULE.id,
-    rev: DAYLIGHT_RULE.revision,
+    method: s.method,
+    rev: s.method === VAKYA_REFERENCE.id ? VAKYA_REFERENCE.revision : DAYLIGHT_RULE.revision,
   });
   if (s.date) params.set('date', s.date);
   return params;
