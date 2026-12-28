@@ -32,6 +32,8 @@ A common ayanamsa cancels in the difference, enters the star once and the yoga t
 
 ## Aippasi 2026 comparison
 
+The [follow-up audit](yoga-audit.md) explains the first yoga discrepancy through clock conversion and checks two additional endings.
+
 At revision 8a3f34c, call `computeDailyPanchangam` with each ISO date from October 18 through November 16 using the default Chennai coordinates. Round each first `endsAt` to the nearest minute in Asia/Kolkata. Compare to [page 36](https://cdn.exoticindia.com/images/products/original/book-03-2026/hcf083e.webp) in sunrise order, carrying post-midnight events to the next civil date. Differences below are engine minus print. This checks the core result before UI formatting.
 
 | Field      | Result over 30 rows                                                                                                                                                                                                                                                                                                 |

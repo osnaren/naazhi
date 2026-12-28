@@ -41,6 +41,8 @@ changes and dated observations. They do not certify the current calendar.
 
 **Research**
 
+- [Tamil astrology sources, local collection and household schedules](research/astrology-sources.md)
+- [Yoga clock audit across printed editions](research/yoga-audit.md)
 - [வாசன், Tamil almanac methods and the Aippasi comparison](research/vasan.md)
 - [Calendar evidence, local dates and source review](research/calendar-evidence-2026-12.md)
 - [Market, distribution and naming](research/market-and-name-2026-12.md)
