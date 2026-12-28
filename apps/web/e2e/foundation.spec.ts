@@ -148,7 +148,7 @@ test.describe('calendar foundation', () => {
       await other.addInitScript(() => localStorage.setItem('naazhi.city', 'new-york'));
       await other.goto(url!);
       await expect(preview(other)).toHaveValue(await preview(page).inputValue());
-      await other.goto(url!.replace('solar-5', 'solar-2'));
+      await other.goto(url!.replace('solar-6', 'solar-2'));
       await expect(other.getByText(/Earlier revision/)).toBeVisible();
     } finally {
       await other.close();
@@ -258,4 +258,16 @@ test('sheet follows local evening Pradosham across consecutive dates', async ({ 
   await page.goto(url + '24');
   await expect(input(page)).toHaveValue('2026-10-24');
   await expect(badge).toHaveCount(0);
+});
+
+test('monthly fasts follow the selected local date', async ({ page }) => {
+  for (const [date, label] of [
+    ['2026-12-26', 'Sankatahara Chaturthi'],
+    ['2026-09-14', 'Vinayaka Chaturthi'],
+    ['2026-01-24', 'Skanda Sashti'],
+    ['2026-11-20', 'Ekadasi (household)'],
+  ] as const) {
+    await page.goto('/en/today?city=chennai&view=sheet&date=' + date);
+    await expect(page.getByText(label, { exact: true })).toBeVisible();
+  }
 });

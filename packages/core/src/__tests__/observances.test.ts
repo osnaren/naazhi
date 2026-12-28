@@ -58,3 +58,42 @@ it('selects only the later evening on equal overlap', () => {
   expect(decide(0)).toBeNull();
   expect(decide(1)?.overlap).toEqual({ start: new Date(100), end: new Date(105) });
 });
+
+it.each([
+  ['2026-01-06', 'sankatahara-chaturthi', 'moonrise'],
+  ['2026-09-14', 'chaturthi', 'midday'],
+  ['2026-01-24', 'sashti', 'daylight'],
+  ['2026-01-14', 'ekadasi', 'sunrise'],
+] as const)('resolves %s using the %s rule', (day, id, anchor) => {
+  expect(computeDailyPanchangam(day).observances.find((o) => o.id === id)).toMatchObject({
+    anchor,
+  });
+});
+
+it.each([
+  ['2026-12-26', 'sankatahara-chaturthi', true],
+  ['2026-12-27', 'sankatahara-chaturthi', false],
+  ['2026-09-15', 'chaturthi', false],
+  ['2027-12-01', 'chaturthi', false],
+  ['2027-12-02', 'chaturthi', true],
+  ['2026-05-26', 'ekadasi', false],
+  ['2026-05-27', 'ekadasi', true],
+  ['2026-11-20', 'ekadasi', true],
+  ['2026-11-21', 'ekadasi', false],
+  ['2026-01-25', 'sashti', false],
+] as const)('checks %s for %s against Chennai household dates', (day, id, expected) => {
+  expect(computeDailyPanchangam(day).observances.some((o) => o.id === id)).toBe(expected);
+});
+
+it('handles the New York gap between two midday windows', () => {
+  const p = computeDailyPanchangam(
+    '2026-03-21',
+    { lat: 40.7128, lon: -74.006 },
+    undefined,
+    'America/New_York',
+  );
+  expect(p.observances.find((o) => o.id === 'chaturthi')).toMatchObject({
+    anchor: 'midday',
+    overlap: null,
+  });
+});

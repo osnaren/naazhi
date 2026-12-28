@@ -1,3 +1,5 @@
+import { Body, Observer, SearchRiseSet } from 'astronomy-engine';
+import type { GeoCoords } from './naazhigai';
 import type { SpecialObservance } from './ephemeris';
 // cspell:words Pradosham Trayodashi
 /** Local interval rules. All boundaries are instants, including across clock changes. */
@@ -87,6 +89,7 @@ const KARI_NAAL_BY_MONTH: readonly (readonly number[])[] = [
 
 export function detectSpecialObservances(
   evening: ReturnType<typeof pradoshamEvening>,
+  monthly: readonly SpecialObservance[],
   thithiIndex: number,
   starIndex: number,
   tamilMonthIndex: number,
@@ -107,13 +110,7 @@ export function detectSpecialObservances(
       kind: 'vratham',
     });
   }
-  if (thithiIndex === 10 || thithiIndex === 25) {
-    list.push({
-      id: 'ekadasi',
-      name: { en: 'Ekadasi at sunrise', ta: 'உதயத்தில் ஏகாதசி' },
-      kind: 'vratham',
-    });
-  }
+  list.push(...monthly);
   if (evening) {
     list.push({
       id: 'pradosham',
@@ -121,26 +118,6 @@ export function detectSpecialObservances(
       kind: 'vratham',
       rule: PRADOSHAM_RULE.id,
       ...evening,
-    });
-  }
-  if (thithiIndex === 18) {
-    list.push({
-      id: 'sankatahara-chaturthi',
-      name: { en: 'Waning Chaturthi at sunrise', ta: 'உதயத்தில் தேய்பிறை சதுர்த்தி' },
-      kind: 'vratham',
-    });
-  } else if (thithiIndex === 3) {
-    list.push({
-      id: 'chaturthi',
-      name: { en: 'Waxing Chaturthi at sunrise', ta: 'உதயத்தில் வளர்பிறை சதுர்த்தி' },
-      kind: 'vratham',
-    });
-  }
-  if (thithiIndex === 5 || thithiIndex === 20) {
-    list.push({
-      id: 'sashti',
-      name: { en: 'Sashti at sunrise', ta: 'உதயத்தில் சஷ்டி' },
-      kind: 'vratham',
     });
   }
   if (starIndex === 2) {
@@ -154,4 +131,101 @@ export function detectSpecialObservances(
     list.push({ id: 'kari-naal', name: { en: 'Kari Naal', ta: 'கரிநாள்' }, kind: 'caution' });
   }
   return list;
+}
+
+// cspell:words Vinayaka Skanda Dvadashi
+type Daylight = { sunrise: Date; sunset: Date };
+export function monthlyFasts(
+  today: Daylight,
+  tomorrow: Daylight,
+  previous: () => Daylight | null,
+  after: () => Daylight | null,
+  coords: GeoCoords,
+  at: (ms: number) => number,
+): SpecialObservance[] {
+  const dawn = at(+today.sunrise);
+  if (![2, 3, 4, 5, 9, 10, 11, 17, 18, 24, 25, 26].includes(dawn)) return [];
+  const prior = previous();
+  if (!prior) return [];
+  const result: SpecialObservance[] = [];
+  if (dawn === 17 || dawn === 18) {
+    const observer = new Observer(coords.lat, coords.lon, 0);
+    function moon(day: Daylight, end: Date) {
+      const rise = SearchRiseSet(
+        Body.Moon,
+        observer,
+        1,
+        day.sunrise,
+        (+end - +day.sunrise) / 86400000,
+      )?.date;
+      return rise && rise < end ? rise : undefined;
+    }
+    const rise = moon(today, tomorrow.sunrise);
+    const earlier = moon(prior, today.sunrise);
+    if (rise && earlier) {
+      const before = at(+earlier),
+        now = at(+rise);
+      if ((now === 18 && before !== 18) || (before === 17 && now === 19)) {
+        result.push({
+          id: 'sankatahara-chaturthi',
+          kind: 'vratham',
+          anchor: 'moonrise',
+          moonrise: rise,
+          name: { en: 'Sankatahara Chaturthi', ta: 'சங்கடஹர சதுர்த்தி' },
+        });
+      }
+    }
+  }
+  if (dawn === 2 || dawn === 3) {
+    const midday = (d: Daylight) => {
+      const fifth = (+d.sunset - +d.sunrise) / 5;
+      return intersectTithi(
+        { start: new Date(+d.sunrise + 2 * fifth), end: new Date(+d.sunrise + 3 * fifth) },
+        (ms) => at(ms) === 3,
+      );
+    };
+    const overlap = midday(today);
+    // Empirical preference for greater midday coverage. Keep the earlier day on ties.
+    const length = (w: ObservationWindow | null) => (w ? +w.end - +w.start : 0);
+    const between =
+      !overlap && at(+today.sunset) === 3 && at(+tomorrow.sunrise) === 3 && !midday(tomorrow);
+    if (
+      between ||
+      (overlap &&
+        length(overlap) > length(midday(prior)) &&
+        length(overlap) >= length(midday(tomorrow)))
+    )
+      result.push({
+        id: 'chaturthi',
+        kind: 'vratham',
+        anchor: 'midday',
+        overlap,
+        name: { en: 'Vinayaka Chaturthi', ta: 'விநாயக சதுர்த்தி' },
+      });
+  }
+  if (
+    (dawn === 4 || dawn === 5) &&
+    at(+prior.sunset) !== 5 &&
+    (dawn === 5 || at(+today.sunset) === 5)
+  )
+    result.push({
+      id: 'sashti',
+      kind: 'vratham',
+      anchor: 'daylight',
+      name: { en: 'Skanda Sashti', ta: 'கந்த சஷ்டி' },
+    });
+  // First published household date. A skipped Dvadashi moves the candidate one day earlier.
+  const tomorrowIndex = at(+tomorrow.sunrise) % 15;
+  const following = tomorrowIndex === 10 ? after() : null;
+  if (
+    (dawn % 15 === 9 || dawn % 15 === 10) &&
+    (tomorrowIndex === 11 || (following && at(+following.sunrise) % 15 === 12))
+  )
+    result.push({
+      id: 'ekadasi',
+      kind: 'vratham',
+      anchor: 'sunrise',
+      name: { en: 'Ekadasi (household)', ta: 'ஏகாதசி (இல்லறம்)' },
+    });
+  return result;
 }

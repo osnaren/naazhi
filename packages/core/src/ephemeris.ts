@@ -17,6 +17,7 @@ import { householdTimes, type HouseholdTimes } from './household';
 import {
   pradoshamEvening,
   detectSpecialObservances,
+  monthlyFasts,
   type PRADOSHAM_RULE,
   type ObservationWindow,
 } from './observances';
@@ -383,6 +384,8 @@ export interface HoraSlot {
 }
 
 export interface SpecialObservance {
+  readonly anchor?: 'moonrise' | 'midday' | 'daylight' | 'sunrise';
+  readonly moonrise?: Date;
   readonly rule?: typeof PRADOSHAM_RULE.id;
   readonly overlap?: ObservationWindow | null;
   readonly reason?: 'between-evenings' | 'evening-overlap';
@@ -883,7 +886,21 @@ export function computeDailyPanchangam(
     const after = solarEvents(addDays(civilDate, 2), coords, timeZone);
     return after ? { start: tomorrow.sunset, end: after.sunrise } : null;
   }, thithiIndexAt);
-  const observances = detectSpecialObservances(evening, tIdx, sIdx, sunRasiIdx, tamilDay);
+  const observances = detectSpecialObservances(
+    evening,
+    monthlyFasts(
+      { sunrise, sunset },
+      tomorrow,
+      () => solarEvents(addDays(civilDate, -1), coords, timeZone),
+      () => solarEvents(addDays(civilDate, 2), coords, timeZone),
+      coords,
+      thithiIndexAt,
+    ),
+    tIdx,
+    sIdx,
+    sunRasiIdx,
+    tamilDay,
+  );
   const grahaTransits = computeDailyGrahaPositions(sunrise);
   const kural = dailyThirukkural(date);
 

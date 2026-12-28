@@ -44,13 +44,13 @@ describe('in-house Thirukanitham solar + lunar ephemeris', () => {
     expect(p.kural.line1.length).toBeGreaterThan(5);
   });
 
-  it('matches 27 Dec 2026 Saka (1948 Pausha 6) & detects Sankatahara Chaturthi cleanly', () => {
+  it('matches 27 Dec 2026 Saka (1948 Pausha 6) after the previous evening’s Sankatahara Chaturthi', () => {
     const dec27 = new Date('2026-12-27T04:00:00Z');
     const p = computeDailyPanchangam(dec27, CHENNAI_COORDS, 0);
     expect(p.tamilDay).toBe(12);
     expect(p.saka).toEqual({ year: 1948, month: { en: 'Pausha', ta: 'பௌஷம்' }, day: 6 });
     expect(p.horas[0]!.graha).toBe('suriyan'); // Sunday sunrise starts with Surya Hora
-    expect(p.observances.some((o) => o.id === 'sankatahara-chaturthi')).toBe(true);
+    expect(p.observances.some((o) => o.id === 'sankatahara-chaturthi')).toBe(false);
   });
 
   it('maintains all 60 Tamil Samvatsara years and generates 7-day forecasts cleanly', () => {
