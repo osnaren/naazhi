@@ -41,6 +41,8 @@ changes and dated observations. They do not certify the current calendar.
 
 **Research**
 
+- [Roadmap discovery and evidence gaps](research/roadmap-discovery.md)
+- [Testing two weekday schedules across years](research/weekday-windows.md)
 - [Tamil astrology sources, local collection and household schedules](research/astrology-sources.md)
 - [Yoga clock audit across printed editions](research/yoga-audit.md)
 - [வாசன், Tamil almanac methods and the Aippasi comparison](research/vasan.md)
