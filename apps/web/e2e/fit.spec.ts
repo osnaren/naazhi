@@ -30,7 +30,6 @@ const PAGES = [
   '/glossary',
   '/journey',
   '/roadmap',
-  '/settings',
   '/nowhere',
 ];
 

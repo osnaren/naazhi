@@ -8,7 +8,7 @@ const assets = (await readdir('.next/static', { recursive: true }))
   .map((name) => posix.join('/_next/static', name.split(sep).join('/')));
 const routes = JSON.parse(await readFile('.next/prerender-manifest.json', 'utf8')).routes;
 const pages = Object.keys(routes).filter((path) =>
-  /^\/(en|ta)(\/(today|calendar|numerology|tools|glossary|learn|numbers|grahas|nakshatras|rasis|roadmap|journey|settings)(\/[a-z0-9-]+)?)?$/.test(
+  /^\/(en|ta)(\/(today|calendar|numerology|tools|glossary|learn|numbers|grahas|nakshatras|rasis|roadmap|journey)(\/[a-z0-9-]+)?)?$/.test(
     path,
   ),
 );

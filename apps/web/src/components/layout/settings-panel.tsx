@@ -15,6 +15,7 @@ const noopSubscribe = () => () => {};
 /** Theme, sound, vibration, motion and numeral preferences in a smooth Radix Popover. */
 export function SettingsPanel() {
   const t = useTranslations('controls');
+  const nav = useTranslations('nav');
   const [open, setOpen] = useState(false);
   const { theme, setTheme } = useTheme();
   const settings = useSettings();
@@ -39,7 +40,7 @@ export function SettingsPanel() {
         <div className="flex items-center justify-between border-b border-line pb-3">
           <span className="font-mono text-xs text-gold">{t('settings')}</span>
           <PopoverClose asChild>
-            <IconButton label={t('settings')}>
+            <IconButton label={nav('close')}>
               <X className="size-4" />
             </IconButton>
           </PopoverClose>

@@ -14,7 +14,7 @@ across the whole app: every page, the controls, the kolams, the colours and the 
 
 | Ground | Made of                           | What happens there                | Pages                                          |
 | ------ | --------------------------------- | --------------------------------- | ---------------------------------------------- |
-| Wall   | Lime plaster                      | Things hang: the sheet, the month | Home, calendar, full panchangam, settings      |
+| Wall   | Lime plaster                      | Things hang: the sheet, the month | Home, calendar, full panchangam                |
 | Floor  | Polished red oxide and rice flour | You work something out            | Tools, numbers, name numerology                |
 | Leaf   | Palm leaf                         | You read                          | Lessons, glossary, roadmap                     |
 | Night  | The open sky                      | You look up                       | Planets, rasis, stars, the flight past planets |
