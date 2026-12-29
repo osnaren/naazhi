@@ -37,7 +37,7 @@ test('a closed calendar starts offline in either locale with no personal URLs ca
     const fresh = await context.newPage();
     await fresh.goto('/ta/today?city=chennai&date=2026-12-27&view=sheet');
     await expect(fresh.locator('input[type=date]')).toHaveValue('2026-12-27');
-    await expect(fresh.locator('article')).toContainText('07:45–08:45');
+    await expect(fresh.locator('article')).toContainText('காலை 7:45 – 8:45');
     await fresh.goto('/en/today?city=new-york&view=week&date=2027-03-13');
     await expect(fresh.locator('tbody tr')).toHaveCount(7);
     await fresh.goto('/en/numerology?name=PrivateFixture');
