@@ -1,6 +1,11 @@
 // cspell:words Vakya
 import { expect, it } from 'vitest';
-import { interpolateVakyaLunar, vakyaCorrectedMoon, vakyaReferenceMoon } from '../vakya-lunar';
+import {
+  interpolateVakyaLunar,
+  vakyaCorrectedMoon,
+  vakyaReferenceMoon,
+  vakyaSunriseOffset,
+} from '../vakya-lunar';
 import { addDays } from '../naazhigai';
 
 const start = new Date('2026-12-28T00:00Z');
@@ -56,7 +61,20 @@ it('reproduces the 1962 edition’s mean and local sunrise examples', () => {
   values[153] = 13_908;
   const table = { epoch: 'vakya-karana-1600984', arcMinutes: values, source: 'example 3' } as const;
   const day = addDays('2007-05-01', 1_844_004 - 1_865_756);
-  const result = vakyaCorrectedMoon(day, table, -34.6);
+  // 1962 example 4 reports the longitude term to one decimal place.
+  const offset = vakyaSunriseOffset({
+    daylightVinadis: 1774,
+    eastYojanas: 24.4,
+    equationVinadis: -21,
+  });
+  expect(offset).toBeCloseTo(-34.618181818, 7);
+  const result = vakyaCorrectedMoon(day, table, Number(offset.toFixed(1)));
+  expect(vakyaSunriseOffset({ daylightVinadis: 1826, eastYojanas: -55, equationVinadis: 0 })).toBe(
+    47,
+  );
+  expect(() =>
+    vakyaSunriseOffset({ daylightVinadis: 3600, eastYojanas: 0, equationVinadis: 0 }),
+  ).toThrow();
   expect(result.quotients).toEqual([19, 2, 7]);
   expect(result.dhruva).toBe(259 * 3600 + 26 * 60 + 1);
   expect(result.dailyMotionArcseconds).toBe(14 * 3600 + 12 * 60);

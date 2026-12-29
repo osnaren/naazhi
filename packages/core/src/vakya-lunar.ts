@@ -36,6 +36,30 @@ export function vakyaReferenceMoon(civilDate: string, table: VararuciTable) {
   return { ...input, longitudeArcseconds: arc(input.dhruva + correction), source: table.source };
 }
 
+/** Vakyakarana I.14b–17a, in vinadis. Use edition inputs, with east positive
+ * from Ujjain. The equation term is the signed solar centre term only. */
+export function vakyaSunriseOffset({
+  daylightVinadis,
+  eastYojanas,
+  equationVinadis,
+}: {
+  daylightVinadis: number;
+  eastYojanas: number;
+  equationVinadis: number;
+}) {
+  if (
+    ![daylightVinadis, eastYojanas, equationVinadis].every(Number.isFinite) ||
+    daylightVinadis <= 0 ||
+    daylightVinadis >= 3600 ||
+    Math.abs(equationVinadis) > 21
+  ) {
+    throw new RangeError('Invalid sunrise reduction terms');
+  }
+  const offset = (1800 - daylightVinadis) / 2 - (eastYojanas * 60) / 55 + equationVinadis;
+  if (Math.abs(offset) > 3600) throw new RangeError('Unsupported sunrise correction');
+  return offset;
+}
+
 /** Vakyakarana I.12–16a. Local reduction takes the caller's signed sum of the three sunrise corrections. */
 export function vakyaCorrectedMoon(
   civilDate: string,
