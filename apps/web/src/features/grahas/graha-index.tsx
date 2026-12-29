@@ -40,9 +40,7 @@ export function GrahaIndex({
               onFocus={() => setActive(i)}
               className="group grid grid-cols-[2.5rem_1fr_auto] items-center gap-4 border-b border-line py-4 sm:grid-cols-[3.5rem_1fr_9rem_auto] sm:py-6"
             >
-              <span className="font-mono text-xs tracking-[0.2em] text-muted">
-                {String(item.number).padStart(2, '0')}
-              </span>
+              <span className="text-xl font-semibold text-gold-bright">{item.number}</span>
               <span>
                 <span
                   className={cn(
@@ -54,7 +52,7 @@ export function GrahaIndex({
                 </span>
                 <span className="mt-1 block text-sm text-ink-soft">{item.alt}</span>
               </span>
-              <span className="hidden font-mono text-xs tracking-[0.16em] text-muted uppercase sm:block lang-ta:font-sans lang-ta:text-sm lang-ta:normal-case">
+              <span className="hidden font-mono text-xs text-muted sm:block">
                 {item.weekday ?? shadowLabel}
               </span>
               <span className="flex items-center">
@@ -92,9 +90,7 @@ export function GrahaIndex({
           >
             <p className="font-display text-2xl text-ink italic lang-ta:not-italic">{g.epithet}</p>
             <p className="text-ink-soft">{g.summary}</p>
-            <p className="font-mono text-[0.7rem] tracking-[0.2em] text-gold uppercase lang-ta:font-sans lang-ta:text-sm lang-ta:normal-case">
-              {readMore}
-            </p>
+            <p className="font-mono text-[0.875rem] text-gold">{readMore}</p>
           </div>
         </div>
       </aside>

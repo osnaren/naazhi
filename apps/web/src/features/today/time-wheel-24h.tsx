@@ -271,13 +271,11 @@ export function TimeWheel24h({
             className="mb-1 inline-block size-2 rounded-full"
             style={{ backgroundColor: active.color }}
           />
-          <p className="font-mono text-[0.64rem] tracking-[0.16em] text-gold-bright uppercase lang-ta:font-sans lang-ta:text-xs lang-ta:normal-case">
-            {active.label}
-          </p>
+          <p className="font-mono text-[0.875rem] text-gold-bright">{active.label}</p>
           <p className="mt-1 font-display text-lg leading-tight text-ink sm:text-xl">
             {active.rangeText}
           </p>
-          <p className="mt-1.5 text-[0.65rem] text-muted">{labels.tapHint}</p>
+          <p className="mt-1.5 text-[0.875rem] text-muted">{labels.tapHint}</p>
           {liveWindow && <p className="text-xs text-gold">● {labels[liveWindow.id]}</p>}
         </div>
       </div>
@@ -295,7 +293,7 @@ export function TimeWheel24h({
               feedback.play('tick');
             }}
             className={cn(
-              'chola-bevel-sm inline-flex cursor-pointer items-center gap-1.5 border px-2.5 py-1 text-[0.72rem] transition-colors',
+              'inline-flex cursor-pointer items-center gap-1.5 border px-2.5 py-1 text-[0.875rem] transition-colors',
               active.id === s.id
                 ? 'border-gold bg-surface-strong text-ink'
                 : 'border-line bg-surface/70 text-ink-soft hover:border-line-strong',

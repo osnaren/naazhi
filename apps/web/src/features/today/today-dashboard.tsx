@@ -168,7 +168,7 @@ export function TodayDashboard({
   const controls = (
     <div className="space-y-6">
       <div className="space-y-2.5">
-        <p className="font-mono text-[0.68rem] tracking-[0.2em] text-gold uppercase lang-ta:font-sans lang-ta:text-xs lang-ta:normal-case">
+        <p className="font-mono text-[0.875rem] text-gold">
           {t('cityLabel')} · {pick(city.region, locale)}
         </p>
         <div className="flex flex-wrap gap-2">
@@ -185,7 +185,7 @@ export function TodayDashboard({
                   feedback.play('waterDrop');
                 }}
                 className={cn(
-                  'chola-bevel-sm cursor-pointer border px-3 py-1.5 text-xs font-medium transition-[border-color,background-color,color,transform] duration-200 active:scale-[0.97]',
+                  'cursor-pointer border px-3 py-1.5 text-xs font-medium transition-[border-color,background-color,color,transform] duration-200 active:scale-[0.97]',
                   on
                     ? 'border-gold bg-gold/18 text-gold-bright'
                     : 'border-line bg-surface text-ink-soft hover:border-line-strong hover:text-ink',
@@ -208,7 +208,7 @@ export function TodayDashboard({
                 update({ date: addDays(day, -1) });
                 feedback.play('tick');
               }}
-              className="chola-bevel-sm inline-flex cursor-pointer items-center gap-1 border border-line bg-surface px-3 py-1.5 text-xs text-ink-soft transition-colors hover:border-gold hover:text-ink"
+              className="inline-flex cursor-pointer items-center gap-1 border border-line bg-surface px-3 py-1.5 text-xs text-ink-soft transition-colors hover:border-gold hover:text-ink"
             >
               <ChevronLeft className="size-3.5" aria-hidden />
               {t('prevDay')}
@@ -220,7 +220,7 @@ export function TodayDashboard({
                 feedback.play('tap');
               }}
               className={cn(
-                'chola-bevel-sm cursor-pointer border px-3.5 py-1.5 text-xs font-medium transition-colors',
+                'cursor-pointer border px-3.5 py-1.5 text-xs font-medium transition-colors',
                 isToday
                   ? 'border-gold bg-gold/18 text-gold-bright'
                   : 'border-line bg-surface text-ink-soft hover:border-gold hover:text-ink',
@@ -234,7 +234,7 @@ export function TodayDashboard({
                 update({ date: addDays(day, 1) });
                 feedback.play('tick');
               }}
-              className="chola-bevel-sm inline-flex cursor-pointer items-center gap-1 border border-line bg-surface px-3 py-1.5 text-xs text-ink-soft transition-colors hover:border-gold hover:text-ink"
+              className="inline-flex cursor-pointer items-center gap-1 border border-line bg-surface px-3 py-1.5 text-xs text-ink-soft transition-colors hover:border-gold hover:text-ink"
             >
               {t('nextDay')}
               <ChevronRight className="size-3.5" aria-hidden />
@@ -250,7 +250,7 @@ export function TodayDashboard({
             onChange={(e) => {
               if (e.target.value && e.target.validity.valid) update({ date: e.target.value });
             }}
-            className="chola-bevel-sm cursor-pointer border border-line bg-surface px-2.5 py-1.5 font-mono text-xs text-ink-soft transition-colors hover:border-gold focus:border-gold focus:outline-none"
+            className="cursor-pointer border border-line bg-surface px-2.5 py-1.5 font-mono text-xs text-ink-soft transition-colors hover:border-gold focus:border-gold focus:outline-none"
           />
         </div>
 
@@ -357,7 +357,7 @@ export function TodayDashboard({
         <div className="overflow-x-auto border border-line bg-surface">
           <table className="w-full min-w-[680px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-line-strong bg-surface-strong font-mono text-[0.65rem] tracking-[0.16em] text-gold uppercase">
+              <tr className="border-b border-line-strong bg-surface-strong font-mono text-[0.875rem] text-gold">
                 <th className="p-4">{t('dateLabel')}</th>
                 <th className="p-4">{t('tamilMonth')}</th>
                 <th className="p-4">{t('thithi')}</th>
@@ -433,10 +433,10 @@ export function TodayDashboard({
         <div className="space-y-16">
           {/* Hero Row: Tamil Solar Date & Live Naazhigai + Today's Ruling Graha */}
           <div className="grid gap-6 lg:grid-cols-12">
-            <KuduFrame crown className="flex flex-col justify-between gap-6 lg:col-span-7">
+            <KuduFrame className="flex flex-col justify-between gap-6 lg:col-span-7">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-2.5">
-                  <p className="inline-flex items-center gap-2 font-mono text-[0.68rem] tracking-[0.18em] text-gold uppercase lang-ta:font-sans lang-ta:text-xs lang-ta:normal-case">
+                  <p className="inline-flex items-center gap-2 font-mono text-[0.875rem] text-gold">
                     <ChandraPhaseIcon
                       phase={panchangam.lunarPhase}
                       className="size-4 text-gold-bright"
@@ -454,7 +454,7 @@ export function TodayDashboard({
                     {pick(panchangam.tamilMonth.season, locale)}
                   </p>
                   {isToday && (
-                    <p className="font-mono text-xs text-gold-bright lang-ta:font-sans">
+                    <p className="font-mono text-xs text-gold-bright">
                       {t('since', { date: localDay(naazhi.sunrise, city.timeZone) })} ·{' '}
                       {toTamilNumerals(naazhi.naazhigai)} {nt('unit')}{' '}
                       {toTamilNumerals(naazhi.vinaadi)} {nt('vinaadi')} ({naazhi.naazhigai}/60) ·{' '}
@@ -466,14 +466,14 @@ export function TodayDashboard({
                 {isToday && (
                   <div className="flex flex-col items-center gap-1">
                     <NaazhiBowlIcon fillPct={fillPct} className="h-14 w-18 text-gold-bright" />
-                    <span className="font-mono text-[0.62rem] text-muted">{fillPct}%</span>
+                    <span className="font-mono text-[0.875rem] text-muted">{fillPct}%</span>
                   </div>
                 )}
               </div>
 
               <dl className="grid grid-cols-2 gap-4 border-t border-line pt-5 sm:grid-cols-4">
                 <div className="space-y-1">
-                  <dt className="flex items-center gap-1.5 font-mono text-[0.62rem] tracking-[0.14em] text-muted uppercase">
+                  <dt className="flex items-center gap-1.5 font-mono text-[0.875rem] text-muted">
                     <SuryaRadiantIcon className="size-3.5 text-gold" /> {t('sunrise')}
                   </dt>
                   <dd className="font-display text-xl text-ink">
@@ -481,7 +481,7 @@ export function TodayDashboard({
                   </dd>
                 </div>
                 <div className="space-y-1">
-                  <dt className="flex items-center gap-1.5 font-mono text-[0.62rem] tracking-[0.14em] text-muted uppercase">
+                  <dt className="flex items-center gap-1.5 font-mono text-[0.875rem] text-muted">
                     <SuryaRadiantIcon className="size-3.5 text-kungumam" /> {t('sunset')}
                   </dt>
                   <dd className="font-display text-xl text-ink">
@@ -489,7 +489,7 @@ export function TodayDashboard({
                   </dd>
                 </div>
                 <div className="space-y-1">
-                  <dt className="flex items-center gap-1.5 font-mono text-[0.62rem] tracking-[0.14em] text-muted uppercase">
+                  <dt className="flex items-center gap-1.5 font-mono text-[0.875rem] text-muted">
                     <RasiKattamIcon className="size-3.5 text-gold" /> {t('liveLagnam')}
                   </dt>
                   <dd className="font-display text-xl text-gold-bright">
@@ -499,7 +499,7 @@ export function TodayDashboard({
                   </dd>
                 </div>
                 <div className="space-y-1">
-                  <dt className="flex items-center gap-1.5 font-mono text-[0.62rem] tracking-[0.14em] text-muted uppercase">
+                  <dt className="flex items-center gap-1.5 font-mono text-[0.875rem] text-muted">
                     <SoolamCompassIcon className="size-3.5 text-gold" /> {t('soolam')}
                   </dt>
                   <dd className="font-display text-lg text-ink">
@@ -521,7 +521,7 @@ export function TodayDashboard({
             >
               <div className="grid grid-cols-12 items-center gap-4">
                 <div className="col-span-7 space-y-2">
-                  <p className="font-mono text-[0.65rem] tracking-[0.18em] text-gold-bright uppercase lang-ta:font-sans lang-ta:normal-case">
+                  <p className="font-mono text-[0.875rem] text-gold-bright">
                     {pick(panchangam.kalams.vaaram, locale)}
                   </p>
                   <h3 className="font-display text-4xl text-ink">{lord.name}</h3>
@@ -543,11 +543,11 @@ export function TodayDashboard({
 
           {/* Interactive 24-Hour Brass Time Wheel + Five Limbs (Pancha Angam) */}
           <section className="space-y-8">
-            <AdhishthanaRule numeral="௨" label={t('daylightBar')} />
+            <AdhishthanaRule label={t('daylightBar')} />
 
             <div className="grid items-start gap-8 lg:grid-cols-12">
               <KuduFrame className="lg:col-span-5">
-                <p className="mb-4 flex items-center gap-2 font-mono text-[0.68rem] tracking-[0.18em] text-gold uppercase">
+                <p className="mb-4 flex items-center gap-2 font-mono text-[0.875rem] text-gold">
                   <TimeWheelIcon className="size-4" /> 24H · {cityName}
                 </p>
                 <TimeWheel24h
@@ -570,7 +570,7 @@ export function TodayDashboard({
                 {/* Five Limbs Cards */}
                 <dl className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5 border border-line bg-surface p-5">
-                    <dt className="flex items-center gap-2 font-mono text-[0.65rem] tracking-[0.18em] text-gold uppercase">
+                    <dt className="flex items-center gap-2 font-mono text-[0.875rem] text-gold">
                       <ChandraPhaseIcon phase={panchangam.lunarPhase} className="size-4" />
                       {t('thithi')}
                     </dt>
@@ -590,7 +590,7 @@ export function TodayDashboard({
                   </div>
 
                   <div className="space-y-1.5 border border-line bg-surface p-5">
-                    <dt className="flex items-center gap-2 font-mono text-[0.65rem] tracking-[0.18em] text-gold uppercase">
+                    <dt className="flex items-center gap-2 font-mono text-[0.875rem] text-gold">
                       <StarMansionIcon className="size-4" />
                       {t('nakshatram')}
                     </dt>
@@ -615,7 +615,7 @@ export function TodayDashboard({
                   </div>
 
                   <div className="space-y-1.5 border border-line bg-surface p-5">
-                    <dt className="font-mono text-[0.65rem] tracking-[0.18em] text-gold uppercase">
+                    <dt className="font-mono text-[0.875rem] text-gold">
                       {t('yogam')} · {t('karanam')}
                     </dt>
                     <dd className="font-display text-xl text-ink">
@@ -634,9 +634,7 @@ export function TodayDashboard({
                   </div>
 
                   <div className="space-y-1.5 border border-patina/60 bg-surface p-5">
-                    <dt className="font-mono text-[0.65rem] tracking-[0.18em] text-patina uppercase">
-                      {t('nallaNeram')}
-                    </dt>
+                    <dt className="font-mono text-[0.875rem] text-patina">{t('nallaNeram')}</dt>
                     <dd className="font-display text-lg text-ink">
                       {householdText(panchangam.household, 'nallaNeram', t('pending'))}
                     </dd>
@@ -654,7 +652,7 @@ export function TodayDashboard({
                 </dl>
 
                 {/* Open Arithmetic Explanation on Panai Olai */}
-                <OlaiSurface sattam epigraph={t('howComputed')}>
+                <OlaiSurface epigraph={t('howComputed')}>
                   <div className="flex items-start gap-3">
                     <OlaiStylusIcon className="mt-0.5 size-5 shrink-0 text-kungumam" />
                     <p className="text-sm leading-relaxed text-olai-soft">{t('howComputedBody')}</p>
@@ -666,7 +664,7 @@ export function TodayDashboard({
 
           {/* Gowri Panchangam (Day 8 + Night 8) */}
           <section className="space-y-8">
-            <AdhishthanaRule numeral="௩" label={t('gowriDay')} />
+            <AdhishthanaRule label={t('gowriDay')} />
             <p className="text-sm leading-relaxed text-muted">{t('gowriMethod')}</p>
             <div className="grid gap-6 lg:grid-cols-2">
               {[
@@ -674,9 +672,7 @@ export function TodayDashboard({
                 { title: t('gowriNight'), slots: panchangam.gowri.night },
               ].map((block) => (
                 <div key={block.title} className="space-y-3 border border-line bg-surface p-5">
-                  <h3 className="font-mono text-xs tracking-[0.18em] text-gold uppercase lang-ta:font-sans lang-ta:normal-case">
-                    {block.title}
-                  </h3>
+                  <h3 className="font-mono text-xs text-gold">{block.title}</h3>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {block.slots.map((slot) => (
                       <div
@@ -689,7 +685,7 @@ export function TodayDashboard({
                         )}
                       >
                         <p className="font-display text-base text-ink">{pick(slot.name, locale)}</p>
-                        <p className="mt-0.5 font-mono text-[0.6rem] text-muted">
+                        <p className="mt-0.5 font-mono text-[0.875rem] text-muted">
                           {fmtTime(slot.start, city.timeZone, locale)}{' '}
                           {localDay(slot.start, city.timeZone) !== day && ' +1'}
                         </p>
@@ -703,7 +699,7 @@ export function TodayDashboard({
 
           {/* Daily 12-Rasi Chandra Bala */}
           <section className="space-y-8">
-            <AdhishthanaRule numeral="௪" label={t('chandraBalaTitle')} />
+            <AdhishthanaRule label={t('chandraBalaTitle')} />
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {panchangam.chandraBala.map((cb) => (
                 <Link
@@ -732,11 +728,11 @@ export function TodayDashboard({
 
           {/* Standard Weekday Rahu Kalam, Yamagandam, Gulikai & Soolam Reference Table (SEO Gold) */}
           <section className="space-y-8">
-            <AdhishthanaRule numeral="௫" label={t('weekdayTableTitle')} />
+            <AdhishthanaRule label={t('weekdayTableTitle')} />
             <div className="overflow-x-auto border border-line bg-surface">
               <table className="w-full min-w-[640px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-line-strong bg-surface-strong font-mono text-[0.65rem] tracking-[0.16em] text-gold uppercase">
+                  <tr className="border-b border-line-strong bg-surface-strong font-mono text-[0.875rem] text-gold">
                     <th className="p-3.5">{t('vaaram')}</th>
                     <th className="p-3.5">{t('rahuKalam')}</th>
                     <th className="p-3.5">{t('yamagandam')}</th>

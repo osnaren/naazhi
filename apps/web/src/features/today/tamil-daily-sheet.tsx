@@ -239,7 +239,7 @@ export function TamilDailySheet({
           </svg>
 
           {/* Top Brass-Grommet Hanging Row */}
-          <div className="relative flex items-center justify-between border-b border-[#edc46e]/20 pb-3.5 text-[0.68rem] tracking-[0.18em] text-[#d5b572] uppercase">
+          <div className="relative flex items-center justify-between border-b border-[#edc46e]/20 pb-3.5 text-[0.875rem] text-[#d5b572]">
             <span className="inline-flex items-center gap-2 font-mono">
               <span className="size-1.5 rounded-full bg-[#edc46e]" aria-hidden />
               NAAZHI · நாழி
@@ -255,7 +255,7 @@ export function TamilDailySheet({
           {/* Crown Main Row: Gregorian Month + Live Lunar Phase Seal */}
           <div className="relative mt-5 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="font-tamil-serif text-2xl font-semibold tracking-tight text-[#fffaf0] sm:text-3xl">
+              <h2 className="font-tamil-serif text-2xl font-semibold text-[#fffaf0] sm:text-3xl">
                 {gregMonthYear}
               </h2>
               <p className="mt-1 text-xs text-[#cbb894] sm:text-sm">
@@ -283,7 +283,7 @@ export function TamilDailySheet({
           </span>
 
           {/* Crimson Tamil Month */}
-          <p className="relative font-tamil-serif text-2xl font-bold tracking-[0.14em] text-[#b22a22] sm:text-3xl">
+          <p className="relative font-tamil-serif text-2xl font-bold text-[#b22a22] sm:text-3xl">
             {monthName}
           </p>
 
@@ -301,7 +301,7 @@ export function TamilDailySheet({
           <p className="relative mt-2 font-tamil-serif text-xl font-semibold text-[#8c251d] sm:text-2xl">
             {pick(panchangam.kalams.vaaram, locale)}
           </p>
-          <p className="relative mt-2 font-sans text-2xl font-bold tracking-[0.06em] text-[#1c2127] tabular-nums sm:text-3xl">
+          <p className="relative mt-2 font-sans text-2xl font-bold text-[#1c2127] tabular-nums sm:text-3xl">
             {gregNumeric}
           </p>
 
@@ -431,7 +431,7 @@ export function TamilDailySheet({
                     <span className="size-2 animate-pulse rounded-full bg-[#16a34a]" aria-hidden />
                     {locale === 'ta' ? 'இப்போதைய ஓரை' : 'Live Planetary Hora'}
                   </span>
-                  <span className="font-mono text-[0.65rem] text-[#1b5a47]/80">LIVE</span>
+                  <span className="font-mono text-[0.875rem] text-[#1b5a47]/80">LIVE</span>
                 </dt>
                 <dd className="mt-1 text-base font-bold text-[#14231d]">
                   {pick(liveHora.name, locale)}{' '}
@@ -504,7 +504,7 @@ export function TamilDailySheet({
                           <span className="font-tamil-serif text-sm font-bold text-[#181410]">
                             {locale === 'ta' ? 'கிரக நிலை' : 'Graha Nilai'}
                           </span>
-                          <span className="mt-0.5 text-[0.66rem] text-[#756246]">
+                          <span className="mt-0.5 text-[0.875rem] text-[#756246]">
                             {monthName} {panchangam.tamilDay}
                           </span>
                         </div>
@@ -523,11 +523,11 @@ export function TamilDailySheet({
                         isMoonHouse && 'bg-[#fdf4df]',
                       )}
                     >
-                      <p className="truncate text-[0.58rem] font-medium text-[#7b6c57]">
+                      <p className="truncate text-[0.875rem] font-medium text-[#7b6c57]">
                         {rasiNames[cell.rasi] ?? cell.rasi}
                       </p>
                       {glyphs.length > 0 && (
-                        <p className="mt-1 flex flex-wrap gap-1 text-[0.7rem] leading-tight font-bold text-[#b22a22]">
+                        <p className="mt-1 flex flex-wrap gap-1 text-[0.875rem] leading-tight font-bold text-[#b22a22]">
                           {glyphs.map((g, gi) => (
                             <span
                               key={`${g}-${gi}`}
@@ -562,7 +562,7 @@ export function TamilDailySheet({
                   )}
                 >
                   <p className="truncate font-semibold">{rasiNames[cb.rasi] ?? cb.rasi}</p>
-                  <p className="truncate text-[0.68rem] opacity-80">{pick(cb.theme, locale)}</p>
+                  <p className="truncate text-[0.875rem] opacity-80">{pick(cb.theme, locale)}</p>
                 </div>
               ))}
             </div>
@@ -571,7 +571,7 @@ export function TamilDailySheet({
 
         {/* 5. Editorial Daily Thirukkural Colophon */}
         <footer className="border-t border-[#e2d6bc] px-6 py-6 text-center sm:px-10">
-          <p className="text-[0.7rem] font-semibold tracking-wide text-[#8a611c]">
+          <p className="text-[0.875rem] font-semibold text-[#8a611c]">
             திருக்குறள் #{panchangam.kural.number} · {pick(panchangam.kural.chapter, locale)}
           </p>
           <p className="mt-2 font-tamil-serif text-base leading-relaxed font-semibold text-[#1a140f]">

@@ -1,0 +1,357 @@
+/* ------------------------------------------------------------------ The belt of the sky */
+.belt {
+  position: relative;
+  margin: -8px calc(50% - 50vw) 18px;
+}
+.belt-window {
+  overflow: hidden;
+  height: clamp(270px, 74vw, 430px);
+  cursor: grab;
+  perspective: 620px;
+  touch-action: pan-y;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 14% 86%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 14% 86%, transparent);
+}
+.belt-window:active {
+  cursor: grabbing;
+}
+.belt-drum {
+  --near: 190px;
+  --radius: 640px;
+  position: absolute;
+  inset: 0;
+  transform: translateZ(var(--near)) rotateY(var(--turn));
+  transform-style: preserve-3d;
+  transition: transform 720ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.belt-drum[data-free='true'] {
+  transition: none;
+}
+.belt-panel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  width: 326px;
+  height: 330px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: -165px -163px;
+  backface-visibility: hidden;
+  color: #cfd3ea;
+  cursor: inherit;
+  font-size: 2rem;
+  gap: 8px;
+  opacity: 0.55;
+  transform: rotateY(calc(var(--at) * -1)) translateZ(calc(var(--radius) * -1));
+  transition: opacity 400ms;
+  user-select: none;
+}
+.belt-panel::before {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 1px;
+  background: linear-gradient(transparent, rgb(255 230 180 / 0.35), transparent);
+  content: '';
+}
+/* The path the Sun and Moon keep to, running through every panel. */
+.belt-panel::after {
+  position: absolute;
+  top: 45%;
+  left: -8px;
+  width: 344px;
+  height: 0;
+  border-top: 2px dashed rgb(255 214 140 / 0.42);
+  content: '';
+}
+.belt-panel[data-active] {
+  opacity: 1;
+}
+.belt-panel b {
+  font-stretch: 80%;
+  font-weight: 700;
+}
+.belt-panel[data-active] b {
+  color: #ffc452;
+}
+.belt-stars {
+  position: relative;
+  display: grid;
+  width: 280px;
+  height: 236px;
+  grid-template: 1fr 1fr / 1fr 1fr;
+}
+.belt-stars svg {
+  width: 100%;
+  overflow: visible;
+}
+.belt-stars svg:nth-child(2) {
+  transform: translateY(26px);
+}
+.belt-stars svg:nth-child(3) {
+  transform: translate(56px, -4px);
+}
+.belt-moon,
+.star-moon,
+.star-now-moon {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #fffdf2, #f3e6c2 58%, #cdb98d);
+  box-shadow: 0 0 26px 8px rgb(255 240 196 / 0.5);
+}
+.belt-moon {
+  top: 42%;
+  left: 46%;
+  width: 42px;
+  height: 42px;
+}
+.belt-turn {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 max(8px, 50vw - 560px);
+  pointer-events: none;
+}
+.belt-turn button {
+  pointer-events: auto;
+}
+@media (min-width: 900px) {
+  .belt-window {
+    perspective: 760px;
+  }
+  .belt-drum {
+    --near: 330px;
+  }
+}
+html[data-motion='reduced'] .belt-drum {
+  transition: none;
+}
+
+/* ------------------------------------------------------------------ The 27 stars */
+.star-now {
+  min-height: 330px;
+}
+.star-now a {
+  position: relative;
+  display: grid;
+  align-items: center;
+  gap: 8px 40px;
+}
+.star-now svg {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  overflow: visible;
+}
+.star-now svg circle {
+  filter: drop-shadow(0 0 3px rgb(255 220 150 / 0.8));
+}
+.star-now-moon {
+  top: 4%;
+  right: 6%;
+  width: clamp(64px, 18vw, 104px);
+  height: clamp(64px, 18vw, 104px);
+}
+.star-now b,
+.star-now small {
+  display: block;
+}
+.star-now small {
+  color: var(--nz-gold-bright);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.star-now b {
+  margin: 2px 0 8px;
+  font-size: clamp(2.6rem, 11vw, 4.4rem);
+  font-stretch: 78%;
+  font-weight: 750;
+  line-height: 1.1;
+}
+.star-now span > span {
+  color: var(--nz-ink-soft);
+  font-size: 1.1rem;
+}
+@media (min-width: 820px) {
+  .star-now a {
+    grid-template-columns: 1.1fr 1fr;
+  }
+  .star-now-moon {
+    right: auto;
+    left: 40%;
+  }
+}
+.star-field {
+  display: grid;
+  gap: 34px 14px;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+}
+.star-field li {
+  transition: opacity 320ms;
+}
+.star-field li[data-dim] {
+  opacity: 0.3;
+}
+.star-field a {
+  position: relative;
+  display: block;
+  text-align: center;
+}
+.star-field svg {
+  width: 100%;
+  overflow: visible;
+  transition: transform 420ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.star-field a:hover svg {
+  transform: scale(1.13);
+}
+.star-field b {
+  display: block;
+  font-size: 1.3rem;
+  font-stretch: 82%;
+  font-weight: 680;
+  line-height: 1.25;
+}
+.star-field small {
+  color: var(--nz-ink-soft);
+  font-size: 0.95rem;
+}
+.star-moon {
+  top: 4px;
+  right: 14%;
+  width: 26px;
+  height: 26px;
+}
+
+/* ------------------------------------------------------------------ The nine on their platform */
+.navam {
+  position: relative;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 26px 0 60px;
+  perspective: 900px;
+}
+.navam-floor {
+  position: relative;
+  display: grid;
+  width: 88%;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgb(255 190 92 / 0.85),
+      rgb(255 160 60 / 0.2) 34%,
+      transparent 62%
+    ),
+    linear-gradient(#5d5a66, #3b3a49);
+  box-shadow:
+    0 14px 0 #26263a,
+    0 28px 0 #1b1c30,
+    0 60px 70px 10px rgb(0 0 0 / 0.6);
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  transform: rotateX(34deg);
+  transform-style: preserve-3d;
+}
+.navam-floor a {
+  position: relative;
+  border: 1px solid rgb(0 0 0 / 0.32);
+  transform-style: preserve-3d;
+}
+.navam-floor a::before {
+  position: absolute;
+  inset: 52% 20% 18%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.66), transparent);
+  content: '';
+  transform: translate(var(--sx, 0), var(--sy, 0));
+}
+.navam-floor a:nth-child(5)::before {
+  display: none;
+}
+.navam-up {
+  position: absolute;
+  right: -10%;
+  bottom: 14%;
+  left: -10%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transform: rotateX(-34deg);
+  transform-origin: 50% 100%;
+}
+.navam-up img {
+  width: 58%;
+  transition: transform 420ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.navam-floor a:nth-child(5) img {
+  width: 72%;
+  filter: drop-shadow(0 0 22px rgb(255 176 72 / 0.85));
+}
+.navam-up b {
+  color: #fff6e2;
+  font-size: clamp(0.95rem, 3.9vw, 1.3rem);
+  font-stretch: 82%;
+  font-weight: 680;
+  line-height: 1.2;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.9);
+}
+.navam-floor a:hover img {
+  transform: translateY(-7%) scale(1.05);
+}
+
+/* ------------------------------------------------------------------ The nine numbers in rice flour */
+.nine {
+  display: grid;
+  gap: 40px 18px;
+  grid-template-columns: repeat(3, 1fr);
+}
+.nine a {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.nine a > span:first-child {
+  position: relative;
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  place-items: center;
+}
+.nine-kolam {
+  position: absolute;
+  inset: 0;
+  color: var(--nz-kolam);
+  opacity: 0.42;
+}
+.nine i {
+  position: relative;
+  font-size: clamp(4.6rem, 22vw, 9rem);
+  font-stretch: 76%;
+  font-style: normal;
+  font-weight: 780;
+  line-height: 1;
+  text-shadow:
+    0 0 14px var(--nz-bg),
+    0 0 14px var(--nz-bg),
+    0 0 26px var(--nz-bg);
+  transition: transform 260ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.nine a:hover i {
+  transform: translateY(-6px);
+}
+.nine b {
+  font-size: clamp(1.05rem, 4.2vw, 1.5rem);
+  font-stretch: 82%;
+  font-weight: 680;
+  line-height: 1.25;
+}
+.nine small {
+  color: var(--nz-ink-soft);
+  font-size: 1rem;
+}

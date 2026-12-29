@@ -98,9 +98,9 @@ export function GrahaFriendshipMatrix({ locale }: { locale: Locale }) {
   };
 
   return (
-    <KuduFrame crown className="space-y-6 bg-surface/95 p-6 sm:p-8">
+    <KuduFrame className="space-y-6 bg-surface/95 p-6 sm:p-8">
       <div className="space-y-1.5">
-        <p className="inline-flex items-center gap-2 font-mono text-[0.68rem] tracking-[0.2em] text-gold uppercase">
+        <p className="inline-flex items-center gap-2 font-mono text-[0.875rem] text-gold">
           <Sparkles className="size-3.5" aria-hidden />
           {isTa ? 'நேரடி ஆய்வு · நட்பு, சமம், பகை' : 'Interactive Lab · Natpu · Samam · Pagai'}
         </p>
@@ -126,7 +126,7 @@ export function GrahaFriendshipMatrix({ locale }: { locale: Locale }) {
                 feedback.play('veenaPluck', { pitch: VISIBLE_GRAHAS.indexOf(g) * 2 });
               }}
               className={cn(
-                'chola-bevel-sm inline-flex cursor-pointer items-center gap-2 border px-3.5 py-2 text-xs font-medium transition-[border-color,background-color,color,transform] duration-200 active:scale-[0.97]',
+                'inline-flex cursor-pointer items-center gap-2 border px-3.5 py-2 text-xs font-medium transition-[border-color,background-color,color,transform] duration-200 active:scale-[0.97]',
                 on
                   ? 'border-gold bg-gold/18 text-gold-bright'
                   : 'border-line bg-bg/60 text-ink-soft hover:border-line-strong hover:text-ink',
@@ -189,9 +189,7 @@ export function GrahaFriendshipMatrix({ locale }: { locale: Locale }) {
                 )}
               >
                 <span className="font-medium">{isTa ? g.ta : g.en}</span>
-                <span className={cn('font-mono text-[0.68rem] uppercase', badgeColor)}>
-                  {badgeText}
-                </span>
+                <span className={cn('font-mono text-[0.875rem]', badgeColor)}>{badgeText}</span>
               </div>
             );
           })}
@@ -221,9 +219,9 @@ export function VargaLensWidget({ locale }: { locale: Locale }) {
   const arcMin = Math.round((deg - wholeDeg) * 60);
 
   return (
-    <KuduFrame crown className="space-y-6 bg-surface/95 p-6 sm:p-8">
+    <KuduFrame className="space-y-6 bg-surface/95 p-6 sm:p-8">
       <div className="space-y-1.5">
-        <p className="inline-flex items-center gap-2 font-mono text-[0.68rem] tracking-[0.2em] text-gold uppercase">
+        <p className="inline-flex items-center gap-2 font-mono text-[0.875rem] text-gold">
           <Sparkles className="size-3.5" aria-hidden />
           {isTa ? 'நேரடி வர்க்க நுண்ணோக்கி' : 'Interactive Varga Microscope'}
         </p>
@@ -381,10 +379,10 @@ export function SangamTimeWheel({ locale }: { locale: Locale }) {
   const isTa = locale === 'ta';
 
   return (
-    <KuduFrame crown className="space-y-6 bg-surface/95 p-6 sm:p-8">
+    <KuduFrame className="space-y-6 bg-surface/95 p-6 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <p className="inline-flex items-center gap-2 font-mono text-[0.68rem] tracking-[0.2em] text-gold uppercase">
+          <p className="inline-flex items-center gap-2 font-mono text-[0.875rem] text-gold">
             <Sparkles className="size-3.5" aria-hidden />
             {isTa ? 'சங்கத் தமிழ் காலக் களஞ்சியம்' : 'Interactive Sangam Time Atlas'}
           </p>
@@ -409,7 +407,7 @@ export function SangamTimeWheel({ locale }: { locale: Locale }) {
                 feedback.play('tick');
               }}
               className={cn(
-                'chola-bevel-sm cursor-pointer border px-3 py-1.5 text-xs font-medium transition-colors',
+                'cursor-pointer border px-3 py-1.5 text-xs font-medium transition-colors',
                 mode === id
                   ? 'border-gold bg-gold/18 text-gold-bright'
                   : 'border-line bg-bg/60 text-ink-soft hover:text-ink',
@@ -443,7 +441,7 @@ export function SangamTimeWheel({ locale }: { locale: Locale }) {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {SIRUPOZHUDHU.map((p) => (
             <div key={p.id} className="space-y-1.5 border border-line bg-bg/55 p-4">
-              <p className="font-mono text-[0.68rem] text-gold">{p.hours}</p>
+              <p className="font-mono text-[0.875rem] text-gold">{p.hours}</p>
               <p className="font-display text-lg text-ink">{isTa ? p.ta : p.en}</p>
               <p className="text-xs text-ink-soft">{pick(p.mood, locale)}</p>
             </div>
@@ -465,14 +463,12 @@ export function SangamTimeWheel({ locale }: { locale: Locale }) {
                     : 'border-line bg-bg/55 text-ink-soft',
                 )}
               >
-                <span className="mr-1.5 font-mono text-[0.64rem] opacity-70">
+                <span className="mr-1.5 font-mono text-[0.875rem] opacity-70">
                   {String(idx + 1).padStart(2, '0')}
                 </span>
                 <span className="font-medium text-ink">{pick(yr, locale)}</span>
                 {is2026 && (
-                  <span className="ml-1.5 font-mono text-[0.6rem] text-gold-bright uppercase">
-                    2026
-                  </span>
+                  <span className="ml-1.5 font-mono text-[0.875rem] text-gold-bright">2026</span>
                 )}
               </div>
             );
@@ -573,10 +569,10 @@ export function PoruthamGuideWidget({ locale }: { locale: Locale }) {
   const filtered = TEN_PORUTHAMS.filter((p) => (tier === 'all' ? true : p.tier === tier));
 
   return (
-    <KuduFrame crown className="space-y-6 bg-surface/95 p-6 sm:p-8">
+    <KuduFrame className="space-y-6 bg-surface/95 p-6 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <p className="inline-flex items-center gap-2 font-mono text-[0.68rem] tracking-[0.2em] text-gold uppercase">
+          <p className="inline-flex items-center gap-2 font-mono text-[0.875rem] text-gold">
             <Sparkles className="size-3.5" aria-hidden />
             {isTa ? 'தசப் பொருத்த வழிகாட்டி' : 'Interactive Dasa Porutham Guide'}
           </p>
@@ -603,7 +599,7 @@ export function PoruthamGuideWidget({ locale }: { locale: Locale }) {
                 feedback.play('tick');
               }}
               className={cn(
-                'chola-bevel-sm cursor-pointer border px-3 py-1.5 text-xs font-medium transition-colors',
+                'cursor-pointer border px-3 py-1.5 text-xs font-medium transition-colors',
                 tier === id
                   ? 'border-gold bg-gold/18 text-gold-bright'
                   : 'border-line bg-bg/60 text-ink-soft hover:text-ink',
@@ -632,7 +628,7 @@ export function PoruthamGuideWidget({ locale }: { locale: Locale }) {
                 {isTa ? `${p.ta} (${p.en})` : `${p.en} · ${p.ta}`}
               </p>
               {p.tier === 'essential' && (
-                <span className="font-mono text-[0.62rem] tracking-wider text-gold-bright uppercase">
+                <span className="r font-mono text-[0.875rem] text-gold-bright">
                   {isTa ? 'முதன்மை' : 'Core'}
                 </span>
               )}

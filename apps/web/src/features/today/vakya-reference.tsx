@@ -20,7 +20,7 @@ export function VakyaReference({
   const reading = covered ? computeVakyaDate(day) : null;
   const rows = covered ? householdTimes(day, 'Asia/Kolkata') : null;
   return (
-    <OlaiSurface sattam epigraph={t('vakyaTitle')}>
+    <OlaiSurface epigraph={t('vakyaTitle')}>
       <div className="space-y-4 text-sm leading-relaxed text-olai-soft">
         {revised && <p role="alert">{t('referenceChanged')}</p>}
         {!covered ? (

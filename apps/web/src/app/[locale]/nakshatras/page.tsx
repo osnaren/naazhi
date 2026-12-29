@@ -1,4 +1,4 @@
-import { GANA_LABEL, getGraha, GRAHAS, NAKSHATRAS } from '@naazhi/content';
+import { GRAHAS, NAKSHATRAS } from '@naazhi/content';
 import { pick, type Locale } from '@naazhi/i18n';
 import { Container } from '@naazhi/ui';
 import type { Metadata } from 'next';
@@ -27,20 +27,14 @@ export default async function NakshatrasPage({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'nakshatras' });
   const nav = await getTranslations({ locale, namespace: 'nav' });
 
-  const stars: NakshatraListItem[] = NAKSHATRAS.map((n) => {
-    const lord = getGraha(n.lord);
-    return {
-      id: n.id,
-      index: n.index,
-      name: pick(n.name, locale),
-      altName: locale === 'ta' ? n.name.en : n.name.ta,
-      lordId: lord.id,
-      lordName: pick(lord.name, locale),
-      symbol: pick(n.symbol, locale),
-      gana: pick(GANA_LABEL[n.gana], locale),
-      summary: pick(n.summary, locale),
-    };
-  });
+  const stars: NakshatraListItem[] = NAKSHATRAS.map((n) => ({
+    id: n.id,
+    index: n.index,
+    name: pick(n.name, locale),
+    lordId: n.lord,
+    symbol: pick(n.symbol, locale),
+    summary: pick(n.summary, locale),
+  }));
 
   const lords = GRAHAS.map((g) => ({ id: g.id, name: pick(g.name, locale) }));
 
@@ -52,7 +46,7 @@ export default async function NakshatrasPage({ params }: Props) {
           { name: nav('nakshatras'), path: '/nakshatras' },
         ])}
       />
-      <PageHeader eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} locale={locale} />
+      <PageHeader title={t('title')} lead={t('lead')} locale={locale} />
       <Container size="wide" className="pb-24">
         <NakshatraExplorer stars={stars} lords={lords} />
       </Container>

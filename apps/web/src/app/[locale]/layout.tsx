@@ -3,22 +3,15 @@ import { PublicAnalytics } from '@/components/public-analytics';
 import type { Metadata, Viewport } from 'next';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import {
-  Anek_Tamil,
-  Geist,
-  Geist_Mono,
-  Instrument_Serif,
-  Kavivanar,
-  Noto_Sans_Tamil,
-  Noto_Serif_Tamil,
-  Tiro_Tamil,
-} from 'next/font/google';
+import { Anek_Tamil, Tiro_Tamil } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { GroundLayer } from '@/components/layout/ground';
 import { PlacesBar } from '@/components/layout/places-bar';
 import { OffPaper } from '@/components/layout/site-chrome';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
+import { TEXTURES } from '@/components/layout/textures';
 import { AppProviders } from '@/components/providers/app-providers';
 import { LamplightLayer } from '@/components/shared/lamplight-layer';
 import { StageHost } from '@/components/stage/stage-host';
@@ -27,51 +20,21 @@ import { routing } from '@/i18n/routing';
 import { buildMetadata } from '@/lib/seo/metadata';
 import '../globals.css';
 
-const instrument = Instrument_Serif({
-  subsets: ['latin'],
-  weight: '400',
-  style: ['normal', 'italic'],
-  variable: '--font-instrument',
-  display: 'swap',
-});
-const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' });
-const geistMono = Geist_Mono({
-  subsets: ['latin'],
-  variable: '--font-geist-mono',
-  display: 'swap',
-});
+// Only for verses.
 const tiroTamil = Tiro_Tamil({
   subsets: ['tamil'],
   weight: '400',
-  style: ['normal', 'italic'],
   variable: '--font-tiro-tamil',
   display: 'swap',
+  preload: false,
 });
-const notoSerifTamil = Noto_Serif_Tamil({
-  subsets: ['tamil'],
-  style: ['normal', 'italic'],
-  variable: '--font-noto-serif-tamil',
-  display: 'swap',
-});
-const notoSansTamil = Noto_Sans_Tamil({
-  subsets: ['tamil'],
-  variable: '--font-noto-sans-tamil',
-  display: 'swap',
-});
-// The daily paper. One family draws both scripts, so Tamil and numbers share a weight.
+// One family draws both scripts, so Tamil, English and numbers share a weight.
 const anek = Anek_Tamil({
   subsets: ['tamil', 'latin'],
   axes: ['wdth'],
   variable: '--font-anek',
   display: 'swap',
 });
-const kavivanar = Kavivanar({
-  subsets: ['tamil'],
-  weight: '400',
-  variable: '--font-kavivanar',
-  display: 'swap',
-});
-
 export const viewport: Viewport = {
   themeColor: SITE.themeColor,
   colorScheme: 'dark light',
@@ -142,31 +105,34 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${instrument.variable} ${geist.variable} ${geistMono.variable} ${tiroTamil.variable} ${notoSerifTamil.variable} ${notoSansTamil.variable} ${kavivanar.variable} ${anek.variable}`}
+      className={`${anek.variable} ${tiroTamil.variable}`}
     >
-      <body className="grain">
+      <head>
+        <style>{TEXTURES}</style>
+      </head>
+      <body>
         <NextIntlClientProvider>
           <AppProviders>
             <a
               href="#main"
-              className="sr-only z-50 rounded-full bg-gold px-4 py-2 text-bg focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+              className="sr-only z-50 bg-gold px-4 py-2 text-bg focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
             >
               {t('skip')}
             </a>
-            <OffPaper>
-              <LamplightLayer />
-              <StageHost />
-              <SiteHeader locale={locale as Locale} />
-            </OffPaper>
-            <main id="main" className="relative z-[1]">
-              {children}
-            </main>
-            <OffPaper>
-              <div className="relative z-[1]">
+            <GroundLayer>
+              <OffPaper>
+                <LamplightLayer />
+                <StageHost />
+                <SiteHeader locale={locale as Locale} />
+              </OffPaper>
+              <main id="main" className="relative z-[1]">
+                {children}
+              </main>
+              <OffPaper>
                 <SiteFooter locale={locale as Locale} />
-              </div>
-            </OffPaper>
-            <PlacesBar />
+              </OffPaper>
+              <PlacesBar />
+            </GroundLayer>
           </AppProviders>
         </NextIntlClientProvider>
         <PublicAnalytics />

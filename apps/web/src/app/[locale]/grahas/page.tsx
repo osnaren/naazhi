@@ -2,9 +2,9 @@ import type { Locale } from '@naazhi/i18n';
 import { AdhishthanaRule, Container } from '@naazhi/ui';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { AgamaShrineMandala } from '@/components/illustrations/agama-shrine-mandala';
+import { NinePlatform } from '@/features/grahas/nine-platform';
 import { PageHeader } from '@/components/shared/page-header';
-import { GrahaIndex } from '@/features/home/graha-index';
+import { GrahaIndex } from '@/features/grahas/graha-index';
 import { grahaCards } from '@/lib/content/graha-cards';
 import { breadcrumbs, JsonLd } from '@/lib/seo/json-ld';
 import { buildMetadata } from '@/lib/seo/metadata';
@@ -33,15 +33,15 @@ export default async function GrahasPage({ params }: Props) {
           { name: nav('grahas'), path: '/grahas' },
         ])}
       />
-      <PageHeader eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} locale={locale} />
+      <PageHeader title={t('title')} lead={t('lead')} locale={locale} />
       <Container size="wide" className="space-y-20 pb-24">
         <section className="space-y-8">
-          <AdhishthanaRule numeral="௧" label={t('shrineView')} />
-          <AgamaShrineMandala grahas={grahas} locale={locale} note={t('agamaNote')} />
+          <AdhishthanaRule label={t('shrineView')} />
+          <NinePlatform grahas={grahas} note={t('agamaNote')} />
         </section>
 
         <section className="space-y-8">
-          <AdhishthanaRule numeral="௨" label={t('listView')} />
+          <AdhishthanaRule label={t('listView')} />
           <GrahaIndex grahas={grahas} shadowLabel={home('shadow')} readMore={t('readMore')} />
         </section>
       </Container>

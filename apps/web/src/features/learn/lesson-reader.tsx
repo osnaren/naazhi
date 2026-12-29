@@ -11,7 +11,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { useFeedback } from '@/lib/settings/use-feedback';
-import { toggleLessonCompleted, useCompletedLessons } from './learn-academy';
+import { toggleLessonCompleted, useCompletedLessons } from './completed';
 
 /** Sticky top golden reading-progress bar tracking scroll through the lesson. */
 export function ReadingProgressBar() {
@@ -89,9 +89,7 @@ export function LessonSidebar({
   return (
     <aside aria-label={contentsLabel} className="hidden lg:col-span-3 lg:block">
       <div className="sticky top-28 space-y-6">
-        <p className="font-mono text-[0.68rem] tracking-[0.2em] text-gold uppercase">
-          {contentsLabel}
-        </p>
+        <p className="font-mono text-[0.875rem] text-gold">{contentsLabel}</p>
         <ol className="space-y-2.5 border-l border-line pl-4">
           {sections.map((s, i) => {
             const on = activeId === s.id;

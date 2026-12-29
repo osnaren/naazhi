@@ -101,12 +101,11 @@ export default async function LessonPage({ params }: Props) {
           { name: title, path: `/learn/${slug}` },
         ])}
       />
-      <PageHeader
-        eyebrow={`${t('lesson', { n: lesson.order })} · ${t('minutes', { n: lesson.minutes })}`}
-        title={title}
-        lead={pick(lesson.description, locale)}
-        locale={locale}
-      />
+      <PageHeader title={title} lead={pick(lesson.description, locale)} locale={locale}>
+        <p className="text-ink-soft">
+          {t('lesson', { n: lesson.order })} · {t('minutes', { n: lesson.minutes })}
+        </p>
+      </PageHeader>
       <Container size="wide" className="grid gap-12 pb-24 lg:grid-cols-12">
         <LessonSidebar
           slug={lesson.slug}
@@ -180,7 +179,7 @@ export default async function LessonPage({ params }: Props) {
                 href={`/learn/${prev.slug}`}
                 className="group flex flex-col gap-2 border border-line bg-surface/65 p-6 transition-colors hover:border-gold"
               >
-                <span className="inline-flex items-center gap-1.5 font-mono text-[0.68rem] tracking-[0.2em] text-muted uppercase">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[0.875rem] text-muted">
                   <ArrowLeft className="size-3.5" aria-hidden />
                   {String(prev.order).padStart(2, '0')}
                 </span>
@@ -195,7 +194,7 @@ export default async function LessonPage({ params }: Props) {
               href={`/learn/${next.slug}`}
               className="group flex flex-col items-end gap-2 border border-line bg-surface/65 p-6 text-right transition-colors hover:border-gold"
             >
-              <span className="inline-flex items-center gap-1.5 font-mono text-[0.68rem] tracking-[0.2em] text-gold uppercase">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[0.875rem] text-gold">
                 {t('next')} · {String(next.order).padStart(2, '0')}
                 <ArrowRight
                   className="size-3.5 transition-transform duration-200 group-hover:translate-x-1"

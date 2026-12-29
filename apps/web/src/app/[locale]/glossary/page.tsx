@@ -29,7 +29,7 @@ export default async function GlossaryPage({ params }: Props) {
           { name: nav('glossary'), path: '/glossary' },
         ])}
       />
-      <PageHeader eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} locale={locale} />
+      <PageHeader title={t('title')} lead={t('lead')} locale={locale} />
       <Container size="wide" className="pb-24">
         <GlossaryExplorer locale={locale} />
       </Container>

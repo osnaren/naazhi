@@ -1,11 +1,11 @@
-import { ELEMENT_LABEL, getGraha, MODALITY_LABEL, RASIS } from '@naazhi/content';
+import { type RasiId } from '@naazhi/core';
+import { ELEMENT_LABEL, getGraha, MODALITY_LABEL, RASIS, NAKSHATRAS } from '@naazhi/content';
 import { pick, type Locale } from '@naazhi/i18n';
 import { Container } from '@naazhi/ui';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PageHeader } from '@/components/shared/page-header';
-import { RasiExplorer } from '@/features/atlas/rasi-explorer';
-import type { RasiPreviewItem } from '@/features/home/acts/sky-fold-chart-act';
+import { RasiExplorer, type RasiItem } from '@/features/atlas/rasi-explorer';
 import { breadcrumbs, JsonLd } from '@/lib/seo/json-ld';
 import { buildMetadata } from '@/lib/seo/metadata';
 
@@ -23,19 +23,18 @@ export default async function RasisPage({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'rasis' });
   const nav = await getTranslations({ locale, namespace: 'nav' });
 
-  const rasis: RasiPreviewItem[] = RASIS.map((r) => {
+  const rasis: RasiItem[] = RASIS.map((r) => {
     const lord = getGraha(r.lord);
     return {
       id: r.id,
       name: pick(r.name, locale),
-      altName: locale === 'ta' ? r.name.en : r.name.ta,
-      glyph: r.glyph,
       symbol: pick(r.symbol, locale),
       lordName: pick(lord.name, locale),
       lordId: lord.id,
       element: pick(ELEMENT_LABEL[r.element], locale),
       modality: pick(MODALITY_LABEL[r.modality], locale),
       summary: pick(r.summary, locale),
+      stars: NAKSHATRAS.filter((n) => n.rasis.includes(r.id as RasiId)).map((n) => n.index),
     };
   });
 
@@ -47,7 +46,7 @@ export default async function RasisPage({ params }: Props) {
           { name: nav('rasis'), path: '/rasis' },
         ])}
       />
-      <PageHeader eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} locale={locale} />
+      <PageHeader title={t('title')} lead={t('lead')} locale={locale} />
       <Container size="wide" className="pb-24">
         <RasiExplorer rasis={rasis} />
       </Container>

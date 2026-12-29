@@ -53,7 +53,7 @@ export default async function TodayPage({ params }: Props) {
           })),
         }}
       />
-      <PageHeader eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} locale={locale} />
+      <PageHeader title={t('title')} lead={t('lead')} locale={locale} />
       <Container size="wide" className="space-y-20 pb-24">
         <TodayDashboard
           locale={locale}
@@ -64,7 +64,7 @@ export default async function TodayPage({ params }: Props) {
 
         {/* Bilingual SEO & Educational FAQ Block */}
         <section className="space-y-8">
-          <AdhishthanaRule numeral="௬" label={t('faqTitle')} />
+          <AdhishthanaRule label={t('faqTitle')} />
           <div className="border-t border-line">
             {faqs.map((f) => (
               <details key={f.q} className="group border-b border-line py-5">
