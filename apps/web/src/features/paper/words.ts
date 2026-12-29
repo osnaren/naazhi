@@ -38,9 +38,8 @@ export interface SpanWords {
   readonly text: string;
 }
 
-export function spanWords(start: Date, end: Date, timeZone: string, locale: Locale): SpanWords {
-  const a = minutesIn(start, timeZone);
-  const b = minutesIn(end, timeZone);
+/** A window between two minutes of a day, each end with its part of the day where they differ. */
+function between(a: number, b: number, locale: Locale): SpanWords {
   const fromPart = partOfDay(a, locale);
   const last = partOfDay(b, locale);
   const same = fromPart === last;
@@ -53,10 +52,29 @@ export function spanWords(start: Date, end: Date, timeZone: string, locale: Loca
   return { from, to, fromPart, toPart: same ? '' : last, text };
 }
 
+export const spanWords = (start: Date, end: Date, timeZone: string, locale: Locale): SpanWords =>
+  between(minutesIn(start, timeZone), minutesIn(end, timeZone), locale);
+
+/** The same words for a printed table's clock times, such as 07:45 to 08:45. */
+export function householdWords(start: string, end: string, locale: Locale): string {
+  const minutes = (clock: string) => Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3));
+  return between(minutes(start), minutes(end), locale).text;
+}
+
 export function timeWords(at: Date, timeZone: string, locale: Locale): string {
   const m = minutesIn(at, timeZone);
   const part = partOfDay(m, locale);
-  return locale === 'ta' ? `${part} ${clockOf(m)}` : `${clockOf(m)} ${part}`;
+  const words = locale === 'ta' ? `${part} ${clockOf(m)}` : `${clockOf(m)} ${part}`;
+  // Where clocks go back in autumn one hour comes twice, so there the offset is said too.
+  const hour = 3_600_000;
+  const twice =
+    /London|New_York/.test(timeZone) &&
+    [-hour, hour].some((d) => minutesIn(new Date(+at + d), timeZone) === m);
+  if (!twice) return words;
+  const offset = new Intl.DateTimeFormat('en-GB', { timeZone, timeZoneName: 'shortOffset' })
+    .formatToParts(at)
+    .find((x) => x.type === 'timeZoneName')!.value;
+  return `${words} (${offset})`;
 }
 
 /** Whole minutes, rounded up, so a countdown never says 0 while the window is still open. */

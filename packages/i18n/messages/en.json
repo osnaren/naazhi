@@ -262,11 +262,9 @@
     "manual": "Select and copy the preview below.",
     "copied": "Copied",
     "exportFailed": "Image unavailable. Use the text preview.",
-    "basis": "Local daylight · eighth {n}/8",
-    "sourceNote": "Rahu Kalam uses local daylight eighths. Seconds are dropped. In India, both good-time rows use AstroTamil’s fixed weekday tables in IST. These can overlap local intervals and differ from printed editions and the full Gowri schedule.",
     "loading": "Resolving local date…",
     "pinned": "Pinned date",
-    "householdBasis": "AstroTamil · fixed weekdays · IST",
+    "householdBasis": "Good times from AstroTamil’s weekday table",
     "householdNote": "Nalla Neram and Gowri Nalla Neram follow the AstroTamil weekday table, in Indian time. Printed calendars can differ.",
     "views": "Show",
     "times": "The day’s times",
@@ -278,7 +276,9 @@
     "planets": "Where the planets are",
     "planetsNote": "At sunrise. The corner marked twice is the rising sign.",
     "gowriTitle": "Gowri panchangam",
-    "weekdayNote": "For a plain day from 6 to 6. The small word is the direction to avoid. Your own times move with the sun."
+    "weekdayNote": "For a plain day from 6 to 6. The small word is the direction to avoid. Your own times move with the sun.",
+    "basis": "Local daylight · eighth {n}/8",
+    "sourceNote": "Rahu Kalam uses local daylight eighths. Seconds are dropped. In India, both good-time rows use AstroTamil’s fixed weekday tables in IST. These can overlap local intervals and differ from printed editions and the full Gowri schedule."
   },
   "calendarPage": {
     "title": "Calendar",
@@ -445,7 +445,8 @@
       "drag": "Drag to move through the day",
       "float": "Float a lamp",
       "floated": "{count, plural, one {# lamp afloat} other {# lamps afloat}}",
-      "now": "Back to now"
+      "now": "Back to now",
+      "at": "{name} at {time}"
     },
     "wallView": {
       "window": "The river",

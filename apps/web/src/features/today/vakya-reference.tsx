@@ -1,9 +1,10 @@
-import { useTranslations } from 'next-intl';
 import { computeVakyaDate, householdTimes, VAKYA_SOLAR } from '@naazhi/core';
 import { pick, type Locale } from '@naazhi/i18n';
-import { OlaiSurface } from '@naazhi/ui';
-import { householdText } from '@/lib/household';
+import { useTranslations } from 'next-intl';
+import { quickPaper } from '@/features/paper/day';
+import { dateWords, householdWords } from '@/features/paper/words';
 
+/** The solar date by the Vakya almanacs, which cover Chennai and a few printed years. */
 export function VakyaReference({
   day,
   locale,
@@ -16,42 +17,61 @@ export function VakyaReference({
   revised: boolean;
 }) {
   const t = useTranslations('todayPage');
-  const covered = city === VAKYA_SOLAR.city;
-  const reading = covered ? computeVakyaDate(day) : null;
-  const rows = covered ? householdTimes(day, 'Asia/Kolkata') : null;
+  if (city !== VAKYA_SOLAR.city)
+    return (
+      <p role="status" className="alm-text">
+        {t('vakyaScope')}
+      </p>
+    );
+  const reading = computeVakyaDate(day);
+  const rows = householdTimes(day, 'Asia/Kolkata');
+  const paper = quickPaper(day);
   return (
-    <OlaiSurface epigraph={t('vakyaTitle')}>
-      <div className="space-y-4 text-sm leading-relaxed text-olai-soft">
-        {revised && <p role="alert">{t('referenceChanged')}</p>}
-        {!covered ? (
-          <p role="status">{t('vakyaScope')}</p>
-        ) : (
-          <>
-            <p>{day} · Asia/Kolkata</p>
-            {reading ? (
-              <p className="font-display text-2xl">
-                {pick(reading.tamilYear, locale)} · {pick(reading.tamilMonth.name, locale)}{' '}
-                {reading.tamilDay}
-              </p>
-            ) : (
-              <p role="status">{t('archiveLimit')}</p>
-            )}
-            <p>{t('vakyaBasis')}</p>
-            <div className="border-t border-current pt-4">
-              <p className="mb-2 font-bold">{t('householdBasis')}</p>
-              <dl className="space-y-3">
-                {(['nallaNeram', 'gowriNallaNeram'] as const).map((field) => (
-                  <div key={field}>
-                    <dt className="font-bold">{t(field)}</dt>
-                    <dd className="tabular-nums">{householdText(rows, field, t('pending'))}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="mt-3">{t('householdNote')}</p>
-            </div>
-          </>
-        )}
+    <>
+      {revised && <p role="alert">{t('referenceChanged')}</p>}
+      <header className="alm-head" style={{ background: paper.ground, color: paper.ink }}>
+        <b aria-hidden>{Number(day.slice(8))}</b>
+        <div>
+          <h2>
+            {dateWords(day, locale, { weekday: 'long' })}
+            <span>
+              {dateWords(day, locale, { day: 'numeric', month: 'long', year: 'numeric' })}
+            </span>
+          </h2>
+          {reading ? (
+            <p>
+              {pick(reading.tamilMonth.name, locale)} {reading.tamilDay},{' '}
+              {pick(reading.tamilYear, locale)}
+            </p>
+          ) : (
+            <p role="status">{t('archiveLimit')}</p>
+          )}
+        </div>
+      </header>
+      <div className="alm">
+        <section className="alm-part">
+          <h2>{t('vakyaTitle')}</h2>
+          <dl className="alm-rows">
+            {(['nallaNeram', 'gowriNallaNeram'] as const).map((field) => (
+              <div key={field} data-good>
+                <dt>{t(field)}</dt>
+                <dd>
+                  {rows ? (
+                    rows[field].map((w) => (
+                      <span key={w.start}>{householdWords(w.start, w.end, locale)}</span>
+                    ))
+                  ) : (
+                    <span>{t('pending')}</span>
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="alm-note">
+            {t('vakyaBasis')} {t('householdNote')}
+          </p>
+        </section>
       </div>
-    </OlaiSurface>
+    </>
   );
 }

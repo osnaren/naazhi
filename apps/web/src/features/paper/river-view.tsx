@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useFeedback } from '@/lib/settings/use-feedback';
 import type { Day } from './day';
 import type { RiverState } from './use-river';
-import { clockOf, durationWords, minutesIn, partOfDay } from './words';
+import { clockOf, durationWords, minutesIn, partOfDay, timeWords } from './words';
 
 /** Minutes the river moves for one pixel of drag. Slow enough to land on a chosen ten minutes. */
 const PACE = 0.55;
@@ -138,22 +138,6 @@ export function RiverView({
         }}
       />
 
-      <div className="pp-river-top" data-tone={moment.tone}>
-        <p className="pp-river-time">
-          <small>{partOfDay(minutes, locale)}</small>
-          <b>{clockOf(minutes)}</b>
-        </p>
-        <p className="pp-river-state">
-          {moment.current
-            ? `${name(moment.current.id)} · ${t('left', { time: durationWords(moment.remaining!, locale) })}`
-            : moment.next && moment.remaining
-              ? t('startsIn', {
-                  name: name(moment.next.id),
-                  time: durationWords(moment.remaining, locale),
-                })
-              : pick(day.reading.thithi.name, locale)}
-        </p>
-      </div>
       <button
         type="button"
         className="pp-river-close"
@@ -164,39 +148,13 @@ export function RiverView({
       </button>
 
       <div className="pp-river-foot">
-        <label className="pp-river-range">
-          <span className="sr-only">{t('river.drag')}</span>
-          <input
-            type="range"
-            min={0}
-            max={Math.round((last - first) / MINUTE)}
-            value={Math.round((time - first) / MINUTE)}
-            aria-valuetext={`${partOfDay(minutes, locale)} ${clockOf(minutes)}`}
-            onChange={(e) => moveTo(first + Number(e.target.value) * MINUTE)}
-          />
-          <i
-            aria-hidden
-            className="pp-river-day"
-            style={{
-              left: `${((+sunrise - first) / (last - first)) * 100}%`,
-              width: `${((+sunset - +sunrise) / (last - first)) * 100}%`,
-            }}
-          />
-          {day.windows.map((w, i) => (
-            <i
-              key={i}
-              aria-hidden
-              data-tone={w.tone}
-              style={{
-                left: `${((+w.start - first) / (last - first)) * 100}%`,
-                width: `${((+w.end - +w.start) / (last - first)) * 100}%`,
-              }}
-            />
-          ))}
-        </label>
         <div className="pp-river-row">
-          <p className="pp-river-hint" aria-live="polite">
-            {floated ? t('river.floated', { count: floated }) : t('river.drag')}
+          <p className="pp-river-time">
+            <small>{partOfDay(minutes, locale)}</small>
+            <b>{clockOf(minutes)}</b>
+          </p>
+          <p className="sr-only" aria-live="polite">
+            {floated ? t('river.floated', { count: floated }) : null}
           </p>
           <div className="pp-river-acts">
             <button
@@ -227,6 +185,46 @@ export function RiverView({
             )}
           </div>
         </div>
+        <label className="pp-river-range">
+          <span className="sr-only">{t('river.drag')}</span>
+          <input
+            type="range"
+            min={0}
+            max={Math.round((last - first) / MINUTE)}
+            value={Math.round((time - first) / MINUTE)}
+            aria-valuetext={`${partOfDay(minutes, locale)} ${clockOf(minutes)}`}
+            onChange={(e) => moveTo(first + Number(e.target.value) * MINUTE)}
+          />
+          <i
+            aria-hidden
+            className="pp-river-day"
+            style={{
+              left: `${((+sunrise - first) / (last - first)) * 100}%`,
+              width: `${((+sunset - +sunrise) / (last - first)) * 100}%`,
+            }}
+          />
+          {day.windows.map((w, i) => (
+            <i
+              key={i}
+              aria-hidden
+              data-tone={w.tone}
+              style={{
+                left: `${((+w.start - first) / (last - first)) * 100}%`,
+                width: `${((+w.end - +w.start) / (last - first)) * 100}%`,
+              }}
+            />
+          ))}
+        </label>
+        <p className="pp-river-state" data-tone={moment.tone}>
+          {moment.current
+            ? `${name(moment.current.id)}, ${t('left', { time: durationWords(moment.remaining!, locale) })}`
+            : moment.next && moment.remaining
+              ? t('river.at', {
+                  name: name(moment.next.id),
+                  time: timeWords(new Date(time + moment.remaining), day.city.timeZone, locale),
+                })
+              : pick(day.reading.thithi.name, locale)}
+        </p>
       </div>
     </div>
   );

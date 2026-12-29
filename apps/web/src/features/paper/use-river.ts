@@ -74,10 +74,16 @@ export function useRiver(
     const el = canvas.current;
     if (!el) return;
     let last = 0;
+    let dirty = true;
+    /** What a still river last showed. It is painted again only when that changes. */
+    let shown = '';
+    /** Share of full sharpness. Falls on a phone that cannot keep up, and stays down. */
+    let sharpness = 1;
+    let slow = 0;
     let river: River;
     try {
       river = new River(el, () => {
-        last = 0;
+        dirty = true;
       });
     } catch {
       return;
@@ -91,18 +97,31 @@ export function useRiver(
       river.resize(
         window.innerWidth,
         window.innerHeight,
-        Math.min(window.devicePixelRatio || 1, phone ? 1.75 : 1.4),
+        Math.min(window.devicePixelRatio || 1, phone ? 1.75 : 1.4) * sharpness,
       );
-      last = 0;
+      dirty = true;
     };
+    /** Water that moves smoothly matters more than water that is sharp. */
+    const ease = (spent: number) => {
+      slow = spent > 50 ? slow + 1 : Math.max(0, slow - 0.25);
+      if (slow < 8 || sharpness < 0.4) return;
+      slow = 0;
+      sharpness *= 0.72;
+      size();
+    };
+    let drawn = false;
+    let before = 0;
 
     const draw = (t: number) => {
       frame = requestAnimationFrame(draw);
       const s = state.current;
+      if (drawn) ease(t - before);
+      drawn = false;
+      before = t;
       if (!s.day || document.hidden) return;
       // Full speed only while the river fills the screen; a slow drift is enough in the cut-out.
-      const gap = stillRef.current ? 900 : s.open > 0 || s.wall > 0 ? 15 : 40;
-      if (t - last < gap) return;
+      const gap = s.open > 0 || s.wall > 0 ? 15 : 40;
+      if (!dirty && t - last < gap) return;
       last = t;
       const W = window.innerWidth;
       const H = window.innerHeight;
@@ -126,6 +145,13 @@ export function useRiver(
         clip = full;
       }
       if (clip.y + clip.h < 0 || clip.y > H) return;
+      if (stillRef.current) {
+        const now = JSON.stringify([view, clip, s.day.date, s.day.city.id, (s.time / 60_000) | 0]);
+        if (!dirty && now === shown) return;
+        shown = now;
+      }
+      dirty = false;
+      drawn = true;
       const target = dayMoment(s.day.windows, s.time).tone === 'quiet' ? 1 : 0;
       quiet = quiet === null || stillRef.current ? target : mix(quiet, target, 0.035);
       const { sunrise, sunset } = s.day.reading.kalams;
@@ -163,7 +189,7 @@ export function useRiver(
       setReady(false);
     };
     const nudge = () => {
-      last = 0;
+      dirty = true;
     };
     size();
     window.addEventListener('resize', size);

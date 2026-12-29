@@ -12,7 +12,10 @@ import type { GrahaCard } from '@/lib/content/graha-cards';
 import { useFeedback } from '@/lib/settings/use-feedback';
 import './flight.css';
 
-const DirectorView = dynamic(() => import('@naazhi/three/director'), { ssr: false });
+const DirectorView = dynamic(
+  () => import('@naazhi/three/director').catch(() => ({ default: () => null })),
+  { ssr: false },
+);
 const never = () => () => {};
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
@@ -55,6 +58,7 @@ export function Flight({ grahas }: { grahas: readonly GrahaCard[] }) {
   const glow = useRef<HTMLDivElement>(null);
   const stops = useRef<(HTMLElement | null)[]>([]);
 
+  useEffect(() => (webgl && !reduced ? useStage.getState().want() : undefined), [webgl, reduced]);
   useEffect(() => {
     if (!live) return;
     const store = useDirectorStore.getState();

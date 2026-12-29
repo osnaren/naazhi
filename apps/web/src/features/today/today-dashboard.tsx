@@ -13,6 +13,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { dayNames, getDay, quickPaper } from '@/features/paper/day';
 import { dateWords, spanWords } from '@/features/paper/words';
+import { Waiting } from '@/components/shared/waiting';
 import { useFeedback } from '@/lib/settings/use-feedback';
 import { Almanac } from './almanac';
 import { CalendarShare } from './calendar-share';
@@ -113,7 +114,7 @@ export function TodayDashboard({
       if (typeof focus === 'string') document.getElementById('day-' + focus)?.focus();
     }
   }, [selection, search, invalid, revised]);
-  if (search === null || !clockMs) return <p role="status">{t('loading')}</p>;
+  if (search === null || !clockMs) return <Waiting label={t('loading')} />;
   if (invalid || (!reference && !readings))
     return (
       <button

@@ -112,6 +112,9 @@
   text-decoration: underline;
   text-underline-offset: 6px;
 }
+.nz-flight:not([data-live]) .nz-flight-stop {
+  overflow-x: clip; /* only the planet's glow reaches past the edge */
+}
 .nz-flight-still {
   position: absolute;
   top: 9svh;

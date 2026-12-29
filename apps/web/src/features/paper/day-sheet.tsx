@@ -115,6 +115,8 @@ export function DaySheet({
     };
   } else line = { lead: t('over'), body: t('overAdvice') };
 
+  // One page heading: the sheets underneath are the same page tomorrow.
+  const Weekday = onNumber ? 'h1' : 'p';
   return (
     <article
       ref={innerRef}
@@ -143,10 +145,10 @@ export function DaySheet({
           <Plate day={day} size={plate} layout={layout} head={HEAD} />
           {top}
           <header className="pp-head">
-            <h1 className="pp-weekday">
+            <Weekday className="pp-weekday">
               <span className="sr-only">{dateWords(day.date, locale, { dateStyle: 'full' })}</span>
               <span aria-hidden>{dateWords(day.date, locale, { weekday: 'long' })}</span>
-            </h1>
+            </Weekday>
             <p className="pp-month" aria-hidden>
               {dateWords(day.date, locale, { month: 'long' })}
               <br />
