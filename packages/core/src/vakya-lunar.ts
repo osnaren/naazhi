@@ -36,6 +36,42 @@ export function vakyaReferenceMoon(civilDate: string, table: VararuciTable) {
   return { ...input, longitudeArcseconds: arc(input.dhruva + correction), source: table.source };
 }
 
+/** Vakyakarana I.12–16a. Local reduction takes the caller's signed sum of the three sunrise corrections. */
+export function vakyaCorrectedMoon(
+  civilDate: string,
+  table: VararuciTable,
+  localOffsetVinadis = 0,
+) {
+  const reference = vakyaReferenceMoon(civilDate, table);
+  const { remainder, quotients } = reference;
+  if (
+    remainder === 0 ||
+    !Number.isFinite(localOffsetVinadis) ||
+    Math.abs(localOffsetVinadis) > 3600
+  ) {
+    throw new RangeError('Unsupported Vakya day or local sunrise correction');
+  }
+  const current = table.arcMinutes[remainder - 1]! * 60;
+  const previous = remainder === 1 ? 0 : table.arcMinutes[remainder - 2]! * 60;
+  const dailyMotionArcseconds = arc(current - previous);
+  const correctionVinadis = quotients[2]! * 32 - quotients[1]! * 8;
+  const meanMotionArcseconds = (13 * 60 + 11) * 60;
+  const meanSunriseArcseconds = arc(
+    reference.longitudeArcseconds +
+      Math.round(((dailyMotionArcseconds - meanMotionArcseconds) * correctionVinadis) / 3600),
+  );
+  const localSunriseArcseconds = arc(
+    meanSunriseArcseconds + Math.round((dailyMotionArcseconds * localOffsetVinadis) / 3600),
+  );
+  return {
+    ...reference,
+    correctionVinadis,
+    dailyMotionArcseconds,
+    meanSunriseArcseconds,
+    localSunriseArcseconds,
+  };
+}
+
 export interface VakyaPositionSample {
   readonly instant: Date;
   /** Corrected sidereal longitude in arcseconds in the source convention. */

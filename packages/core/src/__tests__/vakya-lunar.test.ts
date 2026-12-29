@@ -1,6 +1,7 @@
 // cspell:words Vakya
 import { expect, it } from 'vitest';
-import { interpolateVakyaLunar, vakyaReferenceMoon } from '../vakya-lunar';
+import { interpolateVakyaLunar, vakyaCorrectedMoon, vakyaReferenceMoon } from '../vakya-lunar';
+import { addDays } from '../naazhigai';
 
 const start = new Date('2026-12-28T00:00Z');
 const end = new Date('2026-12-29T00:00Z');
@@ -46,4 +47,20 @@ it('looks up elapsed days without substituting another table convention', () => 
   expect(result.longitudeArcseconds).toBe(
     (result.dhruva + table.arcMinutes[192]! * 60) % (360 * 3600),
   );
+});
+
+it('reproduces the 1962 edition’s mean and local sunrise examples', () => {
+  // Only rows 153 and 154 contribute. Surrounding values are synthetic.
+  const values = Array.from({ length: 248 }, (_, i) => ((i + 1) * 792) % 21_600);
+  values[152] = 13_056;
+  values[153] = 13_908;
+  const table = { epoch: 'vakya-karana-1600984', arcMinutes: values, source: 'example 3' } as const;
+  const day = addDays('2007-05-01', 1_844_004 - 1_865_756);
+  const result = vakyaCorrectedMoon(day, table, -34.6);
+  expect(result.quotients).toEqual([19, 2, 7]);
+  expect(result.dhruva).toBe(259 * 3600 + 26 * 60 + 1);
+  expect(result.dailyMotionArcseconds).toBe(14 * 3600 + 12 * 60);
+  expect(result.meanSunriseArcseconds).toBe(131 * 3600 + 17 * 60 + 32);
+  expect(result.localSunriseArcseconds).toBe(131 * 3600 + 9 * 60 + 21);
+  expect(() => vakyaCorrectedMoon(addDays(day, -154), table)).toThrow(RangeError);
 });
