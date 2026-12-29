@@ -74,6 +74,7 @@ The loaded-sheet offline test passed on both Chrome projects. It changes to the 
 The Expo probe's original lockfile had two moderate `minimatch` advisories in `@expo/fingerprint`. The probe used a scoped override to `11.0.10`, which also resolves the subsequent low advisory. The patched probe built both Hermes bundles and reported zero known advisories across 470 dependencies. The mobile workspace carries the scoped override. The combined workspace audit reported zero advisories across 1,202 dependencies. [Moderate advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249) · [Moderate advisory](https://github.com/advisories/GHSA-c859-jr93-m5j4) · [Low advisory](https://github.com/advisories/GHSA-3924-r96c-gp9w)
 
 - [x] Compile the same package entry points for Android and iOS using the local Expo workspace probe.
+- [x] Export the headless mobile workspace for both platforms. Verify two offline Android 17 emulator starts and protected save, restore and deletion. See the [release probe](offline-handover.md).
 - [ ] Run on Android and iOS devices in release mode. Verify birth-time folds and gaps, at least one fractional offset, Tamil strings and exports, astronomy agreement and offline behavior. Track package, method and time-zone data versions.
 - [x] Version and evict public web caches. Encrypt explicitly saved birth inputs on each platform. See the [offline handover](offline-handover.md).
 - [ ] Implement consent and permission checks for notifications, location and export only when those features are enabled.

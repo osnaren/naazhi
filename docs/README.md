@@ -73,6 +73,7 @@ changes and dated observations. They do not certify the current calendar.
 **Architecture**
 
 - [Offline calculations and data protection](architecture/offline-data-protection.md)
+- [Cold startup, record storage and dated lunar checks](guides/offline-handover.md)
 - [Calendar contract · Shared dates, rules and readings](architecture/calendar-contract.md)
 - [Overview](architecture/overview.md): packages, content pipeline, languages, themes, 3D, SEO
 - [Scene system](architecture/scene-system.md): a director and scene registry for the landing journey _(proposed)_
