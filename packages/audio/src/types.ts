@@ -17,11 +17,13 @@ export type SoundCue =
   | 'waterDrop'
   | 'kolamDraw'
   | 'flameCatch'
-  | 'veenaPluck';
+  | 'veenaPluck'
+  | 'paperTear'
+  | 'paperFall';
 
 /** Long-running ambient beds & generative Carnatic raga soundscapes. `silence` fades every bed out. */
 export type AmbientScene =
-  'cosmos' | 'mohanam' | 'kalyani' | 'hamsadhwani' | 'temple' | 'focus' | 'silence';
+  'river' | 'cosmos' | 'mohanam' | 'kalyani' | 'hamsadhwani' | 'temple' | 'focus' | 'silence';
 
 export interface PlayOptions {
   /** Semitone offset, e.g. walk a scale with 0, 2, 4, 7 … */

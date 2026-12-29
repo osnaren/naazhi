@@ -8,11 +8,13 @@ import type { Bed } from './bed';
 import { startCosmos } from './cosmos';
 import { startFocus } from './focus';
 import { startHamsadhwani, startKalyani, startMohanam } from './raga';
+import { startRiver } from './river';
 import { startTemple } from './temple';
 
 export type SceneStarter = (graph: AudioGraph, fadeIn: number) => Bed;
 
 export const SCENES: Readonly<Record<Exclude<AmbientScene, 'silence'>, SceneStarter>> = {
+  river: startRiver,
   cosmos: startCosmos,
   mohanam: startMohanam,
   kalyani: startKalyani,
@@ -22,6 +24,7 @@ export const SCENES: Readonly<Record<Exclude<AmbientScene, 'silence'>, SceneStar
 };
 
 export const AMBIENT_SCENES: readonly AmbientScene[] = [
+  'river',
   'cosmos',
   'mohanam',
   'kalyani',
@@ -41,6 +44,13 @@ export interface SoundscapeTrackInfo {
 
 /** Bilingual metadata catalog for the Naazhi Carnatic & Ethereal Soundscape Player. */
 export const SOUNDSCAPE_TRACKS: readonly SoundscapeTrackInfo[] = [
+  {
+    id: 'river',
+    nameEn: 'Kaveri Steps',
+    nameTa: 'காவிரிப் படித்துறை',
+    moodEn: 'Slow water on stone, one far bell',
+    moodTa: 'படிகளில் நீரலை & தூரத்து மணி',
+  },
   {
     id: 'mohanam',
     nameEn: 'Mohanam Dawn',

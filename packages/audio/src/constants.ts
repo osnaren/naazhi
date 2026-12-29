@@ -40,4 +40,6 @@ export const CUE_MIN_INTERVAL: Readonly<Record<string, number>> = {
   kolamDraw: 0.3,
   flameCatch: 0.25,
   veenaPluck: 0.045,
+  paperTear: 0.045,
+  paperFall: 0.3,
 };

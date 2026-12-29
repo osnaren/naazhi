@@ -15,3 +15,4 @@ export * from './components/temple-frame';
 export * from './components/south-indian-chart';
 export * from './kolam/generator';
 export * from './kolam/sikku-kolam';
+export * from './kolam/date-kolam';
