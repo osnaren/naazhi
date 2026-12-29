@@ -68,6 +68,17 @@ test.describe('numerology', () => {
       timeout: 15_000,
     });
   });
+
+  test('shared names in a fragment stay out of the HTTP request', async ({ page }) => {
+    const observed: string[] = [];
+    page.on('request', (request) => observed.push(request.url()));
+    await page.goto('/en/numerology#name=Murugan&system=chaldean');
+    await expect(page.getByRole('heading', { name: 'The warrior', exact: true })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page).toHaveURL(/\/en\/numerology$/);
+    expect(observed.some((url) => new URL(url).searchParams.has('name'))).toBe(false);
+  });
 });
 
 test('language switch keeps the page', async ({ page, isMobile }) => {
@@ -107,6 +118,8 @@ test('Q09 preview and cancellation exclude birth data', async ({ page }) => {
     await click;
     const value = await page.evaluate(() => sessionStorage.getItem('clip'));
     if (accept) {
+      expect(value).toContain('/numerology#name=');
+      expect(value).not.toContain('/numerology?name=');
       expect(value).toContain('as=MuruganTest');
       expect(value).not.toContain('1991');
     } else expect(value).toBeNull();

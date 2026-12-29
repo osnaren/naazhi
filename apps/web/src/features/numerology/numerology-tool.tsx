@@ -125,7 +125,7 @@ export function NumerologyTool({
       const displayName = input.name.trim();
       const params = new URLSearchParams({ name: displayName, system: input.system });
       if (input.spelling && hasTamil(input.name)) params.set('as', input.spelling);
-      const shareUrl = window.location.origin + window.location.pathname + '?' + params;
+      const shareUrl = window.location.origin + window.location.pathname + '#' + params;
       setRevealed({ shareUrl, reading, displayName, birth, destiny, runId: runCounter.current });
       addHistory({
         name: displayName,
@@ -145,15 +145,18 @@ export function NumerologyTool({
     [addHistory, feedback, t],
   );
 
-  // Open a shared link: /numerology?name=Murugan&system=chaldean
+  // New shares use fragments. Keep reading existing query-string links.
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const fragment = new URLSearchParams(window.location.hash.slice(1));
+    const params = fragment.has('name') ? fragment : new URLSearchParams(window.location.search);
     const shared = params.get('name') ?? takeName();
     if (!shared) return;
     window.history.replaceState(null, '', window.location.pathname);
+    if (shared.length > 80) return;
     const sys = params.get('system');
     const nextSystem = sys && numerologySystems.has(sys) ? sys : numerologySystems.defaultItem.id;
-    const as = params.get('as') ?? undefined;
+    const spellingParam = params.get('as');
+    const as = spellingParam && spellingParam.length <= 80 ? spellingParam : undefined;
     // Syncing from the URL, an external source, once on load.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setName(shared);

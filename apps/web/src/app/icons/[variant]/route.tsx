@@ -14,6 +14,8 @@ export function generateStaticParams() {
 
 export async function GET(_req: Request, { params }: { params: Promise<{ variant: string }> }) {
   const { variant } = await params;
-  const v = VARIANTS[variant as keyof typeof VARIANTS] ?? VARIANTS['512'];
+  const v = Object.hasOwn(VARIANTS, variant)
+    ? VARIANTS[variant as keyof typeof VARIANTS]
+    : VARIANTS['512'];
   return iconImage(v.size, { padding: v.padding });
 }

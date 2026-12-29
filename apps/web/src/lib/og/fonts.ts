@@ -8,11 +8,18 @@ export async function loadGoogleFont(
   text: string,
 ): Promise<ArrayBuffer | null> {
   try {
-    const url = `https://fonts.googleapis.com/css2?family=${family.replace(/ /g, '+')}:wght@${weight}&text=${encodeURIComponent(text)}`;
-    const css = await (await fetch(url)).text();
+    const url = new URL('https://fonts.googleapis.com/css2');
+    url.searchParams.set('family', `${family}:wght@${weight}`);
+    url.searchParams.set('text', text);
+    const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(4000) });
+    if (!response.ok) return null;
+    const css = await response.text();
     const src = css.match(/src: url\((.+?)\) format\('(opentype|truetype)'\)/);
     if (!src?.[1]) return null;
-    const res = await fetch(src[1]);
+    const fontUrl = new URL(src[1]);
+    if (fontUrl.origin !== 'https://fonts.gstatic.com' || fontUrl.username || fontUrl.password)
+      return null;
+    const res = await fetch(fontUrl, { redirect: 'error', signal: AbortSignal.timeout(4000) });
     return res.ok ? await res.arrayBuffer() : null;
   } catch {
     return null;

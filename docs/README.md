@@ -45,6 +45,7 @@ changes and dated observations. They do not certify the current calendar.
 - [Roadmap discovery and evidence gaps](research/roadmap-discovery.md)
 - [Competitor audit and feature gaps](research/competitor-audit.md)
 - [Shared calculations for web and mobile](architecture/shared-calculations.md)
+- [Calculation, release and security checklist](guides/calculation-and-security-checklist.md)
 - [Testing two weekday schedules across years](research/weekday-windows.md)
 - [Tamil astrology sources, local collection and household schedules](research/astrology-sources.md)
 - [Yoga clock audit across printed editions](research/yoga-audit.md)
