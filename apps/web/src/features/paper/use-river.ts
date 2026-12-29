@@ -25,6 +25,8 @@ export interface RiverState {
   kolamAt: number;
   /** On a wide screen the number stays in place while the page scrolls. */
   beside: boolean;
+  /** How far the sheet reaches from the left then, in pixels. */
+  covered: number;
   ripples: { x: number; y: number; at: number }[];
   floated: { side: number; at: number }[];
 }
@@ -177,6 +179,7 @@ export function useRiver(
         quiet,
         view,
         clip,
+        covered: s.beside ? s.covered * (1 - s.open) * (1 - s.wall) : 0,
         tilt: s.tilt,
         ripples: s.ripples.map((r) => ({ x: r.x, y: r.y, age: (t - r.at) / 1000 })),
         floated: s.floated.map((l) => ({ side: l.side, age: (t - l.at) / 1000 })),

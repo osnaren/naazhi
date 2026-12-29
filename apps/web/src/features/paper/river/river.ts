@@ -22,6 +22,8 @@ export interface RiverLamp {
 }
 
 export interface RiverFrame {
+  /** Width at the left of the view that a sheet of paper covers. Scenes stand clear of it. */
+  readonly covered: number;
   /** Seconds, for movement only. */
   readonly time: number;
   /** Hours after sunrise on a twelve-hour day. */
@@ -500,6 +502,7 @@ export class River {
       );
     }
     const { view } = frame;
+    const open = { x: view.x + frame.covered, w: view.w - frame.covered };
     const tint = (keep: number) =>
       [mix(near[0], 1, keep), mix(near[1], 1, keep), mix(near[2], 1, keep)] as const;
     for (const art of frame.art) {
@@ -511,17 +514,17 @@ export class River {
         // Above the tower, never over it.
         const roof = f.at(0, frame.shape === 'tall' ? 0.262 : 0.215).y;
         const top = view.y + view.h * 0.02;
-        const h = Math.min((roof - top) * 0.98, (view.w * 0.86 * cut.height) / cut.width);
+        const h = Math.min((roof - top) * 0.98, (open.w * 0.86 * cut.height) / cut.width);
         const w = (h * cut.width) / cut.height;
-        const x = view.x + (view.w - w) / 2 - frame.tilt[0] * w * 0.006;
+        const x = open.x + (open.w - w) / 2 - frame.tilt[0] * w * 0.006;
         const y = roof - h + Math.sin(frame.time * 0.2) * h * 0.012;
         this.quad(0, { x, y, w, h }, 1, tint(0.72), 0, texture);
         continue;
       }
-      const h = Math.min(view.h * art.height, (view.w * 0.98 * cut.height) / cut.width);
+      const h = Math.min(view.h * art.height, (open.w * 0.98 * cut.height) / cut.width);
       const w = (h * cut.width) / cut.height;
       const feet = f.at(0, f.landing + (1 - f.landing) * 0.42).y;
-      const x = view.x + (view.w - w) / 2 - frame.tilt[0] * w * 0.012;
+      const x = open.x + (open.w - w) / 2 - frame.tilt[0] * w * 0.012;
       this.stand({ x, y: feet - h, w, h }, texture, tint(0.42), h * 0.07);
     }
     // She sits beside the kolam, and every line starts and ends at her fingers.

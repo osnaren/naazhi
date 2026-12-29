@@ -144,6 +144,7 @@ export function PaperHome({ locale }: { locale: Locale }) {
     ripples: [],
     floated: [],
     beside: false,
+    covered: 0,
   });
 
   // The address says which day, city and place to show. It is only known in the browser.
@@ -221,6 +222,8 @@ export function PaperHome({ locale }: { locale: Locale }) {
     const s = river.current;
     s.day = day;
     s.beside = wide;
+    const hung = viewport && padOf(viewport);
+    s.covered = wide && hung ? hung.x + hung.w : 0;
     if (view !== 'river') {
       const { sunrise } = day.reading.kalams;
       // Another day is shown in its own early light, not at this minute of the clock.
