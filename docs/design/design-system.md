@@ -1,86 +1,94 @@
 # Design system
 
-**Status:** Part 1 built · Part 2 proposed, not agreed · **Updated:** 2026-12
+**Status:** Built · **Updated:** 2026-12-30 · **Decisions:** [0005](../decisions/0005-light-through-paper.md), [0006](../decisions/0006-four-grounds.md)
 
-## Part 1: what ships today
+Naazhi is one Tamil house. The day hangs on its wall, tools are laid out on its floor, lessons are read from
+palm leaf, and planets are outside in the night sky. This page says how to build something that belongs in it.
 
-An editorial, observatory-journal look: ink and ivory, hairline grids, solid surfaces, one warm accent,
-and real planets in framed instrument rings.
+## Where things live
 
-### Themes
+| What                                                         | Where                                                | Used by           |
+| ------------------------------------------------------------ | ---------------------------------------------------- | ----------------- |
+| Colours, papers, light, movement and vibration as plain data | [`packages/design`](../../packages/design/README.md) | Web and phone app |
+| Kolam geometry: strands, dots and curves as numbers          | [`packages/kolam`](../../packages/kolam/README.md)   | Web and phone app |
+| Buttons, choices, switches, the square chart, the page rule  | `packages/ui`                                        | Web               |
+| Ground materials and the parts pages share (`.nz-*`)         | `apps/web/src/app/globals.css`                       | Web               |
+| The sheet, the wall and the river                            | `apps/web/src/features/paper`                        | Web               |
+| Paintings                                                    | [`docs/prompts`](../prompts/README.md)               | Web               |
 
-Themes are blocks of CSS variables in [`packages/ui/src/styles/themes.css`](../../packages/ui/src/styles/themes.css),
-mapped to Tailwind names in `tokens.css`. Components only use the Tailwind names.
+`packages/design` is the only place a colour is decided. `pnpm --filter @naazhi/design test` fails when ink
+cannot be read on its ground.
 
-| Token         | Night     | Dawn      | Temple    |
-| ------------- | --------- | --------- | --------- |
-| Background    | `#08080b` | `#f2ede3` | `#110806` |
-| Surface       | `#101014` | `#faf7f0` | `#1a0d09` |
-| Ink           | `#ede7d9` | `#17151c` | `#fbf1dc` |
-| Muted         | `#7d776b` | `#7a7366` | `#a8906d` |
-| Gold (accent) | `#d9a74c` | `#9b6a17` | `#f2bf4e` |
-| Kungumam      | `#d9553d` | `#b8402b` | `#ff5b3d` |
+## Choose a ground
 
-Each graha's own colour is set as `--graha` on its pages and tints a soft radial wash
-(`.planet-wash` in the web app's `globals.css`).
+Ask what the reader is doing, then set `data-ground` through `PageHeader` or the page's wrapper.
 
-### Type
+- **`wall`** when something hangs or is looked up for a date.
+- **`floor`** when they enter something and get an answer.
+- **`leaf`** when they read more than a few lines.
+- **`night`** when the subject is in the sky.
 
-| Role               | Latin                           | Tamil                                |
-| ------------------ | ------------------------------- | ------------------------------------ |
-| Display            | Instrument Serif                | Noto Serif Tamil                     |
-| Body               | Geist                           | Noto Sans Tamil                      |
-| Labels and numbers | Geist Mono, upper case, tracked | Noto Sans Tamil, never letter-spaced |
+Take colours from the tokens (`bg`, `ink`, `ink-soft`, `gold-bright`, `line`, `kolam`). They change with the
+ground and with the light, so a component never asks where it is.
 
-### Components and rules
+## The daily sheet
 
-- Hairline borders, solid cards (no glass, no blur), mono eyebrow labels.
-- Primary button: ink on the page colour; secondary: outline.
-- `Planet`: a DOM box that draws one graha through the shared canvas, with a still portrait as its
-  poster. `Dial`: the 108-tick instrument ring around a planet, with numerals.
-- A planet never sits behind text; text never sits over a planet.
-- Containers: `max-w-7xl` to `100rem`, generous side padding.
+- Each weekday has a pigment, in `PAPERS`. Sunday is hibiscus, then pearl, pomegranate, banana leaf, turmeric,
+  lotus and jamun.
+- The date is cut through the paper and the river shows behind it, lit for the minute.
+- **Good time is light.** A slot cut in the paper with lamp light behind it. **Rahu Kalam is ink.** Solid and
+  hatched, so it reads without colour.
+- The day is the sun's path: an arch from sunrise to sunset with both kinds of time laid on it.
+- Both main timings stand above the fold at 320×640 and up, in both languages. They are never only in the river.
+- Ordinary numbers. A Tamil numeral may stand beside one, small.
+- A special day is a file in `packages/content/content/days`. It can change the pigment, words, picture and
+  light. Never write a condition for a festival in a component.
 
-Screenshots of the current look are in [redesign history](redesign-history.md).
+## Controls
 
-## Part 2: proposed temple-and-lamp system
+| Control                 | Looks like                                       | Use                                     |
+| ----------------------- | ------------------------------------------------ | --------------------------------------- |
+| `Button` primary        | Lamp light, with an edge that sinks when pressed | One per screen, the thing they came for |
+| `Button` outline        | A slot pressed into the ground                   | Anything else worth a button            |
+| `Segmented`             | A tray with one lit piece                        | Two to four ways to see the same thing  |
+| `Switch`, native select | The material of the ground                       | Settings, cities                        |
+| Link                    | Underlined words                                 | Going somewhere                         |
 
-Proposed together with the [cinematic storyline](../product/cinematic-storyline.md) and not agreed.
-Every element takes its form from a documented craft (see [Tamil traditions](../research/tamil-traditions.md)),
-so the site reads as Tamil without any deity image.
+No pills, no cards with hairline borders, no glass, no small capitals above a heading, no rows of identical
+tiles. If a group needs a box to be understood, lay it out better first.
 
-### Colours
+## Type
 
-| Token         | Hex       | Drawn from               | Use                                   |
-| ------------- | --------- | ------------------------ | ------------------------------------- |
-| Granite       | `#121010` | Temple floor stone       | Page ground, night scenes             |
-| Soot          | `#1c1916` | Lamp-black on palm leaf  | Cards, panels                         |
-| Ghee          | `#f2e6cc` | Lamp flame and old paper | Body text, light theme ground         |
-| Brass         | `#c2944a` | Kuthuvilakku, art plate  | Buttons, active states, rules         |
-| Gold leaf     | `#e2b45c` | Thanjavur painting       | Highlights only                       |
-| Bronze patina | `#4d6a5f` | Chola bronze             | Secondary accent, links on dark       |
-| Kumkum        | `#a8281d` | Threshold red            | Warnings, Sevvai, one stroke per page |
-| Kolam white   | `#ece7de` | Rice powder              | Kolam lines, dot grids                |
+- **Anek** for both languages. Headings are narrow and heavy, body text is regular width.
+- Body text is 16 px or more. Nothing a reader needs is under 14 px.
+- Tamil runs about a third wider than English. Set `lang-ta:` sizes for large headings.
+- Never letter-space Tamil. Never split a Tamil word: a column too narrow for a word is a layout to fix.
+- Keep a number with its unit (`\u00a0`), and give both parts of the day when a window crosses noon.
 
-### Lines, buttons, cursor, motion
+## Movement
 
-- **Kolam stroke:** 1.25 px, round caps, drawn on with a moving point; dividers, loaders, the footer.
-- **Pulli grid:** a faint dot lattice under sections, the same grid the kolam uses.
-- **Moulding edge:** a stepped edge from temple plinth mouldings instead of rounded corners.
-- **Primary button:** a brass plate with an engraved label that sinks a little on press.
-- **Secondary button:** a kolam outline that draws itself closed on hover.
-- **Cursor:** a small flame on dark scenes, lighting the page around it. **Touch:** a ring of eight
-  dots that fades.
-- **Focus:** a brass double outline, always visible.
-- **Motion:** things land with weight and a slight overshoot; page changes as a lamp dimming and
-  relighting or a kolam line wiping across.
+Every movement uses a verb from `VERBS` in `@naazhi/design`: **tear**, **draw**, **settle**, **press**,
+**breathe**, **drift** or **pass**. With reduced motion each becomes a short fade and nothing loops. Text is
+never hidden until it scrolls into view.
 
-### Type, illustration, sound
+## Kolam
 
-- A high-contrast Tamil display serif to pair with Instrument Serif (to be chosen; shaping must be
-  checked by a Tamil reader).
-- Tamil numerals ௧ to ௯ beside Arabic ones on dials, chapters and results.
-- One-weight line drawings, like a stylus on palm leaf, for the shrine plan, the delta map, the square
-  chart and lesson diagrams.
-- Sound in code: a low drone, a bell at scene changes, a reed voice for reveals, drum taps for the
-  naazhigai ring. Off by default; haptics mirror the taps on phones.
+`kolamForDate` and `makeKolam` in `@naazhi/kolam` return dots and curves, and `DateKolam` in `@naazhi/ui`
+draws them. The same date or name always gives the same drawing. A kolam is drawn on the floor in flour, pricked through paper, or shown while
+something loads. It is never a pattern filling an empty space behind text.
+
+## Sacred images
+
+Ranganatha appears only in the river on Ekadasi, as a scene and never on a control, a loader or a share
+button. Text never covers the figure. Grahas are shown as planets.
+
+## Before you say a page is done
+
+1. Open it in Tamil first, at 360 pixels wide.
+2. Run `pnpm test:e2e -g "fits"`. It reads every page in both languages at 320, 360, 390 and 1440 pixels.
+3. Walk it with the keyboard, then with reduced motion on.
+4. Read the words aloud. Cut any that a neighbour would not say.
+
+What the earlier looks were, and why they went: [redesign history](redesign-history.md).
+
+<!-- cspell:words Anek Ranganatha grahas -->

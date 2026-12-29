@@ -65,7 +65,7 @@ changes and dated observations. They do not certify the current calendar.
 **Design**
 
 - [The day as an instrument · Phone layouts and three exhibits](design/daily-and-immersive.md)
-- [Design system](design/design-system.md): what ships today, and the proposed temple-and-lamp system
+- [Design system](design/design-system.md): the four grounds, the sheet, controls, type and movement
 - [Redesign history](design/redesign-history.md): the first look, why it was rejected, and the redesign
 - [Page review, Dec 2026](design/page-review-2026-12.md): every page, what is weak, what it could become
 - [Landing storyboard](design/landing-storyboard.md): seven scenes, phones, reduced motion _(proposed)_
@@ -100,7 +100,8 @@ changes and dated observations. They do not certify the current calendar.
 
 **Decisions**
 
-- [0005 · Light through paper](decisions/0005-light-through-paper.md) _(decided)_
+- [0006 · Four grounds in one house](decisions/0006-four-grounds.md) _(built, in review)_
+- [0005 · Light through paper](decisions/0005-light-through-paper.md) _(built, in review)_
 - [0003 · Calendar foundation and future design](decisions/0003-calendar-foundation.md) _(decided)_
 - [Decision log](decisions/README.md)
 - [0002 · A Tamil daily calendar that teaches through interaction](decisions/0002-daily-calendar-and-learning.md) _(decided)_

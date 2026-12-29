@@ -36,4 +36,12 @@ The founder left this to the calculation work. The daily sheet shows whatever th
 
 Until then the sheet shows Naazhi's current reading and says that printed calendars can differ.
 
-<!-- cspell:words Gulikai Yamagandam Gowri Tiruchirappalli -->
+## Also for the calculation work
+
+- **Ekadasi can be named a day early.** On 18 January 2027 in Chennai the thithi at sunrise is Dasami and
+  Ekadasi begins at 10:27, yet the household rule names that day. The sheet therefore says "Ekadasi from
+  10:27". Many families keep the day whose sunrise falls in Ekadasi, the 19th.
+- **The sheet shows the thithi and star of this minute**, and changes them when they end. A date other than
+  today shows those at sunrise. If the reading should offer both, both need names.
+
+<!-- cspell:words Dasami thithi Gulikai Yamagandam Gowri Tiruchirappalli -->

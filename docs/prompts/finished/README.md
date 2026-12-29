@@ -22,5 +22,5 @@ of the picture from its top left corner:
 }
 ```
 
-`horizon` is the far waterline, `landing` is where the near stone begins, and `hand` is the woman's
-fingertips in her own picture, after the empty space around her is cut away.
+`horizon` is the far waterline and `landing` is where the near stone begins. `hand` is the woman's fingertips,
+as shares of the whole picture before anything is cut away.
