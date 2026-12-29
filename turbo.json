@@ -17,7 +17,8 @@
         "!.next/cache/**",
         "!.next/dev/**",
         "!.next/diagnostics/**",
-        "dist/**"
+        "dist/**",
+        "public/sw.js"
       ],
       "env": ["NEXT_PUBLIC_SITE_URL"]
     },

@@ -53,7 +53,7 @@ The configured Vercel hostname returned deployment-not-found during the audit. T
 
 ## December 29 verification
 
-`pnpm check` passed and produced 234 static pages. The production Chrome suite passed all 58 desktop and phone tests. The core suite passed all 196 tests in both `Asia/Kolkata` and `America/Los_Angeles`. The production dependency audit reported zero advisories across 385 dependencies. The updated headless Expo probe exported Android and iOS Hermes bundles using the new calculation entry points. Actual devices and cold offline startup remain release checks.
+`pnpm check` passed and produced 234 static pages. The production Chrome suite passed all 58 desktop and phone tests. The core suite passed all 196 tests in both `Asia/Kolkata` and `America/Los_Angeles`. The production dependency audit reported zero advisories across 385 dependencies. The updated headless Expo probe exported Android and iOS Hermes bundles using the new calculation entry points. See the [subsequent offline verification](offline-handover.md) for cold startup, protected saves and newer test counts.
 
 | Check | Status | Evidence                                                                                                                                                 |
 | ----- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -71,11 +71,12 @@ The loaded-sheet offline test passed on both Chrome projects. It changes to the 
 
 ## Mobile and compliance release checks
 
-The Expo probe's original lockfile had two moderate `minimatch` advisories in `@expo/fingerprint`. The probe used a scoped override to `11.0.10`, which also resolves the subsequent low advisory. The patched probe built both Hermes bundles and reported zero known advisories across 470 dependencies. Apply the resolved dependency and repeat these checks against the actual app lockfile. [Moderate advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249) · [Moderate advisory](https://github.com/advisories/GHSA-c859-jr93-m5j4) · [Low advisory](https://github.com/advisories/GHSA-3924-r96c-gp9w)
+The Expo probe's original lockfile had two moderate `minimatch` advisories in `@expo/fingerprint`. The probe used a scoped override to `11.0.10`, which also resolves the subsequent low advisory. The patched probe built both Hermes bundles and reported zero known advisories across 470 dependencies. The mobile workspace carries the scoped override. The combined workspace audit reported zero advisories across 1,202 dependencies. [Moderate advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249) · [Moderate advisory](https://github.com/advisories/GHSA-c859-jr93-m5j4) · [Low advisory](https://github.com/advisories/GHSA-3924-r96c-gp9w)
 
 - [x] Compile the same package entry points for Android and iOS using the local Expo workspace probe.
 - [ ] Run on Android and iOS devices in release mode. Verify birth-time folds and gaps, at least one fractional offset, Tamil strings and exports, astronomy agreement and offline behavior. Track package, method and time-zone data versions.
-- [ ] Set offline cache eviction and protection for any private saved inputs. Implement consent and permission checks for notifications, location and export only when those features are enabled.
+- [x] Version and evict public web caches. Encrypt explicitly saved birth inputs on each platform. See the [offline handover](offline-handover.md).
+- [ ] Implement consent and permission checks for notifications, location and export only when those features are enabled.
 - [ ] Verify host and native production builds for network traffic, backups, crash logging, OTA signing, signed build distribution and update rollback. Establish an operational owner.
 - [ ] Review Apple privacy details, manifests and required-reason APIs against the actual iOS app and SDKs. [App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/) · [Privacy manifests](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files)
 - [ ] Review Google Play Data safety and User Data declarations against the actual Android app and SDKs. Add account deletion if accounts are introduced. [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) · [User Data policy](https://support.google.com/googleplay/android-developer/answer/10144311) · [Account deletion](https://support.google.com/googleplay/android-developer/answer/13327111)

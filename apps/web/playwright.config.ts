@@ -11,6 +11,7 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     reducedMotion: 'reduce',
+    serviceWorkers: 'block',
     trace: 'retain-on-failure',
     // Lets sandboxes without Playwright's own browser point at another Chromium.
     launchOptions: process.env.PW_CHROMIUM_PATH

@@ -1,0 +1,14 @@
+// Optional Windows init script for the long paths in the Android SDK's bundled Ninja.
+allprojects { project ->
+    ['com.android.library', 'com.android.application'].each { plugin ->
+        project.pluginManager.withPlugin(plugin) {
+            project.androidComponents.finalizeDsl { android ->
+                if (android.externalNativeBuild.cmake.path != null) {
+                    def base = new File(project.rootDir, '../../../scratch/cxx').canonicalFile
+                    android.externalNativeBuild.cmake.buildStagingDirectory = new File(base, project.name)
+                    android.defaultConfig.externalNativeBuild.cmake.arguments.add('-DCMAKE_OBJECT_PATH_MAX=230')
+                }
+            }
+        }
+    }
+}

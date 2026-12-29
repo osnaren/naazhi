@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Naazhi",
+    "platforms": ["android", "ios"],
+    "slug": "naazhi",
+    "version": "0.0.1",
+    "android": {
+      "package": "app.naazhi.offline",
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.INTERNET",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE"
+      ]
+    },
+    "ios": { "bundleIdentifier": "app.naazhi.offline" },
+    "updates": { "enabled": false },
+    "plugins": ["expo-secure-store"]
+  }
+}

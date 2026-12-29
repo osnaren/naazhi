@@ -7,6 +7,13 @@ import { useSettings } from '@/lib/settings/store';
 
 /** Pushes saved settings into the motion, haptics and audio engines. Renders nothing. */
 export function SettingsSync() {
+  useEffect(() => {
+    if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
+      // Private browsing and storage policy may still prevent installation.
+      void navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {});
+    }
+  }, []);
+
   const motion = useSettings((s) => s.motion);
   const haptics = useSettings((s) => s.haptics);
   const sound = useSettings((s) => s.sound);

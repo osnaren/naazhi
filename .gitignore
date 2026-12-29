@@ -33,6 +33,7 @@ Thumbs.db
 .cache/
 .tmp
 scratch/
+apps/web/public/sw.js
 .vercel
 
 # Playwright

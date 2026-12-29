@@ -19,3 +19,4 @@ export * from './naming';
 export * from './muhurtham';
 export * from './ceremony-timing';
 export * from './observance-calendar';
+export * from './birth-record';

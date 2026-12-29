@@ -1,4 +1,8 @@
 node_modules
+apps/web/public/sw.js
+apps/mobile/android
+apps/mobile/ios
+apps/mobile/.expo
 pnpm-lock.yaml
 .next
 .turbo
