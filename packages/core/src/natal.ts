@@ -1,18 +1,13 @@
 // cspell:words pada
 // cspell:words Vimshottari vimshottari bhukti navamsa
 import { computeDailyGrahaPositions, siderealAscendantLongitude } from './ephemeris';
-import { NAKSHATRA_IDS, PADAS, RASI_IDS } from './ids';
+import { NAKSHATRA_IDS, PADAS, RASI_IDS, siderealQuarterIndex } from './ids';
 import type { GeoCoords } from './naazhigai';
 import { resolveLocalTime } from './civil-time';
 import { VIMSHOTTARI_DASA } from './panchangam';
 
 export function division(longitude: number) {
-  if (!Number.isFinite(longitude) || longitude < 0 || longitude >= 360)
-    throw new RangeError('Expected a sidereal longitude in [0,360)');
-  // Compare against the exact boundary expression to avoid rounding a cusp down.
-  let quarter = Math.min(107, Math.floor((longitude * 3) / 10));
-  if (longitude < (quarter * 10) / 3) quarter--;
-  else if (longitude >= ((quarter + 1) * 10) / 3) quarter++;
+  const quarter = siderealQuarterIndex(longitude);
   return {
     longitude,
     rasi: RASI_IDS[Math.floor(quarter / 9)]!,

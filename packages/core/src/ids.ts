@@ -98,3 +98,14 @@ export const NUMBER_BY_GRAHA: Readonly<Record<GrahaId, RootNumber>> = Object.fro
 export const RASI_SPAN_DEG = 30;
 export const NAKSHATRA_SPAN_DEG = 360 / 27;
 export const PADAM_SPAN_DEG = NAKSHATRA_SPAN_DEG / 4;
+
+/** Zero-based index among the 108 equal sidereal divisions. */
+export function siderealQuarterIndex(longitude: number) {
+  if (!Number.isFinite(longitude) || longitude < 0 || longitude >= 360)
+    throw new RangeError('Expected a sidereal longitude in [0,360)');
+  // Compare against the exact boundary expression to avoid rounding a cusp down.
+  let quarter = Math.min(107, Math.floor((longitude * 3) / 10));
+  if (longitude < (quarter * 10) / 3) quarter--;
+  else if (longitude >= ((quarter + 1) * 10) / 3) quarter++;
+  return quarter;
+}

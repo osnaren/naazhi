@@ -1,4 +1,4 @@
-// cspell:words porutham dina rajju vedha pada
+// cspell:words porutham dina rajju vedha pada Deergha navapanchangam
 import { expect, it } from 'vitest';
 import { classicalPorutham, type PoruthamBirth } from '../classical-porutham';
 import { NAKSHATRA_IDS, PADAS } from '../ids';
@@ -45,4 +45,31 @@ it('resolves signs only when justified and rejects inconsistent inputs', () => {
   expect(() =>
     classicalPorutham({ star: 'karthigai', pada: 1, rasi: 'rishabam' }, { star: 'rohini' }),
   ).toThrow(RangeError);
+});
+
+it('applies the common-star split when both signs contain two quarters', () => {
+  expect(
+    factors({ star: 'mirugasirisham', pada: 3 }, { star: 'mirugasirisham', pada: 2 }).dina,
+  ).toBe('mixed');
+  expect(
+    factors({ star: 'mirugasirisham', pada: 2 }, { star: 'mirugasirisham', pada: 3 }).dina,
+  ).toBe('does-not-meet');
+});
+
+it('exposes the alternate Deergha threshold and flags possible waivers for review', () => {
+  const bride = { star: 'aswini' } as const;
+  const groom = { star: 'poosam' } as const;
+  const reading = classicalPorutham(bride, groom);
+  const alternate = classicalPorutham(bride, groom, { streeDeergha: 'beyond-seventh' });
+  expect(reading.factors.find((f) => f.id === 'streeDeergha')?.outcome).toBe('does-not-meet');
+  expect(alternate.factors.find((f) => f.id === 'streeDeergha')?.outcome).toBe('meets');
+  const sameLord = classicalPorutham(bride, { star: 'kettai' });
+  expect(sameLord.waiverReview?.conditions).toContain('same-sign-lord');
+  expect(sameLord.waiverReview?.affectedFactors).toContain('vedha');
+  expect(sameLord.waiverReview?.outcome).toBe('review');
+  expect(sameLord.factors.find((f) => f.id === 'vedha')?.outcome).toBe('does-not-meet');
+  const nava = classicalPorutham(bride, { star: 'kettai' }, { waiver: 'nava-any-condition' });
+  expect(nava.waiverReview?.outcome).toBe('applies');
+  expect(nava.waiverReview?.source).toContain('navapanchangam.com');
+  expect(nava.factors).toEqual(sameLord.factors);
 });

@@ -1,5 +1,6 @@
 // cspell:words muhurtham
-import { lagnamTimeline, panchangamTimeline } from './ephemeris';
+import { Body, Observer, SearchHourAngle } from 'astronomy-engine';
+import { lagnamNavamsaTimeline, lagnamTimeline, panchangamTimeline } from './ephemeris';
 import { RASI_IDS, type RasiId } from './ids';
 import type { CalendarPlace } from './calendar-range';
 import { daylightKalams, type DaylightField } from './panchangam';
@@ -13,10 +14,12 @@ export interface TimingProfile {
   /** A profile name and source chosen by the caller. */
   readonly id: string;
   readonly source: string;
-  readonly period: 'daylight' | 'sunrise-day';
+  readonly period: 'daylight' | 'sunrise-day' | 'forenoon';
   readonly weekdays?: readonly number[];
   readonly allow?: Readonly<Partial<Record<Limb, readonly number[]>>>;
   readonly allowLagnam?: readonly RasiId[];
+  /** These sign and division pairs are additional allowed ascendants. */
+  readonly allowLagnamNavamsa?: readonly { readonly rasi: RasiId; readonly navamsa: RasiId }[];
   readonly excludeKalams?: readonly DaylightField[];
   readonly minDurationMs?: number;
 }
@@ -30,7 +33,11 @@ export function muhurthamCandidates(
 ) {
   if (!profile.id.trim() || !profile.source.trim())
     throw new RangeError('A timing profile needs a source and an ID');
-  if (profile.period !== 'daylight' && profile.period !== 'sunrise-day') {
+  if (
+    profile.period !== 'daylight' &&
+    profile.period !== 'sunrise-day' &&
+    profile.period !== 'forenoon'
+  ) {
     throw new RangeError('Invalid timing period');
   }
   if (profile.weekdays?.some((day) => !Number.isInteger(day) || day < 0 || day > 6)) {
@@ -48,15 +55,44 @@ export function muhurthamCandidates(
     }
     return [timeline[limb].filter((interval) => allowed.includes(interval.index))];
   });
-  const end = profile.period === 'daylight' ? timeline.sunset : timeline.end;
-  if (profile.allowLagnam) {
-    const allowed = profile.allowLagnam;
+  const end =
+    profile.period === 'forenoon'
+      ? SearchHourAngle(
+          Body.Sun,
+          new Observer(place.coords.lat, place.coords.lon, 0),
+          0,
+          timeline.start,
+        ).time.date
+      : profile.period === 'daylight'
+        ? timeline.sunset
+        : timeline.end;
+  if (profile.period === 'forenoon' && !(end > timeline.start && end < timeline.sunset)) {
+    throw new RangeError('Solar noon is outside the available daylight interval');
+  }
+  if (profile.allowLagnam || profile.allowLagnamNavamsa) {
+    const allowed = profile.allowLagnam ?? [];
     if (allowed.some((rasi) => !RASI_IDS.includes(rasi)))
       throw new RangeError('Invalid Lagnam in timing profile');
+    const allowedPairs = profile.allowLagnamNavamsa;
+    if (
+      allowedPairs?.some(
+        ({ rasi, navamsa }) => !RASI_IDS.includes(rasi) || !RASI_IDS.includes(navamsa),
+      )
+    ) {
+      throw new RangeError('Invalid Lagnam Navamsa in timing profile');
+    }
     requireAny.push(
-      lagnamTimeline(timeline.start, end, place.coords).filter((window) =>
-        allowed.includes(window.rasi),
-      ),
+      allowedPairs
+        ? lagnamNavamsaTimeline(timeline.start, end, place.coords).filter(
+            (window) =>
+              allowed.includes(window.rasi) ||
+              allowedPairs.some(
+                ({ rasi, navamsa }) => rasi === window.rasi && navamsa === window.navamsa,
+              ),
+          )
+        : lagnamTimeline(timeline.start, end, place.coords).filter((window) =>
+            allowed.includes(window.rasi),
+          ),
     );
   }
   if (profile.weekdays && !profile.weekdays.includes(timeline.weekday)) requireAny.push([]);

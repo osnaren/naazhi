@@ -30,7 +30,14 @@ import {
   SunPosition,
   e_tilt,
 } from 'astronomy-engine';
-import { NAKSHATRA_IDS, RASI_IDS, type GrahaId, type NakshatraId, type RasiId } from './ids';
+import {
+  NAKSHATRA_IDS,
+  RASI_IDS,
+  siderealQuarterIndex,
+  type GrahaId,
+  type NakshatraId,
+  type RasiId,
+} from './ids';
 import type { Localized } from './locales';
 import { localDay, addDays, solarEvents, CHENNAI_COORDS, type GeoCoords } from './naazhigai';
 import {
@@ -469,20 +476,36 @@ function moonRasiIndexAt(ms: number) {
   return Math.floor(siderealMoonLongitude(new Date(ms)) / 30) % 12;
 }
 
-/** Ascendant sign intervals in an explicit UTC range, using the same model as natal charts. */
-export function lagnamTimeline(start: Date, end: Date, coords: GeoCoords) {
+function validateLagnamRange(start: Date, end: Date, coords: GeoCoords) {
   if (!(end > start) || +end - +start > 48 * 3_600_000) {
     throw new RangeError('Expected a positive interval of at most 48 hours');
   }
-  // At these latitudes each rising sign has ample duration for ten-minute bracketing.
+  // The interval sampling below is scoped to these latitudes.
   if (!(Math.abs(coords.lat) <= 60 && Math.abs(coords.lon) <= 180)) {
     throw new RangeError('Lagnam timeline supports latitudes from 60° S to 60° N');
   }
+}
+
+/** Ascendant sign intervals in an explicit UTC range, using the same model as natal charts. */
+export function lagnamTimeline(start: Date, end: Date, coords: GeoCoords) {
+  validateLagnamRange(start, end, coords);
   const indexAt = (ms: number) =>
     Math.floor(siderealAscendantLongitude(new Date(ms), coords) / 30) % 12;
   return limbIntervals(start, end, indexAt, 10 * 60_000).map(({ index, ...interval }) => ({
     ...interval,
     rasi: RASI_IDS[index]!,
+  }));
+}
+
+/** Ascendant intervals split at every 3°20′ crossing. */
+export function lagnamNavamsaTimeline(start: Date, end: Date, coords: GeoCoords) {
+  validateLagnamRange(start, end, coords);
+  const indexAt = (ms: number) =>
+    siderealQuarterIndex(siderealAscendantLongitude(new Date(ms), coords));
+  return limbIntervals(start, end, indexAt, 60_000).map(({ index, ...interval }) => ({
+    ...interval,
+    rasi: RASI_IDS[Math.floor(index / 9)]!,
+    navamsa: RASI_IDS[index % 12]!,
   }));
 }
 

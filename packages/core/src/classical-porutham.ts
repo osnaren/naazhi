@@ -12,9 +12,15 @@ export interface PoruthamBirth {
 }
 
 export const CLASSICAL_PORUTHAM = {
-  id: 'kalaprakasika-1917-factors-1',
+  id: 'kalaprakasika-1917-factors-2',
   source: 'https://navapanchangam.com/ta/learn/matching/',
+  edition: 'https://www.astrojyoti.com/wp-content/uploads/2019/09/Kalaprakasika_text.pdf',
 } as const;
+
+export interface ClassicalPoruthamOptions {
+  readonly streeDeergha?: 'beyond-thirteenth' | 'beyond-seventh';
+  readonly waiver?: 'review' | 'nava-any-condition';
+}
 
 const NINE = {
   dina: 'dinam-porutham',
@@ -232,8 +238,16 @@ function dina(bride: PoruthamBirth, groom: PoruthamBirth, count: number, a?: Ras
     const good = SAME_STAR_GOOD.includes(bride.star);
     if (!good && !SAME_STAR_MIXED.includes(bride.star))
       return result('dina', 'does-not-meet', 'same-star-listed-adverse');
-    if (signOptions(bride.star).length > 1)
-      return result('dina', 'review', 'conflicting-split-star-order');
+    if (signOptions(bride.star).length > 1) {
+      // For a two-and-two split both printed ordering passages agree on the earlier sign.
+      const equalSplit = (NAKSHATRA_IDS.indexOf(bride.star) * 4) % 9 === 7;
+      if (!(equalSplit && a && b && a !== b)) {
+        return result('dina', 'review', 'conflicting-split-star-order');
+      }
+      if (b !== signOptions(bride.star)[0]) {
+        return result('dina', 'does-not-meet', 'same-star-ordered-signs');
+      }
+    }
     return result(
       'dina',
       good ? 'meets' : 'mixed',
@@ -323,10 +337,33 @@ function signFactors(a?: RasiId, b?: RasiId) {
 }
 
 /** Ten factor-level readings under one named edition, with unresolved cases explicit. */
-export function classicalPorutham(bride: PoruthamBirth, groom: PoruthamBirth) {
+export function classicalPorutham(
+  bride: PoruthamBirth,
+  groom: PoruthamBirth,
+  options: ClassicalPoruthamOptions = {},
+) {
   const a = resolveSign(bride);
   const b = resolveSign(groom);
   const count = inclusiveStarCount(bride.star, groom.star);
+  const deergha = options.streeDeergha ?? 'beyond-thirteenth';
+  const waiver = options.waiver ?? 'review';
+  if (deergha !== 'beyond-thirteenth' && deergha !== 'beyond-seventh') {
+    throw new RangeError('Unknown Stree Deergha threshold');
+  }
+  if (waiver !== 'review' && waiver !== 'nava-any-condition') {
+    throw new RangeError('Unknown Porutham waiver interpretation');
+  }
+  const signReadings = signFactors(a, b);
+  const conditions: string[] = [];
+  if (a && b) {
+    const brideSign = RASI_IDS.indexOf(a);
+    const groomSign = RASI_IDS.indexOf(b);
+    if (SIGN_LORDS[brideSign] === SIGN_LORDS[groomSign]) conditions.push('same-sign-lord');
+    if (signReadings.find((factor) => factor.id === 'rasiLord')?.outcome === 'meets') {
+      conditions.push('mutually-friendly-sign-lords');
+    }
+    if (Math.abs(brideSign - groomSign) === 6) conditions.push('opposite-signs');
+  }
   const brideYoni = byGroup(YONI_GROUPS, bride.star);
   const groomYoni = byGroup(YONI_GROUPS, groom.star);
   const enemy = YONI_ENEMIES.some((pair) => samePair(brideYoni, groomYoni, pair));
@@ -337,6 +374,17 @@ export function classicalPorutham(bride: PoruthamBirth, groom: PoruthamBirth) {
   return {
     rule: CLASSICAL_PORUTHAM.id,
     count,
+    waiverReview: conditions.length
+      ? {
+          outcome: waiver === 'nava-any-condition' ? ('applies' as const) : ('review' as const),
+          conditions,
+          affectedFactors: ['rajju', 'vedha', 'gana', 'rasi'] as const,
+          source:
+            waiver === 'nava-any-condition'
+              ? CLASSICAL_PORUTHAM.source + 'porutham-exception-four-cancelled'
+              : CLASSICAL_PORUTHAM.edition,
+        }
+      : null,
     factors: [
       dina(bride, groom, count, a, b),
       gana(bride.star, groom.star),
@@ -345,13 +393,13 @@ export function classicalPorutham(bride: PoruthamBirth, groom: PoruthamBirth) {
         yesNo(mahendraPorutham(bride.star, groom.star).matches),
         'inclusive-count',
       ),
-      result('streeDeergha', yesNo(count > 13), 'after-thirteenth-star'),
+      result('streeDeergha', yesNo(count > (deergha === 'beyond-seventh' ? 7 : 13)), deergha),
       result(
         'yoni',
         brideYoni === groomYoni ? 'meets' : enemy ? 'does-not-meet' : 'mixed',
         'animal-pair',
       ),
-      ...signFactors(a, b),
+      ...signReadings,
       result('rajju', yesNo(rajju), 'body-group'),
       result(
         'vedha',
