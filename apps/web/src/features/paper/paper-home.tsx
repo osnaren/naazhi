@@ -384,6 +384,10 @@ export function PaperHome({ locale }: { locale: Locale }) {
     // The edge of the pad under every page takes today's paper and shows the days beneath it.
     root.style.setProperty('--pad', day.paper.ground);
     root.style.setProperty('--pad-ink', day.paper.ink);
+    // The phone's own bars take the colour of what stands under them.
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', tone === 'sheet' ? day.paper.ground : '#1a0f0a');
     [1, 2, 3].forEach((n) =>
       root.style.setProperty(`--pad-${n}`, quickPaper(shiftDay(day.date, n)).ground),
     );

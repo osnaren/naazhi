@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Naazhi",
-    "tagline": "Tamil astrology, beautifully explained",
+    "tagline": "The Tamil daily calendar",
     "meaning": "A naazhigai is the old Tamil measure of time: 24 minutes, sixty to a day. Panchangams still count the sky in it."
   },
   "nav": {
@@ -18,7 +18,6 @@
     "glossary": "Glossary",
     "learn": "Learn",
     "roadmap": "Roadmap",
-    "menu": "Menu",
     "close": "Close",
     "skip": "Skip to content",
     "primary": "Main",
@@ -27,7 +26,6 @@
   "naazhigai": {
     "live": "Live Tamil time",
     "unit": "Naazhigai",
-    "vinaadi": "Vinaadi",
     "short": "{n}n {v}v",
     "observatory": "Madras meridian · Sunrise {sunrise}",
     "sirupozhudhu": {
@@ -67,78 +65,10 @@
     }
   },
   "home": {
-    "eyebrow": "Tamil astrology, beautifully explained",
-    "title": "Read the sky the way our elders did",
-    "lead": "Naazhi is a living guide to Tamil josiyam. Explore the nine grahas, the twelve rasis and the twenty-seven stars, and see the reasoning behind every number.",
-    "ctaPrimary": "Find your name number",
-    "ctaSecondary": "Start learning",
-    "scroll": "Scroll to explore",
-    "grahas": {
-      "eyebrow": "Navagraham",
-      "title": "Nine grahas, one sky",
-      "body": "Seven lights you can see, and two shadows you cannot. Tamil tradition reads them together, each with its own day, colour, grain and temple.",
-      "cta": "Meet the nine grahas",
-      "hint": "Tap a graha in the sky"
-    },
-    "zodiac": {
-      "eyebrow": "Rasi and nakshatram",
-      "title": "Twelve rasis. Twenty seven stars.",
-      "body": "The sky is a circle of 360 degrees. Cut it into twelve and you get the rasis; cut it into twenty seven and you get the nakshatras, the stars the Moon visits each night.",
-      "cta": "How rasi and nakshatra work"
-    },
-    "numbers": {
-      "eyebrow": "Name numerology",
-      "title": "Every name carries a number",
-      "body": "Each letter has a value. Add them up, reduce to a single digit, and the number points to the graha that colours the name.",
-      "cta": "Try it with your name",
-      "example": "Murugan"
-    },
-    "pillars": {
-      "eyebrow": "One place for all of it",
-      "title": "Explore, learn, calculate, and live by the day",
-      "explore": {
-        "title": "Explore",
-        "body": "A living sky you can fly through, tap and question."
-      },
-      "learn": {
-        "title": "Learn",
-        "body": "Short, clear lessons on everything from thithi to dasa."
-      },
-      "calculate": {
-        "title": "Calculate",
-        "body": "Tools that show their working, not just an answer."
-      },
-      "today": {
-        "title": "Today",
-        "body": "Panchangam, rahu kalam and nalla neram for your city."
-      }
-    },
-    "tools": {
-      "eyebrow": "Tools",
-      "title": "What you can do here",
-      "live": "Live",
-      "soon": "Coming soon",
-      "open": "Open"
-    },
-    "closing": {
-      "title": "Why “Naazhi”?",
-      "cta": "See what is coming"
-    },
-    "shadow": "Shadow graha",
-    "stats": {
-      "grahas": {
-        "label": "Grahas",
-        "value": "9"
-      },
-      "rasis": {
-        "label": "Rasis",
-        "value": "12"
-      },
-      "stars": {
-        "label": "Nakshatras",
-        "value": "27"
-      }
-    }
+    "eyebrow": "The Tamil daily calendar",
+    "title": "The good hours and the hard ones, every day",
+    "lead": "Nalla Neram, Rahu Kalam, thithi and star for your city, on a sheet you tear each day. And the ideas behind them, explained simply.",
+    "shadow": "Shadow graha"
   },
   "numerology": {
     "title": "What number does your name carry?",
@@ -151,13 +81,11 @@
     "clear": "Clear",
     "readAs": "We read this Tamil name as",
     "readAsHint": "Spelling changes the number. Edit it to match how you write your name in English.",
-    "useSpelling": "Use this spelling",
     "emptyName": "Type a name with at least one letter.",
     "invalidDate": "That date does not exist.",
     "howCounted": "How it was counted",
     "total": "Total",
     "reduces": "reduces to",
-    "nameNumber": "Name number",
     "compound": "Compound number",
     "compoundHint": "Chaldean readings also look at the number before it is reduced.",
     "master": "Master number",
@@ -218,14 +146,11 @@
     "years": "{n} years",
     "temple": "Navagraha temple",
     "all": "All grahas",
-    "viewInSky": "See it in the sky",
     "dragHint": "Drag to turn",
     "story": "The story",
-    "numberLink": "The number {n}",
     "readMore": "Read the full story",
     "shrineView": "As they stand in a temple",
     "listView": "One by one",
-    "deltaMap": "The nine temples of the Kaveri delta",
     "agamaNote": "In the Agama temple layout, Surya stands at the centre and no two grahas face one another."
   },
   "rasis": {
@@ -373,7 +298,6 @@
     "months": "The twelve Tamil months",
     "monthsBody": "A Tamil month begins when the Sun enters a new rasi. Tap one to meet its rasi.",
     "full": "Full Moon",
-    "newMoon": "New Moon",
     "dasaBody": "Tradition counts a full life as 120 years and shares it among the nine grahas. Each length here is true to its years. Where a life begins on the rod depends on the birth star."
   },
   "glossaryPage": {
@@ -455,12 +379,7 @@
     "note": "Naazhi shares Tamil astrology as culture and knowledge, for curiosity and reflection. It does not replace professional advice.",
     "made": "Made with care in Tamil Nadu",
     "explore": "Explore",
-    "rights": "All rights reserved.",
-    "sky": "Nine lights · One living sky",
-    "backToTop": "Return to dawn",
-    "weaveKolam": "Tap to weave a new kolam",
-    "pauseMotion": "Pause celestial motion",
-    "resumeMotion": "Resume celestial motion"
+    "sky": "Nine lights · One living sky"
   },
   "notFound": {
     "title": "This sheet has been torn off",
@@ -468,7 +387,6 @@
     "home": "See today"
   },
   "a11y": {
-    "sceneLabel": "An animated view of the nine grahas orbiting, with the zodiac ring around them",
     "loading": "Loading"
   },
   "paper": {
@@ -512,7 +430,6 @@
     "coming": "Coming up",
     "week": "The next sheets",
     "kural": "Kural {n}",
-    "noTable": "No table for this city yet",
     "differ": "Worked out for {city}. Printed calendars can differ by some minutes.",
     "full": "Full panchangam",
     "weekLink": "Seven days",
@@ -532,10 +449,8 @@
     },
     "wallView": {
       "window": "The river",
-      "pinned": "Kept dates",
       "keep": "Keep this date",
-      "kept": "Kept",
-      "empty": "Keep a date and it hangs here"
+      "kept": "Kept"
     },
     "places": {
       "label": "Main places",

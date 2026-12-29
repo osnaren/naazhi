@@ -18,12 +18,12 @@ export function localizedUrl(locale: Locale, path: string): string {
   return `${SITE.url}/${locale}${clean}`;
 }
 
-/** Canonical URL plus hreflang alternates for every locale, with English as x-default. */
+/** Canonical URL plus hreflang alternates for every locale, with Tamil as x-default. */
 export function alternates(path: string): NonNullable<Metadata['alternates']> {
   const languages: Record<string, string> = Object.fromEntries(
     LOCALES.map((l) => [l === 'ta' ? 'ta-IN' : 'en-IN', localizedUrl(l, path)]),
   );
-  languages['x-default'] = localizedUrl('en', path);
+  languages['x-default'] = localizedUrl('ta', path);
   return { languages };
 }
 

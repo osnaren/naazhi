@@ -63,10 +63,20 @@ async function navigate(request, path) {
 
 async function localizedRoot(url) {
   const stored = await self.cookieStore?.get('NEXT_LOCALE').catch(() => null);
-  const preferred = stored?.value ?? self.navigator.language;
   const target = new URL(url);
-  target.pathname = /^ta(?:-|$)/i.test(preferred) ? '/ta' : '/en';
+  // Tamil opens first, as it does online.
+  target.pathname = stored?.value === 'en' ? '/en' : '/ta';
   return Response.redirect(target);
+}
+
+/** Paintings and planets are kept once they have been seen, not fetched all at the start. */
+async function picture(request, path) {
+  const cache = await caches.open(version);
+  const kept = await cache.match(path);
+  if (kept) return kept;
+  const response = await fetch(request);
+  if (response.ok && response.status === 200) await cache.put(path, response.clone());
+  return response;
 }
 
 self.addEventListener('fetch', (event) => {
@@ -82,6 +92,8 @@ self.addEventListener('fetch', (event) => {
     } else if (pages.has(path)) {
       event.respondWith(navigate(request, path));
     }
+  } else if (/^\/(art|portraits)\/[a-z0-9-]+\.webp$/.test(url.pathname) && !url.search) {
+    event.respondWith(picture(request, url.pathname));
   } else if (assets.has(url.pathname) && !url.search) {
     event.respondWith(
       caches

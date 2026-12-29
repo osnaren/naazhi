@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Naazhi · நாழி',
     short_name: 'Naazhi',
-    description: 'Tamil astrology, beautifully explained. தமிழ் ஜோதிடம், அழகாக விளக்கப்பட்டது.',
+    description: 'The Tamil daily calendar. தமிழ் தினசரி நாட்காட்டி.',
     start_url: '/',
     display: 'standalone',
     background_color: SITE.themeColor,
