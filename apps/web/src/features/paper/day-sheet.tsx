@@ -5,14 +5,22 @@ import { pick, toTamilNumerals, type Locale } from '@naazhi/i18n';
 import { useTranslations } from 'next-intl';
 import { useMemo, type ReactNode, type Ref } from 'react';
 import { dayNames, quickPaper, shiftDay, type Day } from './day';
-import { DayStrip } from './day-strip';
-import { GRAIN } from './grain';
+import { DayArc } from './day-arc';
+import { GRAIN } from '@/components/layout/textures';
 import { tonesOf } from '@naazhi/design';
 import { Plate, plateLayout, type PlateSize } from './plate';
-import { dateWords, durationWords, spanWords, timeWords } from './words';
+import { dateWords, durationWords, spanWords, timeWords, type SpanWords } from './words';
 
 /** Height of the torn binding, the small controls and the weekday, above the number. */
-export const HEAD = 114;
+export const HEAD = 112;
+
+/** The thithi at this moment: the one at sunrise gives way to the next when it ends. */
+const running = (limb: Day['reading']['thithi'], now: number) =>
+  now && limb.endsAt && limb.nextName && now >= +limb.endsAt ? limb.nextName : limb.name;
+
+/** "Morning", or "morning – noon" when a time runs from one into the other. */
+const partsOf = (words: SpanWords) =>
+  words.toPart ? `${words.fromPart} – ${words.toPart}` : words.fromPart;
 
 /** The first screen of a day. The same component draws yesterday, today and tomorrow. */
 export function DaySheet({
@@ -54,6 +62,11 @@ export function DaySheet({
   const rahuWords = spanWords(rahu.start, rahu.end, zone, locale);
   const rahuOver = isToday && now >= +rahu.end;
 
+  // Ekadasi can begin after sunrise, while the moon's day still reads Dasami. Say from when.
+  const { thithi } = reading;
+  const fastFrom =
+    thithi.index % 15 === 9 && thithi.endsAt ? timeWords(thithi.endsAt, zone, locale) : null;
+
   const tones = tonesOf(day.paper);
   let line: { lead: string; body?: string };
   if (!moment) {
@@ -66,7 +79,10 @@ export function DaySheet({
     line =
       tone === 'quiet'
         ? { lead: t('rahuNow'), body: t('rahuAdvice', { time: end }) }
-        : { lead: t('goodNow'), body: t('goodAdvice', { time: end }) };
+        : {
+            lead: t('goodNow', { name: nameOf(moment.current.id) }),
+            body: t('goodAdvice', { time: end }),
+          };
   } else if (moment.next && moment.remaining !== null) {
     line = {
       lead: t('startsIn', {
@@ -122,7 +138,7 @@ export function DaySheet({
                 style={{ paddingTop: layout.moon.y + layout.moon.r + 5 }}
                 onClick={() => onExplain?.('thithi')}
               >
-                <strong>{pick(reading.thithi.name, locale)}</strong>
+                <strong>{pick(running(reading.thithi, isToday ? now : 0), locale)}</strong>
                 <small>{pick(reading.paksham, locale).split(' · ')[0]}</small>
               </button>
               <button
@@ -131,7 +147,17 @@ export function DaySheet({
                 style={{ top: layout.stars.y + layout.stars.s * 74 }}
                 onClick={() => onExplain?.('star')}
               >
-                <strong>{pick(day.star, locale)}</strong>
+                <strong>
+                  {pick(
+                    isToday &&
+                      day.nextStar &&
+                      reading.nakshatram.endsAt &&
+                      now >= +reading.nakshatram.endsAt
+                      ? day.nextStar
+                      : day.star,
+                    locale,
+                  )}
+                </strong>
                 <small>{t('names.star')}</small>
               </button>
             </div>
@@ -167,18 +193,22 @@ export function DaySheet({
             {names.length > 0 && (
               <ul className="pp-names">
                 {names.slice(0, 2).map((n) => (
-                  <li key={n.en}>{pick(n, locale)}</li>
+                  <li key={n.en}>
+                    {/ekadasi/i.test(n.en) && fastFrom
+                      ? t('nameFrom', { name: pick(n, locale), time: fastFrom })
+                      : pick(n, locale)}
+                  </li>
                 ))}
               </ul>
             )}
           </div>
 
-          <div className="pp-now" role={live ? 'status' : undefined} aria-live="off">
-            <p className="pp-now-lead">{line.lead}</p>
+          <DayArc day={day} now={isToday ? now : 0} locale={locale}>
+            <p className="pp-now-lead" role={live ? 'status' : undefined} aria-live="off">
+              {line.lead}
+            </p>
             {line.body && <p className="pp-now-body">{line.body}</p>}
-          </div>
-
-          <DayStrip day={day} now={isToday ? now : 0} />
+          </DayArc>
 
           <div className="pp-answers">
             <button
@@ -197,11 +227,10 @@ export function DaySheet({
                     className="pp-time"
                     data-state={isToday && now >= +w.end ? 'past' : open ? 'open' : undefined}
                   >
-                    <small>{locale === 'ta' ? words.fromPart : ''}</small>
+                    <small>{partsOf(words)}</small>
                     <b>
                       {words.from} – {words.to}
                     </b>
-                    {locale === 'en' && <small>{words.toPart || words.fromPart}</small>}
                   </span>
                 );
               })}
@@ -214,13 +243,16 @@ export function DaySheet({
               data-state={rahuOver ? 'past' : undefined}
             >
               <span className="pp-label">{nameOf('rahu')}</span>
+              <span className="pp-time">
+                <small>{partsOf(rahuWords)}</small>
+                <b>
+                  {rahuWords.from} – {rahuWords.to}
+                </b>
+              </span>
               {tone === 'quiet' && moment?.remaining ? (
                 <>
                   <span className="pp-count">
                     {t('left', { time: durationWords(moment.remaining, locale) })}
-                  </span>
-                  <span className="pp-time">
-                    <small>{rahuWords.text}</small>
                   </span>
                   <span
                     className="pp-drain"
@@ -228,22 +260,14 @@ export function DaySheet({
                   />
                 </>
               ) : (
-                <>
-                  <span className="pp-time">
-                    <small>{locale === 'ta' ? rahuWords.fromPart : ''}</small>
-                    <b>
-                      {rahuWords.from} – {rahuWords.to}
-                    </b>
-                    {locale === 'en' && <small>{rahuWords.toPart || rahuWords.fromPart}</small>}
-                  </span>
+                isToday &&
+                (rahuOver || now < +rahu.start) && (
                   <span className="pp-hint">
                     {rahuOver
                       ? t('past')
-                      : isToday && now < +rahu.start
-                        ? t('startsSoon', { time: durationWords(+rahu.start - now, locale) })
-                        : ' '}
+                      : t('startsSoon', { time: durationWords(+rahu.start - now, locale) })}
                   </span>
-                </>
+                )
               )}
             </button>
           </div>

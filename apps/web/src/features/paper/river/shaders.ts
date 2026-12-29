@@ -194,6 +194,8 @@ void main(){
     float f=smoothstep(w,w*.35,abs(p.x)); float core=smoothstep(w*.75,0.,abs(p.x))*smoothstep(0.,.16,y)*smoothstep(.92,.3,y);
     vec3 c=mix(vec3(1.,.42,.08),vec3(1.,.80,.36),smoothstep(.9,.25,y)); c=mix(c,vec3(1.,.97,.82),core);
     float al=f*smoothstep(-.01,.07,y); o=vec4(c*al,al*.86)*uA; }
+  else if(uK==6){ vec4 t=texture(uTex,v); o=vec4(t.rgb*uC,t.a)*uA*smoothstep(.55,1.,v.y); }
+  else if(uK==5){ float r=length((v-.5)*2.); o=vec4(uC,1.)*smoothstep(1.,.1,r)*uA; }
   else if(uK==2){ float r=length(v-.5)*2.; o=vec4(uC*pow(max(0.,1.-r),2.4)*uA,0.); }
   else if(uK==3){
     float y=v.y; float n=ns(vec2(uSeed*7.+v.x*2.,y*15.-uT*1.5)); float n2=ns(vec2(v.x*3.+uSeed,y*34.-uT*2.4));

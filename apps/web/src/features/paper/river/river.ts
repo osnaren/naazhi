@@ -63,8 +63,8 @@ const WHITE = [1, 1, 1] as const;
  * drawn in code and the painted one line up. `aspect` is height over width.
  */
 export const PICTURES = {
-  tall: { aspect: 1.5, horizon: 0.52, landing: 0.72, focus: [0.54, 0.47], lamp: 0.13 },
-  wide: { aspect: 2 / 3, horizon: 0.55, landing: 0.8, focus: [0.56, 0.5], lamp: 0.072 },
+  tall: { aspect: 1.5, horizon: 0.56, landing: 0.7, focus: [0.54, 0.5], lamp: 0.11 },
+  wide: { aspect: 2 / 3, horizon: 0.55, landing: 0.76, focus: [0.56, 0.5], lamp: 0.062 },
 } as const;
 
 /** Side to side path of the lamps as they come down the river, near = 1. */
@@ -97,8 +97,8 @@ const COURSE = {
  * makes room for the woman once she is painted.
  */
 const KOLAM_SPOT = {
-  tall: { x: ART.cutouts['kolam-woman'] ? -0.32 : 0.06, z: 2.36, half: 0.42 },
-  wide: { x: 0.34, z: 4.35, half: 0.74 },
+  tall: { x: ART.cutouts['kolam-woman'] ? -0.22 : 0.06, z: 2.9, half: 0.46 },
+  wide: { x: 0.2, z: 4.6, half: 0.66 },
 } as const;
 
 /** Which two paintings the hour falls between, and how far. */
@@ -290,7 +290,7 @@ export class River {
     const [x2, y2] = course[i + 1]!;
     const t = clamp((near - x1) / (x2 - x1));
     const s = mix(y1, y2, t * t * (3 - 2 * t));
-    const depth = f.edge * Math.min(0.9, 0.74 * Math.pow(near, 0.92));
+    const depth = f.edge * Math.min(0.86, 0.66 * Math.pow(near, 0.92));
     const spot = f.at(s + side * f.lamp * near * 0.55, f.horizon + depth / f.aspect);
     return { ...spot, near, size: f.across * f.lamp * near };
   }
@@ -305,7 +305,10 @@ export class River {
     return f.at(0.5 + (spot.x + x * spot.half) / z, f.horizon + 1 / z / f.aspect);
   }
 
-  draw(frame: RiverFrame) {
+  draw(given: RiverFrame) {
+    // On a day with people on the landing, they stand where the kolam would be.
+    const people = given.art.some((a) => a.place === 'landing' && ART.cutouts[a.file]);
+    const frame = people ? { ...given, kolam: null } : given;
     const { gl, scene, width: W, height: H, ratio } = this;
     const { view, clip } = frame;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
@@ -393,8 +396,9 @@ export class River {
     const paintings = ART.river[frame.shape];
     const [from, to, share] = hoursAround(frame.hour);
     const mask = this.painting(paintings?.mask);
-    const a = this.painting(paintings?.hours[from] ?? paintings?.hours.dawn);
-    const b = this.painting(paintings?.hours[to] ?? paintings?.hours.dawn) ?? a;
+    const hours = paintings?.hours;
+    const a = this.painting(hours?.[from] ?? hours?.dawn);
+    const b = this.painting(hours?.[to] ?? hours?.dawn) ?? a;
     const painted = mask !== null && a !== null;
     gl.uniform1f(u.uPainted!, painted ? 1 : 0);
     gl.uniform1f(u.uBlend!, share);
@@ -419,12 +423,13 @@ export class River {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.activeTexture(gl.TEXTURE0);
 
-    this.drawSprites(frame, light.near, painted);
+    // Lamps stay on the water, behind whoever is on the landing.
     this.drawLamps(frame, light.near, light.stars * 0.6 + light.windows * 0.4);
+    this.drawSprites(frame, light.near, painted);
   }
 
   private quad(
-    kind: 0 | 1 | 2 | 3 | 4,
+    kind: 0 | 1 | 2 | 3 | 4 | 5 | 6,
     box: Box,
     alpha: number,
     colour: readonly [number, number, number] = WHITE,
@@ -440,6 +445,26 @@ export class River {
     gl.uniform3f(u.uC!, colour[0], colour[1], colour[2]);
     gl.uniform1f(u.uSeed!, seed);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  /** A painted figure on wet stone: its reflection, the shadow it stands in, then itself. */
+  private stand(
+    box: Box,
+    texture: WebGLTexture,
+    tint: readonly [number, number, number],
+    depth: number,
+    middle = 0.5,
+  ) {
+    const { x, y, w, h } = box;
+    const foot = y + h;
+    this.quad(6, { x, y: foot + h * 0.985, w, h: -h }, 0.24, tint, 0, texture);
+    this.quad(
+      5,
+      { x: x + w * (middle - 0.44), y: foot - depth * 1.5, w: w * 0.88, h: depth * 2.4 },
+      0.5,
+      [0.05, 0.03, 0.05],
+    );
+    this.quad(0, box, 1, tint, 0, texture);
   }
 
   private startSprites(time: number) {
@@ -475,21 +500,29 @@ export class River {
       );
     }
     const { view } = frame;
+    const tint = (keep: number) =>
+      [mix(near[0], 1, keep), mix(near[1], 1, keep), mix(near[2], 1, keep)] as const;
     for (const art of frame.art) {
       const cut = ART.cutouts[art.file];
       const texture = this.painting(cut?.src);
       if (!cut || !texture) continue;
-      const h = Math.min(view.h * art.height, (view.w * cut.height) / cut.width);
-      const w = (h * cut.width) / cut.height;
       const sky = art.place === 'sky';
-      const y = sky
-        ? view.y + view.h * 0.05 + Math.sin(frame.time * 0.2) * view.h * 0.004
-        : f.at(0, f.landing + 0.07).y - h;
-      const light = sky
-        ? WHITE
-        : ([mix(near[0], 1, 0.45), mix(near[1], 1, 0.45), mix(near[2], 1, 0.45)] as const);
-      const x = view.x + (view.w - w) / 2 - frame.tilt[0] * w * (sky ? 0.006 : 0.012);
-      this.quad(0, { x, y, w, h }, sky ? 0.92 : 1, light, 0, texture);
+      if (sky) {
+        // Above the tower, never over it.
+        const roof = f.at(0, frame.shape === 'tall' ? 0.262 : 0.215).y;
+        const top = view.y + view.h * 0.02;
+        const h = Math.min((roof - top) * 0.98, (view.w * 0.86 * cut.height) / cut.width);
+        const w = (h * cut.width) / cut.height;
+        const x = view.x + (view.w - w) / 2 - frame.tilt[0] * w * 0.006;
+        const y = roof - h + Math.sin(frame.time * 0.2) * h * 0.012;
+        this.quad(0, { x, y, w, h }, 1, tint(0.72), 0, texture);
+        continue;
+      }
+      const h = Math.min(view.h * art.height, (view.w * 0.98 * cut.height) / cut.width);
+      const w = (h * cut.width) / cut.height;
+      const feet = f.at(0, f.landing + (1 - f.landing) * 0.42).y;
+      const x = view.x + (view.w - w) / 2 - frame.tilt[0] * w * 0.012;
+      this.stand({ x, y: feet - h, w, h }, texture, tint(0.42), h * 0.07);
     }
     // She sits beside the kolam, and every line starts and ends at her fingers.
     const woman = ART.cutouts['kolam-woman'];
@@ -497,11 +530,11 @@ export class River {
     if (woman && sitting && frame.kolam && !frame.art.some((a) => a.place === 'landing')) {
       const spot = KOLAM_SPOT[frame.shape];
       const fingers = f.at(0.5 + (spot.x + spot.half) / spot.z, f.horizon + 1 / spot.z / f.aspect);
-      const w = f.across * (frame.shape === 'tall' ? 0.3 : 0.16);
+      const w = f.across * (frame.shape === 'tall' ? 0.27 : 0.15);
       const h = (w * woman.height) / woman.width;
-      const [hx = 0.2, hy = 0.84] = woman.hand ?? [];
-      const tint = [mix(near[0], 1, 0.4), mix(near[1], 1, 0.4), mix(near[2], 1, 0.4)] as const;
-      this.quad(0, { x: fingers.x - w * hx, y: fingers.y - h * hy, w, h }, 1, tint, 0, sitting);
+      const [hx = 0.03, hy = 0.857] = woman.hand ?? [];
+      const box = { x: fingers.x - w * hx, y: fingers.y - h * hy, w, h };
+      this.stand(box, sitting, tint(0.4), h * 0.05, 0.62);
     }
     const hand = this.handAt(frame);
     if (hand && frame.kolam && frame.kolam.drawn > 0 && frame.kolam.drawn < 1) {

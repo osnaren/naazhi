@@ -2,9 +2,9 @@
 
 import { useId, useMemo } from 'react';
 import { ASTERISMS } from '@/components/illustrations/nakshatra-asterism';
-import { cutworkFor, layDigits, tornEdge, type CutDigits } from './cutwork';
+import { prickedKolam, layDigits, tornEdge, type CutDigits } from './cutwork';
 import type { Day } from './day';
-import { GRAIN } from './grain';
+import { GRAIN } from '@/components/layout/textures';
 
 export interface PlateSize {
   readonly w: number;
@@ -66,7 +66,7 @@ export function Plate({
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const { w, h } = size;
   const { digits, moon, stars } = layout;
-  const cut = useMemo(() => cutworkFor(day.look.cutwork, day.date, w, h), [day, w, h]);
+  const cut = useMemo(() => prickedKolam(day.date, day.look.days.length > 0, w, h), [day, w, h]);
   const edge = useMemo(() => tornEdge(day.date, w, 6), [day.date, w]);
   const asterism = ASTERISMS[day.reading.nakshatram.index] ?? [];
   const full = h + head;
@@ -99,9 +99,6 @@ export function Plate({
             <g strokeWidth="0">
               {cut.dots.map((d, i) => (
                 <circle key={i} cx={d.x} cy={d.y} r={d.r} />
-              ))}
-              {cut.shapes.map((d, i) => (
-                <path key={i} d={d} />
               ))}
             </g>
           </g>

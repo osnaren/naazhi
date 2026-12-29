@@ -80,7 +80,7 @@ review: confirmed
 source: 'Who confirmed it, and where'
 ```
 
-Everything else is optional: `greeting`, `note`, `paper` (`ground`, `ink`), `cutwork` (`kolam`, `lotus`, `sugarcane`, `thoranam`), `river` (`mist`, `drift`, `lamps`), `art` (files in `apps/web/public/art`), `sound` and `sections` (`first`, `hide`). When two days meet, their titles, notes and pictures add up, and the higher `priority` wins the rest.
+Everything else is optional: `greeting`, `note`, `paper` (`ground`, `ink`), `river` (`mist`, `drift`, `lamps`), `art` (files in `apps/web/public/art`), `sound` and `sections` (`first`, `hide`). When two days meet, their titles, notes and pictures add up, and the higher `priority` wins the rest.
 
 ## Adding a lesson
 

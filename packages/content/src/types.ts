@@ -139,8 +139,6 @@ export interface Phase {
   readonly summary: Localized;
 }
 
-/** Shapes the sheet can have cut out of it. */
-export type Cutwork = 'kolam' | 'lotus' | 'sugarcane' | 'thoranam';
 /** What floats on the river besides the lamps. */
 export type RiverDrift = 'none' | 'lotus' | 'petals';
 export type DaySound =
@@ -175,7 +173,6 @@ export interface SpecialDay {
   readonly greeting?: Localized;
   readonly note?: Localized;
   readonly paper?: { readonly ground: string; readonly ink: string };
-  readonly cutwork?: Cutwork;
   readonly river?: {
     readonly mist?: number;
     readonly drift?: RiverDrift;

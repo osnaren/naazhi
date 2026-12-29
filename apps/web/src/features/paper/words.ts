@@ -64,11 +64,12 @@ export function durationWords(ms: number, locale: Locale): string {
   const total = Math.max(1, Math.ceil(ms / 60_000));
   const h = Math.floor(total / 60);
   const m = total % 60;
-  const hours = locale === 'ta' ? `${h} மணி` : `${h} hr`;
-  const minutes = locale === 'ta' ? `${m} நிமிடம்` : `${m} min`;
+  // A number never leaves its unit at the end of a line.
+  const hours = locale === 'ta' ? `${h}\u00a0மணி` : `${h}\u00a0hr`;
+  const minutes = locale === 'ta' ? `${m}\u00a0நிமிடம்` : `${m}\u00a0min`;
   if (!h) return minutes;
   // "மணி நேரம்" is a length of time, "மணி" alone is a clock hour.
-  if (!m) return locale === 'ta' ? `${h} மணி நேரம்` : hours;
+  if (!m) return locale === 'ta' ? `${h}\u00a0மணி\u00a0நேரம்` : hours;
   return `${hours} ${minutes}`;
 }
 

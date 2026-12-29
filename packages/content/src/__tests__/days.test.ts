@@ -27,7 +27,6 @@ describe('dayLook', () => {
       days: [],
       titles: [],
       paper: null,
-      cutwork: 'kolam',
       sound: 'river',
       river: { drift: 'none', lamps: 60 },
     });
@@ -42,7 +41,6 @@ describe('dayLook', () => {
   it('keeps both days when a muhurtham falls on Ekadasi', () => {
     const look = dayLook(factsFor('2027-03-04'));
     expect(look.days.map((d) => d.id)).toEqual(['muhurtham-2027-03-04', 'ekadasi']);
-    expect(look.cutwork).toBe('thoranam');
     expect(look.notes).toHaveLength(2);
   });
 

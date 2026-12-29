@@ -19,7 +19,7 @@ import { usePathname, useRouter } from '@/i18n/navigation';
 import { rememberCity, savedCity } from '@/features/today/selection';
 import { useSettings } from '@/lib/settings/store';
 import { useFeedback } from '@/lib/settings/use-feedback';
-import { dayNames, getDay, shiftDay, type Day } from './day';
+import { dayNames, getDay, quickPaper, shiftDay, type Day } from './day';
 import { DaySheet, HEAD } from './day-sheet';
 import { Details } from './details';
 import { Leaf, type LeafId } from './leaf';
@@ -33,7 +33,11 @@ import { Wall } from './wall';
 import { dateWords, spanWords } from './words';
 
 type View = 'sheet' | 'wall' | 'river';
-const NAV = 60;
+/** The folded edge of the pad: the four places and the sheets under them. */
+const NAV = 66;
+const WIDE = 900;
+/** Yesterday, the river, tomorrow. */
+const TURN = 52;
 
 const readUrl = () => {
   const q = new URLSearchParams(window.location.search);
@@ -69,6 +73,15 @@ function pose(el: HTMLElement, q: number, width: number, height: number) {
   el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${turn}deg) skewX(${-loose * 1.4}deg)`;
   el.style.setProperty('--pp-lift', String(Math.min(1, q * 1.4)));
 }
+
+/**
+ * Where the pad hangs. It fills a phone; on a wide screen it is a sheet on the left with the whole
+ * river standing open beside it.
+ */
+const padOf = ({ w }: { w: number }) =>
+  w < WIDE
+    ? { x: 0, w }
+    : { x: Math.round(w * 0.055), w: Math.round(Math.min(560, Math.max(430, w * 0.345))) };
 
 function useViewport() {
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
@@ -128,7 +141,7 @@ export function PaperHome({ locale }: { locale: Locale }) {
     kolamAt: 0,
     ripples: [],
     floated: [],
-    pinned: false,
+    beside: false,
   });
 
   // The address says which day, city and place to show. It is only known in the browser.
@@ -153,13 +166,26 @@ export function PaperHome({ locale }: { locale: Locale }) {
   );
   const live = date !== null && date === today;
 
-  const wide = viewport !== null && viewport.w >= 900;
+  const wide = viewport !== null && viewport.w >= WIDE;
+  // The number gets what the words leave, so larger letters or longer names never push a time off
+  // the first screen.
+  const [wordsHeight, setWordsHeight] = useState(284);
+  useLayoutEffect(() => {
+    const words = date && sheets.current.get(date)?.querySelector<HTMLElement>('.pp-body');
+    if (!words) return;
+    const seen = new ResizeObserver(() => setWordsHeight(words.offsetHeight));
+    seen.observe(words);
+    return () => seen.disconnect();
+  }, [date, viewport]);
   const plate = useMemo<PlateSize>(() => {
     if (!viewport) return { w: 390, h: 300 };
-    if (viewport.w >= 900) return { w: Math.round(viewport.w * 0.56), h: viewport.h - HEAD - NAV };
-    const room = viewport.h - NAV - 448;
-    return { w: viewport.w, h: Math.round(Math.min(400, Math.max(158, room))) };
-  }, [viewport]);
+    return {
+      w: padOf(viewport).w,
+      h: Math.round(
+        Math.min(wide ? 520 : 400, Math.max(158, viewport.h - NAV - HEAD - TURN - wordsHeight)),
+      ),
+    };
+  }, [viewport, wide, wordsHeight]);
 
   const riverReady = useRiver(canvas, river, reduced);
 
@@ -192,7 +218,7 @@ export function PaperHome({ locale }: { locale: Locale }) {
     if (!day) return;
     const s = river.current;
     s.day = day;
-    s.pinned = wide;
+    s.beside = wide;
     if (view !== 'river') {
       const { sunrise } = day.reading.kalams;
       // Another day is shown in its own early light, not at this minute of the clock.
@@ -200,7 +226,7 @@ export function PaperHome({ locale }: { locale: Locale }) {
     }
     const { digits } = plateLayout(day.number, plate);
     const face = sheets.current.get(day.date)?.querySelector<HTMLElement>('.pp-plate');
-    const top = face ? face.getBoundingClientRect().top + (wide ? 0 : window.scrollY) : 0;
+    const top = face ? face.getBoundingClientRect().top + window.scrollY : 0;
     if (s.open === 0 && s.wall === 0 && turn.current.q === 0)
       s.hole = {
         x: digits.x,
@@ -216,7 +242,10 @@ export function PaperHome({ locale }: { locale: Locale }) {
   );
   const lastRip = useRef(0);
 
-  const bounds = useCallback(() => ({ w: window.innerWidth, h: window.innerHeight }), []);
+  const bounds = useCallback(
+    () => ({ w: padOf({ w: window.innerWidth }).w, h: window.innerHeight }),
+    [],
+  );
 
   const applyTurn = useCallback(
     (el: HTMLElement | undefined, q: number) => {
@@ -310,7 +339,7 @@ export function PaperHome({ locale }: { locale: Locale }) {
       setTurning(dx < 0 ? 'next' : 'prev');
       return;
     }
-    const reach = Math.min(420, window.innerWidth * 0.78);
+    const reach = Math.min(420, bounds().w * 0.78);
     const pulled = (dx - s.from) / reach;
     const kind = turning;
     if (!kind) return;
@@ -348,12 +377,23 @@ export function PaperHome({ locale }: { locale: Locale }) {
     if (tone !== 'sheet') window.scrollTo({ top: 0 });
     // Someone comes out to draw today's kolam each time the river is opened.
     if (tone === 'river') s.kolamAt = performance.now() + 900;
-    document.documentElement.dataset.paper = tone;
+    const root = document.documentElement;
+    root.dataset.paper = tone;
+    // The edge of the pad under every page takes today's paper and shows the days beneath it.
+    root.style.setProperty('--pad', day.paper.ground);
+    root.style.setProperty('--pad-ink', day.paper.ink);
+    [1, 2, 3].forEach((n) =>
+      root.style.setProperty(`--pad-${n}`, quickPaper(shiftDay(day.date, n)).ground),
+    );
 
     const padBox = pad.current?.getBoundingClientRect();
     const paneBox = pane.current?.getBoundingClientRect();
     if (paneBox) s.pane = { x: paneBox.x, y: paneBox.y, w: paneBox.width, h: paneBox.height };
-    const scale = padBox ? padBox.width / viewport.w : 0.44;
+    const hung = padOf(viewport);
+    root.style.setProperty('--pack-x', `${hung.x}px`);
+    root.style.setProperty('--pack-w', `${hung.w}px`);
+    root.style.setProperty('--pack-shape', String(viewport.h / hung.w));
+    const scale = padBox ? padBox.width / hung.w : 0.44;
 
     const paint = () => {
       const { open: o, wall: w } = s;
@@ -365,8 +405,13 @@ export function PaperHome({ locale }: { locale: Locale }) {
       if (w > 0 && padBox) {
         const k = 1 + (scale - 1) * w;
         box.style.transformOrigin = '0 0';
-        box.style.transform = `translate3d(${padBox.x * w}px, ${padBox.y * w}px, 0) scale(${k})`;
+        box.style.transform = `translate3d(${(padBox.x - hung.x) * w}px, ${padBox.y * w}px, 0) scale(${k})`;
         box.style.opacity = String(1 - Math.min(1, o * 2));
+      } else if (o > 0 && wide) {
+        // The river is already there: the pad only swings out of its way.
+        box.style.transformOrigin = '50% 0';
+        box.style.transform = `translate3d(${-(hung.x + hung.w * 1.25) * o}px, 0, 0) rotate(${o * 5}deg)`;
+        box.style.opacity = '';
       } else if (o > 0) {
         const cx = hole.x + hole.w / 2;
         const cy = hole.y + hole.h / 2;

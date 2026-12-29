@@ -7,7 +7,6 @@ greeting: { en: 'A day for weddings', ta: 'திருமணங்களுக�
 note:
   en: 'Confirm the muhurtham time with your own almanac.'
   ta: 'முகூர்த்த நேரத்தை உங்கள் பஞ்சாங்கத்தில் உறுதிசெய்யுங்கள்.'
-cutwork: thoranam
 river:
   mist: 0.4
   drift: petals

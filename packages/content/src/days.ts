@@ -1,6 +1,6 @@
 import type { Localized } from '@naazhi/core';
 import { DAYS } from './generated/days';
-import type { Cutwork, DayArt, DaySound, RiverDrift, SpecialDay } from './types';
+import type { DayArt, DaySound, RiverDrift, SpecialDay } from './types';
 
 /** The facts a day is matched on. They come from the daily reading. */
 export interface DayFacts {
@@ -19,7 +19,6 @@ export interface DayLook {
   readonly greeting: Localized | null;
   readonly notes: readonly Localized[];
   readonly paper: { readonly ground: string; readonly ink: string } | null;
-  readonly cutwork: Cutwork;
   readonly river: {
     readonly mist: number;
     readonly drift: RiverDrift;
@@ -57,7 +56,6 @@ export function dayLook(facts: DayFacts, all: readonly SpecialDay[] = DAYS): Day
     greeting: first((d) => d.greeting) ?? null,
     notes: days.flatMap((d) => (d.note ? [d.note] : [])),
     paper: first((d) => d.paper) ?? null,
-    cutwork: first((d) => d.cutwork) ?? 'kolam',
     river: {
       mist: first((d) => d.river?.mist) ?? 0.45,
       drift: first((d) => d.river?.drift) ?? 'none',

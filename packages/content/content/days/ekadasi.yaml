@@ -7,7 +7,6 @@ greeting: { en: 'A day kept for Vishnu', ta: 'திருமாலுக்க�
 note:
   en: 'Many people fast today and end the fast the next morning, after sunrise.'
   ta: 'பலர் இன்று விரதம் இருந்து, மறுநாள் காலை சூரிய உதயத்திற்குப் பின் விரதத்தை முடிப்பர்.'
-cutwork: lotus
 river:
   mist: 0.75
   drift: lotus

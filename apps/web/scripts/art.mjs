@@ -5,7 +5,8 @@
  *
  * Reads docs/prompts/finished, cuts out backgrounds, lines the four lights of the river up with
  * each other, writes small files to public/art and lists them in the river's art.json. Run it as
- * often as you like: it always starts from the finished pictures.
+ * often as you like: it always starts from the finished pictures, and keeps what is already in the
+ * app when its original is not at hand.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, parse } from 'node:path';
@@ -17,10 +18,20 @@ const FROM = process.argv[2] ?? join(WEB, '../../docs/prompts/finished');
 const TO = join(WEB, 'public/art');
 const LIST = join(WEB, 'src/features/paper/river/art.json');
 
-/** Where things are in the pictures if they follow the prompts. `place.json` can correct them. */
+/**
+ * Where things are in the pictures, as shares of their size: the far bank, the edge of the stone,
+ * and how far in from the left the pillar stands still. `place.json` can correct them.
+ */
 const SHAPES = {
-  tall: { width: 1024, height: 1536, horizon: 0.52, landing: 0.72, prefix: 'river' },
-  wide: { width: 1536, height: 1024, horizon: 0.55, landing: 0.8, prefix: 'river-wide' },
+  tall: { width: 1024, height: 1536, horizon: 0.56, landing: 0.7, still: 0.1, prefix: 'river' },
+  wide: {
+    width: 1536,
+    height: 1024,
+    horizon: 0.55,
+    landing: 0.76,
+    still: 0.046,
+    prefix: 'river-wide',
+  },
 };
 const HOURS = ['dawn', 'day', 'dusk', 'night'];
 const CUTOUTS = ['kolam-woman', 'ranganatha', 'wedding', 'pongal', 'leaf-lamp', 'olai-bundle'];
@@ -106,7 +117,9 @@ async function maskFor(input, shape) {
     for (let x = 0; x < w; x++) {
       const i = y * w + x;
       const v = y / h;
-      const water = step(shape.horizon - 0.004, shape.horizon + 0.01, v);
+      // Water moves; the pillar in front of it must not.
+      const open = step(shape.still - 0.006, shape.still + 0.012, x / w);
+      const water = step(shape.horizon - 0.004, shape.horizon + 0.012, v) * open;
       const stone = step(shape.landing - 0.006, shape.landing + 0.008, v);
       out[i * 3] = sky[i] * 255;
       out[i * 3 + 1] = water * (1 - stone) * 255;
@@ -153,18 +166,58 @@ async function river(kind) {
   return { mask: `/art/${mask}`, hours, horizon, landing };
 }
 
+/**
+ * Which pixels of a glowing figure are the figure: everything its light closes round, also the dark
+ * lines and shadows inside it. Below `until` (a share of the height) it is only cloud.
+ */
+async function solidPart(data, width, height, until) {
+  const lit = Buffer.alloc(width * height);
+  for (let i = 0; i < lit.length; i++)
+    lit[i] = Math.max(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]) > 74 ? 255 : 0;
+  const one = { raw: { width, height, channels: 1 } };
+  // Grow until gaps close, find what the outside can reach, then shrink back.
+  const { data: closed } = await raw(sharp(lit, one).blur(7).threshold(70).toColourspace('b-w'));
+  const outside = new Uint8Array(width * height);
+  const queue = [0];
+  outside[0] = 1;
+  while (queue.length) {
+    const i = queue.pop();
+    const x = i % width;
+    for (const j of [x > 0 && i - 1, x < width - 1 && i + 1, i - width, i + width])
+      if (j !== false && j >= 0 && j < outside.length && !outside[j] && !closed[j]) {
+        outside[j] = 1;
+        queue.push(j);
+      }
+  }
+  const inside = Buffer.alloc(width * height);
+  for (let i = 0; i < inside.length; i++) inside[i] = outside[i] ? 0 : 255;
+  // One step at a time: sharp keeps only the last blur of a chain.
+  const { data: shrunk } = await raw(sharp(inside, one).blur(8).toColourspace('b-w'));
+  for (let i = 0; i < shrunk.length; i++) shrunk[i] = clamp((shrunk[i] - 222) / 22) * 255;
+  const { data: soft } = await raw(sharp(shrunk, one).blur(1.6).toColourspace('b-w'));
+  for (let i = 0; i < soft.length; i++)
+    soft[i] *=
+      step(until + 0.05, until - 0.06, Math.floor(i / width) / height) *
+      step(0.1, 0.16, (i % width) / width) *
+      step(0.9, 0.85, (i % width) / width);
+  return soft;
+}
+
 /** Takes the plain background away: already clear, flat green, or black for things made of light. */
 async function cutOut(name, file) {
   const { data, info } = await raw(
     sharp(file).resize(1400, 1400, { fit: 'inside', withoutEnlargement: true }).ensureAlpha(),
   );
   const { width, height } = info;
+  // Soft cut-outs often carry a faint haze where they should be empty, and stop just short of solid.
+  for (let i = 3; i < data.length; i += 4) data[i] = clamp((data[i] - 26) / 218) * 255;
   const corner = [0, 1, 2, 3].map((c) => data[(width * 3 + 3) * 4 + c]);
   const clear = corner[3] < 20;
   const green = !clear && corner[1] > corner[0] + 24 && corner[1] > corner[2] + 24;
   const black = !clear && Math.max(corner[0], corner[1], corner[2]) < 26;
   if (!clear && !green && !black)
     throw new Error(`${name}: the background is neither clear, flat green nor black`);
+  const body = black ? await solidPart(data, width, height, place[name]?.solid ?? 0.62) : null;
   for (let i = 0; i < data.length; i += 4) {
     const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
     if (green) {
@@ -176,12 +229,14 @@ async function cutOut(name, file) {
       if (spill > 0 && alpha < 1) data[i + 1] = Math.max(r, b);
     } else if (black) {
       const light = Math.max(r, g, b) / 255;
-      // Never darker than the sky behind it: faint light only adds, full paint covers.
-      const alpha = clamp(light * 1.9);
+      // Faint light only adds to the sky behind it. The figure itself is painted solid.
+      const glow = clamp(light * 1.12);
+      const alpha = Math.max(glow, body[i / 4] / 255);
       const lift = alpha > 0.01 ? 1 / alpha : 0;
-      data[i] = clamp(r * lift, 0, 255);
-      data[i + 1] = clamp(g * lift, 0, 255);
-      data[i + 2] = clamp(b * lift, 0, 255);
+      // Cloud keeps some white in it, so it reads as cloud against a pale morning too.
+      const milk = (1 - body[i / 4] / 255) * 0.34;
+      for (const [c, v] of [r, g, b].entries())
+        data[i + c] = clamp(v * lift, 0, 255) * (1 - milk) + 255 * milk;
       data[i + 3] = alpha * 255;
     }
   }
@@ -204,33 +259,28 @@ async function cutOut(name, file) {
     .toFile(join(TO, `${name}.webp`));
   const entry = { src: `/art/${name}.webp`, width: out.width, height: out.height };
   if (name === 'kolam-woman') {
-    // Her fingers are the furthest thing to the left in the lower half of the picture.
-    let hand = [1, 0.85];
-    for (let y = Math.floor(h * 0.55); y < h; y++)
-      for (let x = 0; x < hand[0] * w; x++)
-        if (data[((box.t + y) * width + box.l + x) * 4 + 3] > 150) {
-          hand = [x / w, y / h];
-          break;
-        }
-    entry.hand = place.hand ?? hand.map((v) => Math.round(v * 1000) / 1000);
+    // Where the flour lands, measured on the whole picture.
+    const [x, y] = place.hand ?? [0.085, 0.847];
+    entry.hand = [(x * width - box.l) / w, (y * height - box.t) / h].map(
+      (v) => Math.round(v * 1000) / 1000,
+    );
   }
   console.log(`  ${name}.webp, ${clear ? 'clear' : green ? 'green' : 'black'} background`);
   return entry;
 }
 
-const art = { river: {}, cutouts: {}, wall: null };
+const art = JSON.parse(readFileSync(LIST, 'utf8'));
 const waiting = [];
 for (const kind of Object.keys(SHAPES)) {
   const found = await river(kind);
   if (found) art.river[kind] = found;
-  const { prefix } = SHAPES[kind];
-  for (const hour of kind === 'tall' ? HOURS : ['dawn', 'night'])
-    if (!files.has(`${prefix}-${hour}`)) waiting.push(`${prefix}-${hour}`);
+  for (const hour of HOURS)
+    if (!art.river[kind]?.hours[hour]) waiting.push(`${SHAPES[kind].prefix}-${hour}`);
 }
 for (const name of CUTOUTS) {
   const file = files.get(name);
   if (file) art.cutouts[name] = await cutOut(name, file);
-  else waiting.push(name);
+  else if (!art.cutouts[name]) waiting.push(name);
 }
 const wall = files.get('home-wall');
 if (wall) {
@@ -238,9 +288,26 @@ if (wall) {
     .resize(1080, 1620, { fit: 'cover' })
     .webp({ quality: 82 })
     .toFile(join(TO, 'home-wall.webp'));
+  // A wide room needs more wall than was painted: each edge is carried on by its own reflection.
+  const plain = await sharp(wall).resize(1080, 1620, { fit: 'cover' }).toBuffer();
+  for (const [side, left] of [
+    ['left', 0],
+    ['right', 810],
+  ]) {
+    const strip = await sharp(plain).extract({ left, top: 0, width: 270, height: 1620 }).toBuffer();
+    const back = await sharp(strip).flop().toBuffer();
+    const [first, second] = side === 'left' ? [strip, back] : [back, strip];
+    await sharp({ create: { width: 540, height: 1620, channels: 3, background: '#7fa594' } })
+      .composite([
+        { input: first, left: 0, top: 0 },
+        { input: second, left: 270, top: 0 },
+      ])
+      .webp({ quality: 78 })
+      .toFile(join(TO, `home-wall-${side}.webp`));
+  }
   art.wall = '/art/home-wall.webp';
   console.log('  home-wall.webp');
-} else waiting.push('home-wall');
+} else if (!art.wall) waiting.push('home-wall');
 
 writeFileSync(LIST, `${JSON.stringify(art, null, 2)}\n`);
-console.log(waiting.length ? `Still drawn in code: ${waiting.join(', ')}` : 'All 13 are in.');
+console.log(waiting.length ? `Not here yet: ${waiting.join(', ')}` : 'Every picture is in.');

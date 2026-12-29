@@ -8,39 +8,21 @@ import type { CSSProperties, Ref } from 'react';
 import { Link } from '@/i18n/navigation';
 import { dayNames, getDay, type Day } from './day';
 import { MiniSheet } from './details';
+import { ART } from './river/art';
 import { togglePinned, usePinned } from './pinned';
 import { PAPERS, riverLight } from '@naazhi/design';
 import { dateWords } from './words';
 
-/** A hanging bundle of palm leaves. Opens the lessons. */
+/** A bundle of palm leaves on a wooden bracket. Opens the lessons. */
 function OlaiBundle() {
+  const { src, width, height } = ART.cutouts['olai-bundle']!;
   return (
-    <svg viewBox="0 0 220 120" aria-hidden>
-      <path d="M70 0 V34 M150 0 V34" stroke="#6b1f16" strokeWidth="2.4" />
-      <g>
-        {Array.from({ length: 11 }, (_, i) => (
-          <path
-            key={i}
-            d={`M${8 + (i % 3) * 1.6} ${43 + i * 3.9} L${212 - ((i * 7) % 4)} ${42.4 + i * 3.9} l1.4 3.4 L${9 + (i % 2)} ${46.8 + i * 3.9}Z`}
-            fill={i % 2 ? '#d8b173' : '#c89c5a'}
-            stroke="#8a6230"
-            strokeWidth=".5"
-          />
-        ))}
-      </g>
-      <path d="M4 32h212l3 5-3 6H4l-3-6z" fill="#5a331a" />
-      <path d="M4 33.5h212l2 2.5H3z" fill="#8a5a33" />
-      <path d="M4 86h212l3 5-3 6H4l-3-6z" fill="#4c2a15" />
-      <path d="M4 87.4h212l2 2.4H3z" fill="#7b4d2a" />
-      <g fill="none" stroke="#a02a1c" strokeWidth="4.5">
-        <path d="M70 30v69M150 30v69" />
-        <path d="M70 99q-7 9-3 19M150 99q8 8 4 18" strokeWidth="2.4" />
-      </g>
-      <g fill="#7d1d13">
-        <circle cx="67" cy="118" r="3" />
-        <circle cx="154" cy="117" r="3" />
-      </g>
-    </svg>
+    <span className="pp-wall-olai">
+      {/* Decoration beside a written label; the file is already the right size. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} width={width} height={height} alt="" draggable={false} />
+      <i aria-hidden />
+    </span>
   );
 }
 
@@ -162,8 +144,11 @@ export function Wall({
         } as CSSProperties
       }
     >
-      <div className="pp-wall-plaster" aria-hidden />
-      <div className="pp-wall-spill" aria-hidden />
+      <div className="pp-wall-plaster" aria-hidden>
+        <i />
+        <i />
+        <i />
+      </div>
       <div className="pp-wall-floor" aria-hidden>
         <DateKolam date={day.date} className="pp-wall-kolam" />
       </div>
@@ -176,7 +161,7 @@ export function Wall({
       </button>
 
       <div ref={padRef} className="pp-wall-pad">
-        <i className="pp-wall-nail" aria-hidden />
+        <i className="pp-wall-cord" aria-hidden />
         <i className="pp-wall-stack" aria-hidden />
       </div>
 

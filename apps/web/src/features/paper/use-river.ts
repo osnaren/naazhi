@@ -24,7 +24,7 @@ export interface RiverState {
   /** When the kolam on the landing was begun, or 0 for a finished one. */
   kolamAt: number;
   /** On a wide screen the number stays in place while the page scrolls. */
-  pinned: boolean;
+  beside: boolean;
   ripples: { x: number; y: number; at: number }[];
   floated: { side: number; at: number }[];
 }
@@ -106,7 +106,7 @@ export function useRiver(
       last = t;
       const W = window.innerWidth;
       const H = window.innerHeight;
-      const scroll = s.pinned ? 0 : window.scrollY;
+      const scroll = window.scrollY;
       const hole: Box = { ...s.hole, y: s.hole.y - scroll };
       const full: Box = { x: 0, y: 0, w: W, h: H };
       let view: Box = {
@@ -116,6 +116,7 @@ export function useRiver(
         h: hole.h * 1.08,
       };
       let clip: Box = { x: hole.x - 14, y: hole.y - 40, w: hole.w + 28, h: hole.h + 80 };
+      if (s.beside) view = clip = full;
       if (s.wall > 0 && s.pane) {
         view = mixBox(view, s.pane, s.wall);
         clip = s.wall > 0.02 ? (s.wall > 0.98 ? s.pane : full) : clip;

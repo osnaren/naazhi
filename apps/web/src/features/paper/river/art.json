@@ -1,1 +1,60 @@
-{ "river": {}, "cutouts": {}, "wall": null }
+{
+  "river": {
+    "tall": {
+      "mask": "/art/river-mask.webp",
+      "hours": {
+        "dawn": "/art/river-dawn.webp",
+        "day": "/art/river-day.webp",
+        "dusk": "/art/river-dusk.webp",
+        "night": "/art/river-night.webp"
+      },
+      "horizon": 0.56,
+      "landing": 0.7
+    },
+    "wide": {
+      "mask": "/art/river-wide-mask.webp",
+      "hours": {
+        "dawn": "/art/river-wide-dawn.webp",
+        "day": "/art/river-wide-day.webp",
+        "dusk": "/art/river-wide-dusk.webp",
+        "night": "/art/river-wide-night.webp"
+      },
+      "horizon": 0.55,
+      "landing": 0.76
+    }
+  },
+  "cutouts": {
+    "kolam-woman": {
+      "src": "/art/kolam-woman.webp",
+      "width": 1036,
+      "height": 1100,
+      "hand": [0.033, 0.857]
+    },
+    "ranganatha": {
+      "src": "/art/ranganatha.webp",
+      "width": 1100,
+      "height": 582
+    },
+    "wedding": {
+      "src": "/art/wedding.webp",
+      "width": 1100,
+      "height": 725
+    },
+    "pongal": {
+      "src": "/art/pongal.webp",
+      "width": 1100,
+      "height": 735
+    },
+    "leaf-lamp": {
+      "src": "/art/leaf-lamp.webp",
+      "width": 1100,
+      "height": 558
+    },
+    "olai-bundle": {
+      "src": "/art/olai-bundle.webp",
+      "width": 1100,
+      "height": 355
+    }
+  },
+  "wall": "/art/home-wall.webp"
+}
