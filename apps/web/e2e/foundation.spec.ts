@@ -250,6 +250,22 @@ test('Vakya scope survives language changes without relabelling other cities', a
   await expect(page.locator('main')).toContainText('18:30–19:30');
 });
 
+test('an open calendar sheet calculates after the network disconnects', async ({
+  page,
+  context,
+}) => {
+  await freeze(page);
+  await page.goto('/en/today?city=chennai&view=sheet&date=2026-01-14');
+  await expect(preview(page)).toHaveValue(/method=thirukanitham/);
+  await context.setOffline(true);
+  await page.getByText('Vakya · solar', { exact: true }).click();
+  await expect(page.locator('main')).toContainText('Margazhi 30');
+  await button(page, 'Next day').click();
+  await expect(input(page)).toHaveValue('2026-01-15');
+  await expect(page.locator('main')).toContainText('Thai 1');
+  await expect(page.locator('main')).toContainText('18:30–19:30');
+});
+
 test('sheet follows local evening Pradosham across consecutive dates', async ({ page }) => {
   const url = '/en/today?city=chennai&view=sheet&date=2026-10-';
   await page.goto(url + '23');

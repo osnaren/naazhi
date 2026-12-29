@@ -1,5 +1,7 @@
 # Naazhi docs
 
+<!-- cspell:words Vākyakaraṇa -->
+
 Everything about how Naazhi is built, why it looks the way it does, and what is planned. Code-level
 how-tos for content and translations live in [CONTRIBUTING.md](../CONTRIBUTING.md); this folder holds
 the rest.
@@ -46,6 +48,7 @@ changes and dated observations. They do not certify the current calendar.
 - [Competitor audit and feature gaps](research/competitor-audit.md)
 - [Shared calculations for web and mobile](architecture/shared-calculations.md)
 - [Calculation, release and security checklist](guides/calculation-and-security-checklist.md)
+- [Vākyakaraṇa lunar table verification](research/vakya-entry-verification.md)
 - [Testing two weekday schedules across years](research/weekday-windows.md)
 - [Tamil astrology sources, local collection and household schedules](research/astrology-sources.md)
 - [Yoga clock audit across printed editions](research/yoga-audit.md)
@@ -69,6 +72,7 @@ changes and dated observations. They do not certify the current calendar.
 
 **Architecture**
 
+- [Offline calculations and data protection](architecture/offline-data-protection.md)
 - [Calendar contract · Shared dates, rules and readings](architecture/calendar-contract.md)
 - [Overview](architecture/overview.md): packages, content pipeline, languages, themes, 3D, SEO
 - [Scene system](architecture/scene-system.md): a director and scene registry for the landing journey _(proposed)_
