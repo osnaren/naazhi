@@ -5,7 +5,7 @@ import { cn } from '@naazhi/ui';
  * Each entry holds 2–6 star coordinates [x, y, magnitude] connected delicately like an old
  * Tamil observatory chart.
  */
-const ASTERISMS: readonly (readonly [number, number, number][])[] = [
+export const ASTERISMS: readonly (readonly [number, number, number][])[] = [
   [
     [24, 52, 2.8],
     [58, 30, 3.2],

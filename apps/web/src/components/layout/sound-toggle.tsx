@@ -32,6 +32,7 @@ function pageMoodForPath(pathname: string): Exclude<AmbientScene, 'silence'> {
   }
   if (pathname.startsWith('/learn') || pathname.startsWith('/glossary')) return 'focus';
   if (pathname.startsWith('/roadmap') || pathname.startsWith('/tools')) return 'temple';
+  if (pathname === '/') return 'river';
   return 'cosmos';
 }
 

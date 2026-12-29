@@ -138,3 +138,50 @@ export interface Phase {
   readonly title: Localized;
   readonly summary: Localized;
 }
+
+/** Shapes the sheet can have cut out of it. */
+export type Cutwork = 'kolam' | 'lotus' | 'sugarcane' | 'thoranam';
+/** What floats on the river besides the lamps. */
+export type RiverDrift = 'none' | 'lotus' | 'petals';
+export type DaySound =
+  'river' | 'temple' | 'mohanam' | 'kalyani' | 'hamsadhwani' | 'cosmos' | 'focus';
+
+export interface DayArt {
+  /** A file in apps/web/public/art. */
+  readonly file: string;
+  readonly place: 'sky' | 'far-bank' | 'steps';
+  readonly alt: Localized;
+  /** Share of the screen height, 0..1. */
+  readonly height: number;
+}
+
+/** A day that looks or reads differently. Every field except the first group is optional. */
+export interface SpecialDay {
+  readonly id: string;
+  /** All given conditions must hold. */
+  readonly match: {
+    readonly date?: string;
+    readonly tamil?: { readonly month: string; readonly day?: number };
+    readonly observance?: string;
+    readonly weekday?: number;
+  };
+  /** When two days meet, the higher number wins each field. */
+  readonly priority: number;
+  readonly title: Localized;
+  readonly review: 'confirmed' | 'needs-check';
+  readonly source: string;
+
+  readonly greeting?: Localized;
+  readonly note?: Localized;
+  readonly paper?: { readonly ground: string; readonly ink: string };
+  readonly cutwork?: Cutwork;
+  readonly river?: {
+    readonly mist?: number;
+    readonly drift?: RiverDrift;
+    readonly lamps?: number;
+  };
+  readonly art?: readonly DayArt[];
+  readonly sound?: DaySound;
+  /** Section ids of the daily sheet to move to the front, or to leave out. */
+  readonly sections?: { readonly first?: readonly string[]; readonly hide?: readonly string[] };
+}

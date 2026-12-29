@@ -1,0 +1,84 @@
+import type { Locale } from '@naazhi/i18n';
+
+/** Minutes after midnight in a time zone. */
+export function minutesIn(date: Date, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(date);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)!.value);
+  return get('hour') * 60 + get('minute');
+}
+
+/** How people name the hour: morning, noon, evening. English keeps AM and PM. */
+export function partOfDay(minutes: number, locale: Locale): string {
+  const h = minutes / 60;
+  if (locale === 'en') return h < 12 ? 'AM' : 'PM';
+  if (h < 3) return 'இரவு';
+  if (h < 6) return 'அதிகாலை';
+  if (h < 12) return 'காலை';
+  if (h < 15) return 'மதியம்';
+  if (h < 19) return 'மாலை';
+  return 'இரவு';
+}
+
+export function clockOf(minutes: number): string {
+  const h = Math.floor(minutes / 60) % 12 || 12;
+  return `${h}:${String(minutes % 60).padStart(2, '0')}`;
+}
+
+export interface SpanWords {
+  readonly from: string;
+  readonly to: string;
+  readonly fromPart: string;
+  /** Empty when both ends share one part of the day. */
+  readonly toPart: string;
+  readonly text: string;
+}
+
+export function spanWords(start: Date, end: Date, timeZone: string, locale: Locale): SpanWords {
+  const a = minutesIn(start, timeZone);
+  const b = minutesIn(end, timeZone);
+  const fromPart = partOfDay(a, locale);
+  const last = partOfDay(b, locale);
+  const same = fromPart === last;
+  const from = clockOf(a);
+  const to = clockOf(b);
+  const text =
+    locale === 'ta'
+      ? `${fromPart} ${from} – ${same ? '' : `${last} `}${to}`
+      : `${from}${same ? '' : ` ${fromPart}`} – ${to} ${last}`;
+  return { from, to, fromPart, toPart: same ? '' : last, text };
+}
+
+export function timeWords(at: Date, timeZone: string, locale: Locale): string {
+  const m = minutesIn(at, timeZone);
+  const part = partOfDay(m, locale);
+  return locale === 'ta' ? `${part} ${clockOf(m)}` : `${clockOf(m)} ${part}`;
+}
+
+/** Whole minutes, rounded up, so a countdown never says 0 while the window is still open. */
+export function durationWords(ms: number, locale: Locale): string {
+  const total = Math.max(1, Math.ceil(ms / 60_000));
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  const hours = locale === 'ta' ? `${h} மணி` : `${h} hr`;
+  const minutes = locale === 'ta' ? `${m} நிமிடம்` : `${m} min`;
+  if (!h) return minutes;
+  // "மணி நேரம்" is a length of time, "மணி" alone is a clock hour.
+  if (!m) return locale === 'ta' ? `${h} மணி நேரம்` : hours;
+  return `${hours} ${minutes}`;
+}
+
+export function dateWords(
+  date: string,
+  locale: Locale,
+  options: Intl.DateTimeFormatOptions,
+): string {
+  return new Intl.DateTimeFormat(locale === 'ta' ? 'ta-IN' : 'en-IN', {
+    ...options,
+    timeZone: 'UTC',
+  }).format(new Date(`${date}T00:00Z`));
+}

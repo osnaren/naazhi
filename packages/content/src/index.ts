@@ -7,6 +7,7 @@ import {
 } from '@naazhi/core';
 // Content lives in ../content as YAML and Markdown. `scripts/generate.mjs` validates it and
 // writes ./generated, which runs on install and before every build, dev, typecheck and test.
+import { DAYS } from './generated/days';
 import { GRAHAS } from './generated/grahas';
 import { ELEMENT_LABEL, GANA_LABEL, MODALITY_LABEL } from './generated/labels';
 import { LESSONS } from './generated/lessons';
@@ -24,7 +25,8 @@ import type {
 } from './types';
 
 export * from './types';
-export { GRAHAS, NAKSHATRAS, NUMBERS, RASIS, LESSONS, PHASES };
+export { DAYS, GRAHAS, NAKSHATRAS, NUMBERS, RASIS, LESSONS, PHASES };
+export * from './days';
 export { ELEMENT_LABEL, MODALITY_LABEL, GANA_LABEL };
 
 const grahaRegistry = createRegistry(GRAHAS);

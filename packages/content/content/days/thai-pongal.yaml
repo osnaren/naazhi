@@ -1,0 +1,17 @@
+id: thai-pongal
+match:
+  tamil: { month: thai, day: 1 }
+priority: 40
+title: { en: Thai Pongal, ta: தைப்பொங்கல் }
+greeting: { en: 'Pongalo Pongal!', ta: 'பொங்கலோ பொங்கல்!' }
+note:
+  en: 'The first of Thai. New rice is boiled in a new pot at sunrise, to thank the Sun.'
+  ta: 'தை முதல் நாள். சூரியனுக்கு நன்றி சொல்லி, புதுப் பானையில் புத்தரிசிப் பொங்கல் வைக்கும் திருநாள்.'
+paper: { ground: '#F4A81D', ink: '#2F1200' }
+cutwork: sugarcane
+river:
+  mist: 0.35
+  drift: petals
+sound: hamsadhwani
+review: confirmed
+source: 'First day of Thai from the calendar engine.'
