@@ -1,3 +1,4 @@
+// cspell:words DCMAKE
 // Optional Windows init script for the long paths in the Android SDK's bundled Ninja.
 allprojects { project ->
     ['com.android.library', 'com.android.application'].each { plugin ->
