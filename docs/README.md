@@ -96,7 +96,7 @@ changes and dated observations. They do not certify the current calendar.
 
 **Prompts**
 
-- [Daily artwork](prompts/daily-artwork.md): every painting the daily screens need, ready to run
+- [The 13 paintings](prompts/daily-artwork.md): every painting the daily screens need, ready to run
 
 **Decisions**
 
