@@ -1,6 +1,6 @@
 // cspell:words pada
 import { it, expect } from 'vitest';
-import { division, natalChart, vimshottari } from '../natal';
+import { datedVimshottari, division, natalChart, vimshottari } from '../natal';
 import { RASI_IDS } from '../ids';
 
 it('assigns every quarter to the correct D9 sign', () => {
@@ -11,6 +11,15 @@ it('assigns every quarter to the correct D9 sign', () => {
   }
   expect(division(359.999).navamsa).toBe('meenam');
   expect(() => division(NaN)).toThrow();
+});
+
+it('uses the caller-selected year length and preserves adjacent period boundaries', () => {
+  const birth = new Date('2020-01-01T00:00Z');
+  const timeline = datedVimshottari(birth, 20 / 3, { id: 'example-360-day', days: 360 });
+  const first = timeline.periods[0]!;
+  expect(+first.end - +birth).toBe(1260 * 86_400_000);
+  expect(first.end).toEqual(timeline.periods[1]?.start);
+  expect(first.bhukti.at(-1)?.end).toEqual(first.end);
 });
 
 it('starts the first subperiod before birth when the Moon has travelled half a star', () => {

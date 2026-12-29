@@ -64,6 +64,11 @@ export const NAKSHATRA_IDS = [
 ] as const;
 export type NakshatraId = (typeof NAKSHATRA_IDS)[number];
 
+// cspell:words pada
+/** Four quarters of a nakshatra (pada). */
+export const PADAS = [1, 2, 3, 4] as const;
+export type Pada = (typeof PADAS)[number];
+
 /** Root numbers 1 to 9. */
 export const ROOT_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 export type RootNumber = (typeof ROOT_NUMBERS)[number];

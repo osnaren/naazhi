@@ -9,6 +9,7 @@
  * Fixed sea-level centre altitude includes the nominal solar radius and refraction.
  */
 import { Body, Observer, SearchAltitude } from 'astronomy-engine';
+import { zonedCivilDate } from './civil-time';
 
 export type SirupozhudhuId = 'vaigarai' | 'kaalai' | 'nanpagal' | 'erpaadu' | 'maalai' | 'yaamam';
 
@@ -102,21 +103,8 @@ export function computeNaazhigai(
   };
 }
 
-const formatters = new Map<string, Intl.DateTimeFormat>();
 export function localDay(instant: Date, timeZone: string): string {
-  let formatter = formatters.get(timeZone);
-  if (!formatter) {
-    formatter = new Intl.DateTimeFormat('sv-SE', {
-      timeZone,
-      calendar: 'gregory',
-      numberingSystem: 'latn',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    });
-    formatters.set(timeZone, formatter);
-  }
-  return formatter.format(instant);
+  return zonedCivilDate(instant, timeZone);
 }
 
 /** UTC midnight here is an arithmetic carrier, never a local instant. */

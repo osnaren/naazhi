@@ -346,10 +346,10 @@ function findTransition(
   startMs: number,
   endMs: number,
   indexFn: (ms: number) => number,
+  stepMs = 2 * 3_600_000,
 ): { endsAt: Date | null; nextIndex: number | null } {
   const startVal = indexFn(startMs);
   // Sample in 2-hour chunks so we catch even fast Karanam transitions cleanly
-  const stepMs = 2 * 3_600_000;
   let lo = startMs;
   let hi: number | null = null;
   for (let t = startMs + stepMs; lo < endMs; t += stepMs) {
@@ -369,6 +369,105 @@ function findTransition(
     else right = mid;
   }
   return { endsAt: new Date(right), nextIndex: targetNext };
+}
+
+function elongation(ms: number) {
+  const d = new Date(ms);
+  return mod360(siderealMoonLongitude(d) - siderealSunLongitude(d));
+}
+
+const thithiIndexAt = (ms: number) => Math.floor(elongation(ms) / 12) % 30;
+const starIndexAt = (ms: number) =>
+  Math.floor(siderealMoonLongitude(new Date(ms)) / (360 / 27)) % 27;
+const yogamIndexAt = (ms: number) => {
+  const d = new Date(ms);
+  return Math.floor(mod360(siderealSunLongitude(d) + siderealMoonLongitude(d)) / (360 / 27)) % 27;
+};
+const karanamIndexAt = (ms: number) => Math.floor(elongation(ms) / 6) % 60;
+
+export interface LimbInterval {
+  readonly index: number;
+  readonly start: Date;
+  readonly end: Date;
+}
+
+function limbIntervals(start: Date, end: Date, indexAt: (ms: number) => number, stepMs?: number) {
+  const intervals: LimbInterval[] = [];
+  for (let cursor = start; cursor < end;) {
+    const { endsAt } = findTransition(+cursor, +end, indexAt, stepMs);
+    // The legacy search can round down to the millisecond just before a boundary.
+    const boundary =
+      endsAt && indexAt(+endsAt) === indexAt(+cursor) ? new Date(+endsAt + 1) : endsAt;
+    const until = boundary && boundary < end ? boundary : end;
+    intervals.push({ index: indexAt(+cursor), start: cursor, end: until });
+    cursor = until;
+  }
+  return intervals;
+}
+
+/** Full sunrise-to-sunrise timeline using the same sidereal indices as the daily reading. */
+export function panchangamTimeline(
+  civilDate: string,
+  place: { readonly coords: GeoCoords; readonly timeZone: string },
+) {
+  const first = solarEvents(civilDate, place.coords, place.timeZone);
+  if (!first) throw new SolarEventsUnavailableError(civilDate);
+  const nextDay = addDays(civilDate, 1);
+  const next = solarEvents(nextDay, place.coords, place.timeZone);
+  if (!next) throw new SolarEventsUnavailableError(nextDay);
+  const start = first.sunrise;
+  const end = next.sunrise;
+  return {
+    civilDate,
+    timeZone: place.timeZone,
+    start,
+    end,
+    sunset: first.sunset,
+    weekday: new Date(civilDate).getUTCDay(),
+    thithi: limbIntervals(start, end, thithiIndexAt),
+    nakshatram: limbIntervals(start, end, starIndexAt),
+    yogam: limbIntervals(start, end, yogamIndexAt),
+    karanam: limbIntervals(start, end, karanamIndexAt),
+    moonRasi: limbIntervals(start, end, moonRasiIndexAt).map(({ index, ...interval }) => ({
+      ...interval,
+      rasi: RASI_IDS[index]!,
+    })),
+  };
+}
+
+function moonRasiIndexAt(ms: number) {
+  return Math.floor(siderealMoonLongitude(new Date(ms)) / 30) % 12;
+}
+
+/** Ascendant sign intervals in an explicit UTC range, using the same model as natal charts. */
+export function lagnamTimeline(start: Date, end: Date, coords: GeoCoords) {
+  if (!(end > start) || +end - +start > 48 * 3_600_000) {
+    throw new RangeError('Expected a positive interval of at most 48 hours');
+  }
+  // At these latitudes each rising sign has ample duration for ten-minute bracketing.
+  if (!(Math.abs(coords.lat) <= 60 && Math.abs(coords.lon) <= 180)) {
+    throw new RangeError('Lagnam timeline supports latitudes from 60° S to 60° N');
+  }
+  const indexAt = (ms: number) =>
+    Math.floor(siderealAscendantLongitude(new Date(ms), coords) / 30) % 12;
+  return limbIntervals(start, end, indexAt, 10 * 60_000).map(({ index, ...interval }) => ({
+    ...interval,
+    rasi: RASI_IDS[index]!,
+  }));
+}
+
+/** Local portions of the sunrise day when the Moon is eighth from the birth sign. */
+export function chandrashtamamWindows(
+  civilDate: string,
+  place: { readonly coords: GeoCoords; readonly timeZone: string },
+  birthRasi: RasiId,
+) {
+  const index = RASI_IDS.indexOf(birthRasi);
+  if (index < 0) throw new RangeError('Unknown birth sign');
+  const transitingRasi = RASI_IDS[(index + 7) % 12];
+  return panchangamTimeline(civilDate, place).moonRasi.filter(
+    (window) => window.rasi === transitingRasi,
+  );
 }
 
 export interface CalendarConcordance {
@@ -709,6 +808,13 @@ export interface LimbReading {
   readonly nextName: Localized | null;
 }
 
+export class SolarEventsUnavailableError extends RangeError {
+  constructor(readonly civilDate: string) {
+    super('Solar events unavailable');
+    this.name = 'SolarEventsUnavailableError';
+  }
+}
+
 export interface DailyPanchangam {
   readonly household: HouseholdTimes;
   readonly date: Date;
@@ -764,7 +870,7 @@ export function computeDailyPanchangam(
   const date = new Date(civilDate);
   function events(day: string) {
     const result = solarEvents(day, coords, timeZone);
-    if (!result) throw new RangeError('Solar events unavailable');
+    if (!result) throw new SolarEventsUnavailableError(day);
     return result;
   }
   const { sunrise, sunset } = events(civilDate);
@@ -811,21 +917,6 @@ export function computeDailyPanchangam(
   const tamilYear = TAMIL_60_YEARS[samvatsaraIdx]!;
 
   // 2. Five Limbs (evaluated at local sunrise + first transitions through the next sunrise)
-  const thithiIndexAt = (ms: number) => {
-    const d = new Date(ms);
-    return Math.floor(mod360(siderealMoonLongitude(d) - siderealSunLongitude(d)) / 12) % 30;
-  };
-  const starIndexAt = (ms: number) =>
-    Math.floor(siderealMoonLongitude(new Date(ms)) / (360 / 27)) % 27;
-  const yogamIndexAt = (ms: number) => {
-    const d = new Date(ms);
-    return Math.floor(mod360(siderealSunLongitude(d) + siderealMoonLongitude(d)) / (360 / 27)) % 27;
-  };
-  const karanamIndexAt = (ms: number) => {
-    const d = new Date(ms);
-    return Math.floor(mod360(siderealMoonLongitude(d) - siderealSunLongitude(d)) / 6) % 60;
-  };
-
   const tIdx = thithiIndexAt(startMs);
   const tTrans = findTransition(startMs, endMs, thithiIndexAt);
   const sIdx = starIndexAt(startMs);
