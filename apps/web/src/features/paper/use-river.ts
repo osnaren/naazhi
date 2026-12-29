@@ -1,0 +1,185 @@
+'use client';
+
+import { dayMoment } from '@naazhi/core';
+import { solarHour } from '@naazhi/design';
+import { kolamForDate, type Kolam } from '@naazhi/kolam';
+import { useEffect, useRef, useState, type RefObject } from 'react';
+import type { Day } from './day';
+import { River, type Box, type RiverLamp } from './river/river';
+
+/** What the drawing loop reads. Plain refs, so moving the river never renders React. */
+export interface RiverState {
+  day: Day | null;
+  /** The minute the river shows; the real one unless someone drags it. */
+  time: number;
+  /** Where the number is cut, in page pixels. */
+  hole: Box;
+  /** The window on the wall, in screen pixels. */
+  pane: Box | null;
+  /** 0 the sheet, 1 the full river. */
+  open: number;
+  /** 0 the sheet, 1 the wall. */
+  wall: number;
+  tilt: [number, number];
+  /** When the kolam on the landing was begun, or 0 for a finished one. */
+  kolamAt: number;
+  /** On a wide screen the number stays in place while the page scrolls. */
+  pinned: boolean;
+  ripples: { x: number; y: number; at: number }[];
+  floated: { side: number; at: number }[];
+}
+
+/** Long enough to watch the hand, short enough to see it finish. */
+const KOLAM_MS = 16_000;
+const NAAZHIGAI = 24 * 60_000;
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const mixBox = (a: Box, b: Box, t: number): Box => ({
+  x: mix(a.x, b.x, t),
+  y: mix(a.y, b.y, t),
+  w: mix(a.w, b.w, t),
+  h: mix(a.h, b.h, t),
+});
+
+function lampsFor(day: Day, time: number): RiverLamp[] {
+  const step = (NAAZHIGAI * 60) / Math.max(1, day.look.river.lamps);
+  const sunrise = +day.reading.kalams.sunrise;
+  const first = Math.ceil((time - NAAZHIGAI * 1.4 - sunrise) / step);
+  const lamps: RiverLamp[] = [];
+  for (let k = first; ; k++) {
+    const at = sunrise + k * step;
+    const ahead = (at - time) / NAAZHIGAI;
+    if (ahead > 21 || lamps.length > 80) break;
+    lamps.push({
+      ahead,
+      seed: ((k % 1000) + 1000) % 1000,
+      tone: dayMoment(day.windows, at).tone,
+    });
+  }
+  return lamps;
+}
+
+/** Runs the river behind the paper. Returns false when the browser has no WebGL2. */
+export function useRiver(
+  canvas: RefObject<HTMLCanvasElement | null>,
+  state: RefObject<RiverState>,
+  still: boolean,
+) {
+  const [ready, setReady] = useState(false);
+  const stillRef = useRef(still);
+  useEffect(() => {
+    stillRef.current = still;
+  }, [still]);
+
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el) return;
+    let last = 0;
+    let river: River;
+    try {
+      river = new River(el, () => {
+        last = 0;
+      });
+    } catch {
+      return;
+    }
+    let frame = 0;
+    let kolam: { date: string; of: Kolam } | null = null;
+    let quiet: number | null = null;
+    const started = performance.now();
+    const size = () => {
+      const phone = window.innerWidth < 700;
+      river.resize(
+        window.innerWidth,
+        window.innerHeight,
+        Math.min(window.devicePixelRatio || 1, phone ? 1.75 : 1.4),
+      );
+      last = 0;
+    };
+
+    const draw = (t: number) => {
+      frame = requestAnimationFrame(draw);
+      const s = state.current;
+      if (!s.day || document.hidden) return;
+      // Full speed only while the river fills the screen; a slow drift is enough in the cut-out.
+      const gap = stillRef.current ? 900 : s.open > 0 || s.wall > 0 ? 15 : 40;
+      if (t - last < gap) return;
+      last = t;
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const scroll = s.pinned ? 0 : window.scrollY;
+      const hole: Box = { ...s.hole, y: s.hole.y - scroll };
+      const full: Box = { x: 0, y: 0, w: W, h: H };
+      let view: Box = {
+        x: hole.x - hole.w * 0.05,
+        y: hole.y - hole.h * 0.04 + scroll * 0.3,
+        w: hole.w * 1.1,
+        h: hole.h * 1.08,
+      };
+      let clip: Box = { x: hole.x - 14, y: hole.y - 40, w: hole.w + 28, h: hole.h + 80 };
+      if (s.wall > 0 && s.pane) {
+        view = mixBox(view, s.pane, s.wall);
+        clip = s.wall > 0.02 ? (s.wall > 0.98 ? s.pane : full) : clip;
+      }
+      if (s.open > 0) {
+        view = mixBox(view, full, s.open);
+        clip = full;
+      }
+      if (clip.y + clip.h < 0 || clip.y > H) return;
+      const target = dayMoment(s.day.windows, s.time).tone === 'quiet' ? 1 : 0;
+      quiet = quiet === null || stillRef.current ? target : mix(quiet, target, 0.035);
+      const { sunrise, sunset } = s.day.reading.kalams;
+      const seconds = stillRef.current ? 40 : (t - started) / 1000;
+      s.ripples = s.ripples.filter((r) => t - r.at < 3200);
+      s.floated = s.floated.filter((l) => t - l.at < 44_000);
+      if (kolam?.date !== s.day.date)
+        kolam = { date: s.day.date, of: kolamForDate(s.day.date, s.day.look.days.length > 0) };
+      river.draw({
+        kolam: {
+          of: kolam.of,
+          drawn:
+            stillRef.current || !s.kolamAt ? 1 : Math.min(1, Math.max(0, t - s.kolamAt) / KOLAM_MS),
+        },
+        art: s.day.look.art,
+        shape: H > W * 1.05 ? 'tall' : 'wide',
+        time: seconds,
+        hour: solarHour(s.time, +sunrise, +sunset),
+        moonPhase: s.day.reading.lunarPhase,
+        mist: s.day.look.river.mist,
+        drift: s.day.look.river.drift,
+        lamps: lampsFor(s.day, s.time),
+        quiet,
+        view,
+        clip,
+        tilt: s.tilt,
+        ripples: s.ripples.map((r) => ({ x: r.x, y: r.y, age: (t - r.at) / 1000 })),
+        floated: s.floated.map((l) => ({ side: l.side, age: (t - l.at) / 1000 })),
+      });
+    };
+
+    const lost = (e: Event) => {
+      e.preventDefault();
+      cancelAnimationFrame(frame);
+      setReady(false);
+    };
+    const nudge = () => {
+      last = 0;
+    };
+    size();
+    window.addEventListener('resize', size);
+    window.addEventListener('scroll', nudge, { passive: true });
+    el.addEventListener('webglcontextlost', lost);
+    frame = requestAnimationFrame((t) => {
+      draw(t);
+      setReady(true);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', size);
+      window.removeEventListener('scroll', nudge);
+      el.removeEventListener('webglcontextlost', lost);
+      river.dispose();
+    };
+  }, [canvas, state]);
+
+  return ready;
+}

@@ -293,3 +293,67 @@ html[data-motion='reduced'] .sanctum-kolam path {
     stroke-dashoffset: 0;
   }
 }
+
+/* The four places, always in reach on a phone. On wide screens the header carries them, except
+   over the paper sheet, where a small bar floats at the foot. */
+.nz-places {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 42;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--nz-line-strong, rgb(255 255 255 / 0.16));
+  background: #14100d;
+  color: #d9ccb4;
+  font-family: var(--font-anek), var(--font-noto-sans-tamil), sans-serif;
+}
+.nz-places ul {
+  display: grid;
+  max-width: 560px;
+  margin: 0 auto;
+  grid-template-columns: repeat(4, 1fr);
+}
+.nz-places a {
+  position: relative;
+  display: flex;
+  min-height: 60px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.nz-places svg {
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+.nz-places a[aria-current] {
+  color: #ffc452;
+}
+.nz-places a[aria-current]::before {
+  position: absolute;
+  top: -1px;
+  width: 38px;
+  height: 3px;
+  background: currentColor;
+  content: '';
+}
+html[data-paper='river'] .nz-places {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .nz-places:not([data-paper]) {
+    display: none;
+  }
+}
+@media (max-width: 1023.98px) {
+  body:has(.nz-places:not([data-paper])) {
+    padding-bottom: calc(60px + env(safe-area-inset-bottom));
+  }
+}

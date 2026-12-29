@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from 'next';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import {
+  Anek_Tamil,
   Geist,
   Geist_Mono,
   Instrument_Serif,
@@ -14,6 +15,8 @@ import {
 } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { PlacesBar } from '@/components/layout/places-bar';
+import { OffPaper } from '@/components/layout/site-chrome';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { AppProviders } from '@/components/providers/app-providers';
@@ -53,6 +56,13 @@ const notoSerifTamil = Noto_Serif_Tamil({
 const notoSansTamil = Noto_Sans_Tamil({
   subsets: ['tamil'],
   variable: '--font-noto-sans-tamil',
+  display: 'swap',
+});
+// The daily paper. One family draws both scripts, so Tamil and numbers share a weight.
+const anek = Anek_Tamil({
+  subsets: ['tamil', 'latin'],
+  axes: ['wdth'],
+  variable: '--font-anek',
   display: 'swap',
 });
 const kavivanar = Kavivanar({
@@ -132,7 +142,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${instrument.variable} ${geist.variable} ${geistMono.variable} ${tiroTamil.variable} ${notoSerifTamil.variable} ${notoSansTamil.variable} ${kavivanar.variable}`}
+      className={`${instrument.variable} ${geist.variable} ${geistMono.variable} ${tiroTamil.variable} ${notoSerifTamil.variable} ${notoSansTamil.variable} ${kavivanar.variable} ${anek.variable}`}
     >
       <body className="grain">
         <NextIntlClientProvider>
@@ -143,15 +153,20 @@ export default async function LocaleLayout({
             >
               {t('skip')}
             </a>
-            <LamplightLayer />
-            <StageHost />
-            <SiteHeader locale={locale as Locale} />
+            <OffPaper>
+              <LamplightLayer />
+              <StageHost />
+              <SiteHeader locale={locale as Locale} />
+            </OffPaper>
             <main id="main" className="relative z-[1]">
               {children}
             </main>
-            <div className="relative z-[1]">
-              <SiteFooter locale={locale as Locale} />
-            </div>
+            <OffPaper>
+              <div className="relative z-[1]">
+                <SiteFooter locale={locale as Locale} />
+              </div>
+            </OffPaper>
+            <PlacesBar />
           </AppProviders>
         </NextIntlClientProvider>
         <PublicAnalytics />

@@ -17,6 +17,9 @@ const PAIRS: Record<string, [SoundCue, HapticPattern | null]> = {
   kolamDraw: ['kolamDraw', null],
   flameCatch: ['flameCatch', 'reveal'],
   veenaPluck: ['veenaPluck', 'tap'],
+  paperTear: ['paperTear', 'tear'],
+  paperFall: ['paperFall', 'free'],
+  hush: ['chime', 'hush'],
 };
 
 export type Feedback = keyof typeof PAIRS;
