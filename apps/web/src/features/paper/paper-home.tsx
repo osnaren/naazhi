@@ -18,6 +18,8 @@ import {
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { rememberCity, savedCity } from '@/features/today/selection';
 import { useSettings } from '@/lib/settings/store';
+import { shareBlob } from '@/lib/export/card';
+import { dayFile, dayPicture } from '@/lib/export/day-picture';
 import { useFeedback } from '@/lib/settings/use-feedback';
 import { dayNames, getDay, quickPaper, shiftDay, type Day } from './day';
 import { DaySheet, HEAD } from './day-sheet';
@@ -535,8 +537,11 @@ export function PaperHome({ locale }: { locale: Locale }) {
     const url = `${window.location.origin}/${locale}?date=${date}&city=${day.city.id}`;
     feedback.play('tap');
     try {
-      if (navigator.share) await navigator.share({ title, text, url });
-      else {
+      if (navigator.share) {
+        const picture = await dayPicture(day, locale, (id) => t(`names.${id as 'nalla'}`));
+        if (!(await shareBlob(picture, dayFile(day), `${text}\n${url}`)))
+          await navigator.share({ title, text, url });
+      } else {
         await navigator.clipboard.writeText(`${text}\n${url}`);
         setShared(true);
         window.setTimeout(() => setShared(false), 2400);

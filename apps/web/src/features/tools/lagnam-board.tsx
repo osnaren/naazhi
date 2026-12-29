@@ -89,7 +89,7 @@ export function LagnamBoard({ locale, rasis }: { locale: Locale; rasis: readonly
           </div>
           <div className="space-y-3">
             <p className="text-ink-soft">{t('lagnamPicker')}</p>
-            <div className="grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-4 lg:grid-cols-3">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(6.4rem,1fr))] gap-x-2 gap-y-3">
               {rasis.map((r) => (
                 <button
                   key={r.id}

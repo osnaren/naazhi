@@ -59,45 +59,27 @@ export function CalendarShare({
     await copy(preview);
   }
   return (
-    <div className="space-y-2 text-sm text-ink-soft">
-      <p>
-        {title} · {method.id} {method.revision} {selection.date && ' · ' + t('pinned')}
-      </p>
-      <details>
-        <summary className="cursor-pointer text-gold">{t('howComputed')}</summary>
-        <p>{t('sourceNote')}</p>
-        <p>
-          {fmt(day.kalams.sunrise)} – {fmt(day.kalams.sunset)} ·{' '}
-          {t('basis', { n: rahuKalam.segment })} ·{' '}
-          <a className="underline" href={method.source}>
-            Drik Panchang
-          </a>{' '}
-          · {method.reviewed}
-        </p>
-      </details>
-      <details id="calendar-share">
-        <summary className="cursor-pointer text-gold">{t('preview')}</summary>
-        <textarea
-          aria-label={t('preview')}
-          readOnly
-          className="w-full bg-surface p-2"
-          rows={7}
-          value={preview}
-          onFocus={(e) => e.target.select()}
-        />
-        <div className="flex flex-wrap gap-4">
-          <button type="button" onClick={() => copy(url)}>
-            {t('copyLink')}
-          </button>
-          <button type="button" onClick={() => copy(preview)}>
-            {t('copyText')}
-          </button>
-          <button type="button" onClick={share}>
-            {t('send')}
-          </button>
-          <span role="status">{message}</span>
-        </div>
-      </details>
-    </div>
+    <details id="calendar-share" className="alm-share">
+      <summary>{t('preview')}</summary>
+      <textarea
+        aria-label={t('preview')}
+        readOnly
+        rows={9}
+        value={preview}
+        onFocus={(e) => e.target.select()}
+      />
+      <div>
+        <button type="button" onClick={share}>
+          {t('send')}
+        </button>
+        <button type="button" onClick={() => copy(url)}>
+          {t('copyLink')}
+        </button>
+        <button type="button" onClick={() => copy(preview)}>
+          {t('copyText')}
+        </button>
+      </div>
+      <p role="status">{message}</p>
+    </details>
   );
 }

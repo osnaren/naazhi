@@ -78,14 +78,14 @@ export default async function NumberPage({ params }: Props) {
       >
         <div className="space-y-8 lg:col-span-7">
           <Crumb href="/numbers">{t('title')}</Crumb>
-          <div className="flex items-end gap-6 sm:gap-10">
+          <div className="flex flex-wrap items-end gap-x-6 gap-y-5 sm:gap-x-10">
             <span
               aria-hidden
               className="font-display text-[clamp(9rem,22vw,18rem)] leading-[0.75] text-gold-bright tabular-nums"
             >
               {value}
             </span>
-            <h1 className="nz-title pb-3 font-display text-4xl text-balance text-ink sm:text-6xl">
+            <h1 className="nz-title pb-3 font-display text-4xl text-balance text-ink sm:text-6xl lang-ta:text-[1.9rem] lang-ta:sm:text-5xl">
               <span className="sr-only">{value} · </span>
               {pick(content.title, locale)}
             </h1>

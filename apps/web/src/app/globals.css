@@ -524,6 +524,7 @@ html[data-motion='reduced'] .nz-float {
 /* ------------------------------------------------------------------ Lessons, a leaf each on one cord */
 .nz-chuvadi {
   position: relative;
+  min-width: 0;
 }
 .nz-chuvadi-count {
   margin-bottom: 14px;
@@ -623,7 +624,7 @@ html[data-motion='reduced'] .nz-float {
 }
 .nz-chuvadi li[data-next] strong {
   margin: 3px 0 7px;
-  font-size: clamp(1.6rem, 6vw, 2.1rem);
+  font-size: clamp(1.3rem, 6vw, 2.1rem);
   font-stretch: 80%;
   font-weight: 720;
   line-height: 1.16;
@@ -637,7 +638,7 @@ html[data-motion='reduced'] .nz-float {
 .nz-doors {
   display: grid;
   gap: 10px;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
 }
 .nz-doors a {
   position: relative;
@@ -664,7 +665,7 @@ html[data-motion='reduced'] .nz-float {
 }
 .nz-doors b {
   position: relative;
-  font-size: 1.25rem;
+  font-size: clamp(1.08rem, 4.6vw, 1.25rem);
   font-stretch: 82%;
   font-weight: 700;
   line-height: 1.2;
@@ -775,20 +776,21 @@ html[data-motion='reduced'] .nz-float {
 }
 .nz-facts > div {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   padding: 12px 0;
   border-top: 1px solid var(--nz-line);
-  gap: 16px;
+  gap: 2px 16px;
 }
 .nz-facts dt {
   color: var(--nz-ink-soft);
 }
 .nz-facts dd {
+  min-width: 0;
   color: var(--nz-ink);
   font-size: 1.12rem;
   font-weight: 650;
-  text-align: right;
 }
 .nz-facts a {
   text-decoration: underline;
@@ -799,9 +801,10 @@ html[data-motion='reduced'] .nz-float {
   display: grid;
   padding: 18px 0 8px;
   gap: 14px;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 .nz-neighbours a {
+  min-width: 0;
   display: flex;
   min-height: 76px;
   align-items: center;

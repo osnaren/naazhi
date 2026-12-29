@@ -350,7 +350,6 @@ html[data-paper='river'] {
   font-size: 1.08rem;
   font-weight: 500;
 }
-/* One line only. A second name that does not fit waits in the details below. */
 .pp-names {
   display: flex;
   height: 1.86rem;
@@ -359,8 +358,15 @@ html[data-paper='river'] {
   overflow: hidden;
   gap: 6px;
 }
+.pp-names[data-short] li + li {
+  display: none;
+}
+.pp-names[data-short]::after {
+  align-self: center;
+  content: '+1';
+  font-weight: 700;
+}
 .pp-names li {
-  font-size: min(1.04rem, 4.2vw);
   white-space: nowrap;
   padding: 3px 9px 2px;
   background: var(--pp-ink);

@@ -1,8 +1,8 @@
 import { findGraha, getNakshatra, getRasi, GRAHAS } from '@naazhi/content';
 import { GRAHA_IDS, type RasiId } from '@naazhi/core';
 import { LOCALES, pick, type Locale } from '@naazhi/i18n';
-import { buttonClasses, Container, GRAHA_WORLDS, AdhishthanaRule } from '@naazhi/ui';
-import { ArrowRight, MapPin } from 'lucide-react';
+import { Container, GRAHA_WORLDS, AdhishthanaRule } from '@naazhi/ui';
+import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -54,8 +54,13 @@ export default async function GrahaPage({ params }: Props) {
   const other = locale === 'ta' ? graha.name.en : graha.name.ta;
   const rasi = (id: RasiId | null) => (id ? pick(getRasi(id).name, locale) : t('none'));
 
-  const facts: [string, string][] = [
-    [t('number'), String(graha.number)],
+  const facts: [string, ReactNode][] = [
+    [
+      t('number'),
+      <Link key="number" href={`/numbers/${graha.number}`}>
+        {graha.number}
+      </Link>,
+    ],
     ...(graha.weekday ? [[t('weekday'), pick(graha.weekday, locale)] as [string, string]] : []),
     [t('colour'), pick(graha.colour, locale)],
     [t('gem'), pick(graha.gem, locale)],
@@ -168,9 +173,7 @@ export default async function GrahaPage({ params }: Props) {
 
         <section className="grid items-center gap-10 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-5">
-            <h2 className="flex items-center gap-2 text-lg font-semibold text-gold-bright">
-              <MapPin className="size-5" aria-hidden /> {t('temple')}
-            </h2>
+            <h2 className="text-lg font-semibold text-gold-bright">{t('temple')}</h2>
             <p className="font-display text-[clamp(2rem,3.4vw,3rem)] leading-[1.05] text-ink lang-ta:text-[1.8rem]">
               {pick(graha.temple.name, locale)}
             </p>
@@ -178,15 +181,9 @@ export default async function GrahaPage({ params }: Props) {
             <p className="text-base leading-relaxed text-ink-soft">
               {pick(graha.temple.note, locale)}
             </p>
-            <Link
-              href={`/numbers/${graha.number}`}
-              className={buttonClasses({ variant: 'primary', size: 'sm', className: 'mt-2' })}
-            >
-              {t('numberLink', { n: graha.number })} <ArrowRight className="size-3.5" aria-hidden />
-            </Link>
           </div>
           <div className="lg:col-span-7">
-            <KaveriDeltaMap locale={locale} activeGraha={graha.id} />
+            <KaveriDeltaMap locale={locale} lit={graha.id} />
           </div>
         </section>
       </Container>

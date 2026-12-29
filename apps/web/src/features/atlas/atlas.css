@@ -308,7 +308,20 @@ html[data-motion='reduced'] .belt-drum {
 .nine {
   display: grid;
   gap: 40px 18px;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.nine li:last-child {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+@media (min-width: 560px) {
+  .nine {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .nine li:last-child {
+    grid-column: auto;
+    justify-self: auto;
+  }
 }
 .nine a {
   position: relative;
@@ -331,7 +344,7 @@ html[data-motion='reduced'] .belt-drum {
 }
 .nine i {
   position: relative;
-  font-size: clamp(4.6rem, 22vw, 9rem);
+  font-size: clamp(4.6rem, 27vw, 9rem);
   font-stretch: 76%;
   font-style: normal;
   font-weight: 780;

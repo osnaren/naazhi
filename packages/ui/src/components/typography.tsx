@@ -12,7 +12,7 @@ export interface HeadingProps extends HTMLAttributes<HTMLHeadingElement> {
 }
 
 export const HEADING_SIZES = {
-  hero: 'text-[clamp(3rem,12vw,7.5rem)] leading-[0.94] lang-ta:text-[clamp(2.5rem,9.4vw,5.6rem)] lang-ta:leading-[1.12]',
+  hero: 'text-[clamp(3rem,12vw,7.5rem)] leading-[0.94] lang-ta:text-[clamp(2.1rem,9.4vw,5.6rem)] lang-ta:leading-[1.12]',
   xl: 'text-[clamp(2.5rem,8vw,5rem)] leading-[0.98] lang-ta:text-[clamp(2.1rem,6.6vw,3.9rem)] lang-ta:leading-[1.16]',
   lg: 'text-[clamp(2rem,5.4vw,3.1rem)] leading-[1.04] lang-ta:text-[clamp(1.75rem,4.8vw,2.6rem)] lang-ta:leading-[1.22]',
   md: 'text-[1.7rem] leading-tight lang-ta:text-[1.5rem] lang-ta:leading-snug',

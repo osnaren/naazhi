@@ -3,7 +3,7 @@
 import { dayMoment } from '@naazhi/core';
 import { pick, toTamilNumerals, type Locale } from '@naazhi/i18n';
 import { useTranslations } from 'next-intl';
-import { useMemo, type ReactNode, type Ref } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode, type Ref } from 'react';
 import { dayNames, quickPaper, shiftDay, type Day } from './day';
 import { DayArc } from './day-arc';
 import { GRAIN } from '@/components/layout/textures';
@@ -21,6 +21,29 @@ const running = (limb: Day['reading']['thithi'], now: number) =>
 /** "Morning", or "morning – noon" when a time runs from one into the other. */
 const partsOf = (words: SpanWords) =>
   words.toPart ? `${words.fromPart} – ${words.toPart}` : words.fromPart;
+
+/** What the day is known by, on one line. A second name that does not fit is counted instead. */
+function DayNames({ names }: { names: readonly string[] }) {
+  const list = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const ul = list.current;
+    if (!ul) return;
+    const fit = new ResizeObserver(() => {
+      delete ul.dataset.short;
+      const [first, second] = ul.children as unknown as HTMLElement[];
+      if (first && second && second.offsetTop > first.offsetTop) ul.dataset.short = '';
+    });
+    fit.observe(ul);
+    return () => fit.disconnect();
+  }, []);
+  return (
+    <ul className="pp-names" ref={list}>
+      {names.map((name) => (
+        <li key={name}>{name}</li>
+      ))}
+    </ul>
+  );
+}
 
 /** The first screen of a day. The same component draws yesterday, today and tomorrow. */
 export function DaySheet({
@@ -191,15 +214,16 @@ export function DaySheet({
               </span>
             </p>
             {names.length > 0 && (
-              <ul className="pp-names">
-                {names.slice(0, 2).map((n) => (
-                  <li key={n.en}>
-                    {/ekadasi/i.test(n.en) && fastFrom
+              <DayNames
+                key={names.map((n) => n.en).join()}
+                names={names
+                  .slice(0, 2)
+                  .map((n) =>
+                    /ekadasi/i.test(n.en) && fastFrom
                       ? t('nameFrom', { name: pick(n, locale), time: fastFrom })
-                      : pick(n, locale)}
-                  </li>
-                ))}
-              </ul>
+                      : pick(n, locale),
+                  )}
+              />
             )}
           </div>
 

@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useFeedback } from '@/lib/settings/use-feedback';
 import { useCompletedLessons } from './completed';
-import { INTERACTIVE_LESSON_SLUGS } from './lesson-widgets';
+import { HANDS_ON } from './hands-on-slugs';
 
 /** The lessons as one manuscript: a leaf each, held together by the cord through their holes. */
 export function LessonLeaves({ lessons, locale }: { lessons: readonly Lesson[]; locale: Locale }) {
@@ -39,7 +39,7 @@ export function LessonLeaves({ lessons, locale }: { lessons: readonly Lesson[]; 
                   {chosen && <span>{pick(lesson.description, locale)}</span>}
                   <small>
                     {t('minutes', { n: lesson.minutes })}
-                    {INTERACTIVE_LESSON_SLUGS.has(lesson.slug) && ` · ${t('tryIt')}`}
+                    {HANDS_ON[lesson.slug] && `, ${t('tryIt')}`}
                   </small>
                 </span>
                 {done && <Check className="size-5 shrink-0" aria-hidden />}

@@ -54,7 +54,11 @@
    * pushing the page wide, and columns may be narrower than their longest word.
    */
   body {
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+  }
+  /* A long Tamil word may not make a column wider than the screen. */
+  :where(.grid) > * {
+    min-width: 0;
   }
   :lang(ta) :is(h1, h2, h3) {
     text-wrap: balance;
@@ -222,8 +226,8 @@
   }
   .nz-chart b {
     max-width: 100%;
-    font-size: clamp(0.875rem, 4.1cqi, 1.3rem);
-    font-stretch: 76%;
+    font-size: clamp(0.72rem, 4.1cqi, 1.3rem);
+    font-stretch: 75%;
     font-weight: 650;
     line-height: 1.2;
     overflow-wrap: anywhere;
