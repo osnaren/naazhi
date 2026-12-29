@@ -25,6 +25,7 @@ changes and dated observations. They do not certify the current calendar.
 | [architecture/](architecture/) | How the code fits together, and proposed changes to that                |
 | [features/](features/)         | One doc per tool or feature: what it does and how it works              |
 | [guides/](guides/)             | Step-by-step how-tos for people working on the repo                     |
+| [prompts/](prompts/)           | Prompts for the paintings, and the folder for finished pictures         |
 | [decisions/](decisions/)       | The decision log: what was decided, when and why                        |
 | [\_templates/](_templates/)    | Starting points for new docs                                            |
 
@@ -49,6 +50,7 @@ changes and dated observations. They do not certify the current calendar.
 - [Shared calculations for web and mobile](architecture/shared-calculations.md)
 - [Calculation, release and security checklist](guides/calculation-and-security-checklist.md)
 - [Vākyakaraṇa lunar table verification](research/vakya-entry-verification.md)
+- [Printed and computed Rahu Kalam](research/printed-and-computed-times.md) _(open question)_
 - [Testing two weekday schedules across years](research/weekday-windows.md)
 - [Tamil astrology sources, local collection and household schedules](research/astrology-sources.md)
 - [Yoga clock audit across printed editions](research/yoga-audit.md)
@@ -92,8 +94,13 @@ changes and dated observations. They do not certify the current calendar.
 - Editing content: [packages/content/content/README.md](../packages/content/content/README.md)
 - Regenerating planet maps: [tools/planet-textures/README.md](../tools/planet-textures/README.md)
 
+**Prompts**
+
+- [Daily artwork](prompts/daily-artwork.md): every painting the daily screens need, ready to run
+
 **Decisions**
 
+- [0005 · Light through paper](decisions/0005-light-through-paper.md) _(decided)_
 - [0003 · Calendar foundation and future design](decisions/0003-calendar-foundation.md) _(decided)_
 - [Decision log](decisions/README.md)
 - [0002 · A Tamil daily calendar that teaches through interaction](decisions/0002-daily-calendar-and-learning.md) _(decided)_

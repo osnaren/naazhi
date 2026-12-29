@@ -16,9 +16,14 @@ React Three Fiber, GSAP + Lenis, and procedural Web Audio.
 4. **Server components first.** Pages stay Server Components; interactivity lives in focused client
    islands under `apps/web/src/features/` or `apps/web/src/components/`.
 
-## Visual & Cultural Guardrails (ADR 0001)
+## Visual & Cultural Guardrails (ADR 0001 and 0005)
 
-- **Direction:** *Sacred Observatory Cinema* — carved temple granite (`#0C0A09`), Nachiarkoil
+- **Two worlds, one home (ADR 0005):** daily screens (home, today, calendar, wall, river) are coloured
+  *paper with light coming through it*, one pigment per weekday. Explore, tools and lessons keep the
+  granite, brass and planets below. Both main timings are readable on the sheet without scrolling, and
+  never only in the river. Use ordinary numbers, with Tamil numerals only as a small companion.
+- **Days are data:** a festival or special day is a content file, never a condition in a component.
+- **Explore direction:** *Sacred Observatory Cinema* — carved temple granite (`#0C0A09`), Nachiarkoil
   brass (`#C99642`), Thanjavur gold leaf (`#EDC46E`), Chola bronze patina (`#487366`), threshold
   *kaavi*/kumkum (`#BC3423`), wet rice-flour kolam (`#EFE9DE`), warm *Panai Olai* palm-leaf relief
   surfaces (`#F1E6CE` / `#1B1510`), and dynamic **per-graha colour worlds** (`GRAHA_WORLDS`).

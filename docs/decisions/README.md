@@ -6,6 +6,7 @@ trade-offs gets its own file from the [decision template](../_templates/decision
 
 | Date       | Decision                                                                                                                                                      | Status        |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| 2026-12-29 | [0005. Light through paper: the daily sheet, the wall and the river](0005-light-through-paper.md)                                                             | Decided       |
 | 2026-12-28 | [0004. Local astronomical positions and Tamil calendar rules](0004-local-astronomy.md)                                                                        | Branch review |
 | 2026-12-28 | [0003. Local calendar readings and the next design phase](0003-calendar-foundation.md)                                                                        | Decided       |
 | 2026-12-28 | [0002. A Tamil daily calendar that teaches through interaction](0002-daily-calendar-and-learning.md)                                                          | Decided       |
