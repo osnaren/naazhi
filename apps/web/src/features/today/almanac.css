@@ -352,7 +352,7 @@
   font-stretch: 78%;
 }
 
-@media (max-width: 350px) {
+@media (max-width: 22em) {
   .alm-rows > div {
     grid-template-columns: minmax(0, 1fr);
   }

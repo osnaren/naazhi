@@ -226,7 +226,7 @@
   }
   .nz-chart b {
     max-width: 100%;
-    font-size: clamp(0.72rem, 4.1cqi, 1.3rem);
+    font-size: clamp(0.72rem, 4.4cqi, 1.3rem);
     font-stretch: 75%;
     font-weight: 650;
     line-height: 1.2;

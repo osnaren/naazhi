@@ -1,6 +1,6 @@
 'use client';
 
-import { dayMoment } from '@naazhi/core';
+import { dayMoment, localDay } from '@naazhi/core';
 import { pick, toTamilNumerals, type Locale } from '@naazhi/i18n';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, type ReactNode, type Ref } from 'react';
@@ -9,7 +9,7 @@ import { DayArc } from './day-arc';
 import { GRAIN } from '@/components/layout/textures';
 import { tonesOf } from '@naazhi/design';
 import { Plate, plateLayout, type PlateSize } from './plate';
-import { dateWords, durationWords, spanWords, timeWords, type SpanWords } from './words';
+import { awayWords, dateWords, durationWords, spanWords, timeWords, type SpanWords } from './words';
 
 /** Height of the torn binding, the small controls and the weekday, above the number. */
 export const HEAD = 112;
@@ -94,7 +94,10 @@ export function DaySheet({
   let line: { lead: string; body?: string };
   if (!moment) {
     line = {
-      lead: day.look.greeting ? pick(day.look.greeting, locale) : pick(reading.paksham, locale),
+      lead: day.look.greeting
+        ? pick(day.look.greeting, locale)
+        : (now > 0 && awayWords(day.date, localDay(new Date(now), zone), locale)) ||
+          pick(reading.paksham, locale),
       body: day.look.notes[0] ? pick(day.look.notes[0], locale) : undefined,
     };
   } else if (moment.current) {

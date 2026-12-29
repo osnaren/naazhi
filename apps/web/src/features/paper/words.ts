@@ -47,7 +47,7 @@ function between(a: number, b: number, locale: Locale): SpanWords {
   const to = clockOf(b);
   const text =
     locale === 'ta'
-      ? `${fromPart} ${from} – ${same ? '' : `${last} `}${to}`
+      ? `${fromPart}\u00a0${from} – ${same ? '' : `${last}\u00a0`}${to}`
       : `${from}${same ? '' : ` ${fromPart}`} – ${to} ${last}`;
   return { from, to, fromPart, toPart: same ? '' : last, text };
 }
@@ -64,7 +64,7 @@ export function householdWords(start: string, end: string, locale: Locale): stri
 export function timeWords(at: Date, timeZone: string, locale: Locale): string {
   const m = minutesIn(at, timeZone);
   const part = partOfDay(m, locale);
-  const words = locale === 'ta' ? `${part} ${clockOf(m)}` : `${clockOf(m)} ${part}`;
+  const words = locale === 'ta' ? `${part}\u00a0${clockOf(m)}` : `${clockOf(m)}\u00a0${part}`;
   // Where clocks go back in autumn one hour comes twice, so there the offset is said too.
   const hour = 3_600_000;
   const twice =
@@ -100,4 +100,13 @@ export function dateWords(
     ...options,
     timeZone: 'UTC',
   }).format(new Date(`${date}T00:00Z`));
+}
+
+/** How far a date is from today: tomorrow, in 5 days, 3 days ago. Null once counting days stops helping. */
+export function awayWords(date: string, today: string, locale: Locale): string | null {
+  const days = Math.round((Date.parse(date) - Date.parse(today)) / 86_400_000);
+  if (Math.abs(days) > 60) return null;
+  return new Intl.RelativeTimeFormat(locale === 'ta' ? 'ta-IN' : 'en-IN', {
+    numeric: 'auto',
+  }).format(days, 'day');
 }

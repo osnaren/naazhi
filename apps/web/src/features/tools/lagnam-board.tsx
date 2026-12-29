@@ -34,6 +34,8 @@ export function LagnamBoard({ locale, rasis }: { locale: Locale; rasis: readonly
 
   const activeBhavaNum = bhavaNumberFor(selectedRasi);
   const activeBhava = JATHAGAM_BHAVAS[activeBhavaNum - 1]!;
+  // The shared table opens each name with its own numeral; here the house is counted in plain numbers.
+  const houseName = `${activeBhavaNum}. ${pick(activeBhava.name, locale).replace(/^[^·]*·\s*/, '')}`;
   const houses: Partial<Record<SouthIndianRasiId, ChartHouseData>> = Object.fromEntries(
     rasis.map((r) => {
       const bNum = bhavaNumberFor(r.id);
@@ -69,7 +71,7 @@ export function LagnamBoard({ locale, rasis }: { locale: Locale; rasis: readonly
             }}
             center={
               <>
-                <b>{pick(activeBhava.name, locale)}</b>
+                <b>{houseName}</b>
                 <small>{pick(activeBhava.domain, locale)}</small>
               </>
             }
@@ -77,9 +79,7 @@ export function LagnamBoard({ locale, rasis }: { locale: Locale; rasis: readonly
         </OlaiSurface>
         <div className="space-y-8 lg:col-span-5">
           <div aria-live="polite" className="space-y-3">
-            <h3 className="font-display text-3xl text-ink sm:text-4xl">
-              {pick(activeBhava.name, locale)}
-            </h3>
+            <h3 className="font-display text-3xl text-ink sm:text-4xl">{houseName}</h3>
             <p className="text-lg font-semibold text-gold-bright">
               {pick(activeBhava.domain, locale)}
             </p>

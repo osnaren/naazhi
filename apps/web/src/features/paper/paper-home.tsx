@@ -381,16 +381,10 @@ export function PaperHome({ locale }: { locale: Locale }) {
     if (tone === 'river') s.kolamAt = performance.now() + 900;
     const root = document.documentElement;
     root.dataset.paper = tone;
-    // The edge of the pad under every page takes today's paper and shows the days beneath it.
-    root.style.setProperty('--pad', day.paper.ground);
-    root.style.setProperty('--pad-ink', day.paper.ink);
     // The phone's own bars take the colour of what stands under them.
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute('content', tone === 'sheet' ? day.paper.ground : '#1a0f0a');
-    [1, 2, 3].forEach((n) =>
-      root.style.setProperty(`--pad-${n}`, quickPaper(shiftDay(day.date, n)).ground),
-    );
 
     const padBox = pad.current?.getBoundingClientRect();
     const paneBox = pane.current?.getBoundingClientRect();
@@ -448,6 +442,23 @@ export function PaperHome({ locale }: { locale: Locale }) {
       tween.kill();
     };
   }, [tone, viewport, reduced, day?.date === undefined]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const shownDate = day?.date;
+  const shownPaper = day?.paper;
+  useLayoutEffect(() => {
+    if (!shownDate || !shownPaper) return;
+    const root = document.documentElement;
+    // The folded edge of the pad belongs to the sheet above it and shows the days beneath.
+    root.style.setProperty('--pad', shownPaper.ground);
+    root.style.setProperty('--pad-ink', shownPaper.ink);
+    if (root.dataset.paper === 'sheet')
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute('content', shownPaper.ground);
+    [1, 2, 3].forEach((n) =>
+      root.style.setProperty(`--pad-${n}`, quickPaper(shiftDay(shownDate, n)).ground),
+    );
+  }, [shownDate, shownPaper]);
 
   useEffect(
     () => () => {
