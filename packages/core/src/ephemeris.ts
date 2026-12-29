@@ -318,11 +318,41 @@ export function computeGowriPanchangam(
 const MEL_NOKKU = new Set([3, 5, 7, 11, 20, 21, 22, 23, 25]); // Rohini, Thiruvathirai, Poosam, Uthiram, Uthiradam, Thiruvonam, Avittam, Sathayam, Uthirattathi
 const KEEL_NOKKU = new Set([1, 2, 8, 9, 10, 15, 18, 19, 24]); // Bharani, Karthigai, Ayilyam, Magam, Pooram, Visagam, Moolam, Pooradam, Poorattathi
 
+export const NOKKU_RULE = {
+  id: 'nakshatra-direction-1',
+  source: 'https://astrotamil.in/blog/mel-nokku-keel-nokku-naal/',
+} as const;
+
+export function nokkuDirectionForStar(nakshatraIndex: number): 'upward' | 'downward' | 'level' {
+  if (
+    !Number.isInteger(nakshatraIndex) ||
+    nakshatraIndex < 0 ||
+    nakshatraIndex >= NAKSHATRA_IDS.length
+  ) {
+    throw new RangeError('Invalid nakshatra index');
+  }
+  if (MEL_NOKKU.has(nakshatraIndex)) return 'upward';
+  if (KEEL_NOKKU.has(nakshatraIndex)) return 'downward';
+  return 'level';
+}
+
 export function nokkuNaalForStar(nakshatraIndex: number): Localized {
-  if (MEL_NOKKU.has(nakshatraIndex)) return { en: 'Mel Nokku Naal (Upward)', ta: 'மேல்நோக்கு நாள்' };
-  if (KEEL_NOKKU.has(nakshatraIndex))
-    return { en: 'Keel Nokku Naal (Downward)', ta: 'கீழ்நோக்கு நாள்' };
+  const direction = nokkuDirectionForStar(nakshatraIndex);
+  if (direction === 'upward') return { en: 'Mel Nokku Naal (Upward)', ta: 'மேல்நோக்கு நாள்' };
+  if (direction === 'downward') return { en: 'Keel Nokku Naal (Downward)', ta: 'கீழ்நோக்கு நாள்' };
   return { en: 'Sama Nokku Naal (Level)', ta: 'சமநோக்கு நாள்' };
+}
+
+/** Direction at the requested instant, including an intraday change of star. */
+export function nokkuAtTime(instant: Date) {
+  if (!Number.isFinite(+instant)) throw new RangeError('Invalid instant');
+  const index = starIndexAt(+instant);
+  return {
+    star: NAKSHATRA_IDS[index]!,
+    direction: nokkuDirectionForStar(index),
+    label: nokkuNaalForStar(index),
+    rule: NOKKU_RULE.id,
+  };
 }
 
 /** Respectful traditional 12-house Chandra Bala (Moon transit distance 1..12 from Janma Rasi). */
