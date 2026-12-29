@@ -52,67 +52,6 @@ html[data-motion='reduced'] .kolam-draw circle[pathLength] {
   stroke-dashoffset: 0;
 }
 
-.sanctum-sphere-stage {
-  perspective: 1100px;
-  perspective-origin: 50% 50%;
-}
-
-.sanctum-sphere-rotor {
-  position: relative;
-  display: grid;
-  place-items: center;
-  transform-style: preserve-3d;
-  animation: sanctum-planet-spin 11s cubic-bezier(0.45, 0.04, 0.25, 1) infinite;
-  will-change: transform;
-}
-
-.sanctum-sphere-face {
-  grid-area: 1 / 1;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  transform-style: preserve-3d;
-  background-image: linear-gradient(
-    112deg,
-    #7a4e1e 0%,
-    #c99642 26%,
-    #fff5dc 48%,
-    #edc46e 66%,
-    #7a4e1e 100%
-  );
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  filter: drop-shadow(0 16px 38px rgb(201 150 66 / 0.26));
-}
-
-.sanctum-sphere-face-front {
-  transform: rotateY(0deg) translateZ(78px);
-}
-
-.sanctum-sphere-face-back {
-  transform: rotateY(180deg) translateZ(78px);
-}
-
-@keyframes sanctum-planet-spin {
-  0%,
-  36% {
-    transform: rotateY(0deg);
-  }
-  50%,
-  86% {
-    transform: rotateY(180deg);
-  }
-  100% {
-    transform: rotateY(360deg);
-  }
-}
-
-[data-celestial-motion='paused'] .sanctum-sphere-rotor,
-html[data-motion='reduced'] .sanctum-sphere-rotor {
-  animation: none !important;
-  transform: rotateY(0deg) !important;
-}
-
 /* Smooth Radix Sheet / Popover enter + exit animations */
 @keyframes sheet-overlay-in {
   from {
@@ -205,75 +144,6 @@ html[data-motion='reduced'] .sanctum-sphere-rotor {
   animation: eq-bar 950ms ease-in-out infinite;
 }
 
-.sanctum-graha-link {
-  touch-action: manipulation;
-}
-
-.sanctum-graha-core {
-  transition:
-    transform 180ms var(--ease-out-expo),
-    box-shadow 240ms ease;
-}
-
-.sanctum-kolam path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: sanctum-kolam-draw 850ms var(--ease-out-expo) forwards;
-}
-
-@keyframes sanctum-kolam-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.sanctum-graha-link:focus-visible .sanctum-graha-core {
-  transform: scale(1.55);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .sanctum-graha-link:hover .sanctum-graha-core {
-    transform: scale(1.55);
-  }
-}
-
-.sanctum-river-glint {
-  animation: sanctum-river-glint 6.5s ease-in-out infinite;
-}
-
-@keyframes sanctum-river-glint {
-  0%,
-  100% {
-    opacity: 0.42;
-    transform: translate3d(-8px, 0, 0);
-  }
-  50% {
-    opacity: 0.9;
-    transform: translate3d(8px, 0, 0);
-  }
-}
-
-[data-celestial-motion='paused'] .sanctum-motion {
-  animation-play-state: paused !important;
-}
-
-[data-celestial-motion='paused'] .sanctum-wordmark-face,
-html[data-motion='reduced'] .sanctum-wordmark-face {
-  animation: none !important;
-  opacity: 0;
-  transform: none;
-}
-
-[data-celestial-motion='paused'] .sanctum-wordmark-face[data-primary='true'],
-html[data-motion='reduced'] .sanctum-wordmark-face[data-primary='true'] {
-  opacity: 1;
-}
-
-html[data-motion='reduced'] .sanctum-kolam path {
-  animation: none;
-  stroke-dashoffset: 0;
-}
-
 @keyframes fade-up {
   from {
     opacity: 0;
@@ -282,78 +152,825 @@ html[data-motion='reduced'] .sanctum-kolam path {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sanctum-sphere-rotor {
-    animation: none !important;
-    transform: rotateY(0deg) !important;
-  }
-
-  .sanctum-kolam path {
-    animation: none;
-    stroke-dashoffset: 0;
-  }
-}
-
-/* The four places, always in reach on a phone. On wide screens the header carries them, except
-   over the paper sheet, where a small bar floats at the foot. */
+/* The four places: the folded lower edge of the pad, always in reach at the foot of the screen. */
 .nz-places {
+  --edge: var(--pad, #a3203a);
+  --edge-ink: var(--pad-ink, #ffeadf);
   position: fixed;
   inset: auto 0 0;
   z-index: 42;
-  padding-bottom: env(safe-area-inset-bottom);
-  border-top: 1px solid var(--nz-line-strong, rgb(255 255 255 / 0.16));
-  background: #14100d;
-  color: #d9ccb4;
-  font-family: var(--font-anek), var(--font-noto-sans-tamil), sans-serif;
+  background:
+    linear-gradient(rgb(0 0 0 / 0.26), rgb(0 0 0 / 0.07) 5px, transparent 11px), var(--nz-tooth),
+    var(--edge);
+  /* Where the paper bends: a line of light, and the shade of the sheet above it. */
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--edge) 55%, #fff),
+    0 -7px 12px -7px rgb(0 0 0 / 0.38);
+  color: var(--edge-ink);
 }
 .nz-places ul {
   display: grid;
-  max-width: 560px;
+  max-width: 600px;
   margin: 0 auto;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .nz-places a {
   position: relative;
   display: flex;
-  min-height: 60px;
+  height: 58px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  font-size: 0.86rem;
+  padding-top: 3px;
+  font-size: min(0.92rem, 4.1vw);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.nz-places a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -5px;
 }
 .nz-places svg {
-  width: 25px;
-  height: 25px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.7;
+  width: 27px;
+  height: 27px;
+  fill: currentColor;
 }
-.nz-places a[aria-current] {
-  color: #ffc452;
+.nz-places-cord {
+  stroke: var(--edge);
+  stroke-width: 1.5;
+}
+/* You are here: the mark is printed the other way round, pale on a thumb of ink. */
+.nz-places a::before {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 46px;
+  height: 32px;
+  margin-left: -23px;
+  border-radius: 48% 52% 46% 54% / 58% 50% 52% 46%;
+  background: var(--edge-ink);
+  content: '';
+  opacity: 0;
+  transform: scale(0.5) rotate(-8deg);
+  transition:
+    opacity 160ms,
+    transform 260ms cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.nz-places a > * {
+  position: relative;
 }
 .nz-places a[aria-current]::before {
-  position: absolute;
-  top: -1px;
-  width: 38px;
-  height: 3px;
-  background: currentColor;
-  content: '';
+  opacity: 1;
+  transform: none;
+}
+.nz-places a[aria-current] svg {
+  color: var(--edge);
+}
+.nz-places a[aria-current] .nz-places-cord {
+  stroke: var(--edge-ink);
+}
+.nz-places a[aria-current] span {
+  font-weight: 760;
+}
+/* The next three days, one under the other. The last one runs on under the phone's own bar. */
+.nz-places > i {
+  display: block;
+  height: calc(8px + env(safe-area-inset-bottom));
+  background: linear-gradient(
+    var(--pad-1, #4bae78) 2.4px,
+    rgb(0 0 0 / 0.35) 2.4px 3px,
+    var(--pad-2, #f0b323) 3px 5.2px,
+    rgb(0 0 0 / 0.35) 5.2px 5.8px,
+    var(--pad-3, #f2aebc) 5.8px
+  );
+}
+/* Polished red step, with a line of rice flour along it. */
+.nz-places[data-made='floor'] {
+  --edge: #6d1f12;
+  --edge-ink: #fff3dc;
+}
+.nz-places[data-made='floor'] > i {
+  background:
+    repeating-linear-gradient(90deg, #fff3dc 0 3px, transparent 3px 12px) 0 1px / 100% 2.6px
+      no-repeat,
+    #571508;
+}
+/* The board that holds a bundle of leaves, and the leaves' edges under it. */
+.nz-places[data-made='leaf'] {
+  --edge: #4c2a15;
+  --edge-ink: #f5e2b6;
+}
+.nz-places[data-made='leaf'] > i {
+  background: repeating-linear-gradient(#d9b878 0 1.8px, #7a5226 1.8px 2.6px);
+}
+/* Night stone with a thin inlay of brass. */
+.nz-places[data-made='night'] {
+  --edge: #1a1c2b;
+  --edge-ink: #f0d9a4;
+}
+.nz-places[data-made='night'] > i {
+  background: linear-gradient(
+    #1a1c2b 1px,
+    #8a5d22 1px,
+    #f3cf7f 2.4px,
+    #8a5d22 3.6px,
+    #10121e 3.6px
+  );
+}
+/* Beside the open river the edge belongs to the pad alone. */
+@media (min-width: 900px) {
+  html[data-paper='sheet'] .nz-places {
+    right: auto;
+    left: var(--pack-x, 5.5vw);
+    width: var(--pack-w, 480px);
+  }
 }
 html[data-paper='river'] .nz-places {
   display: none;
 }
-@media (min-width: 1024px) {
-  .nz-places:not([data-paper]) {
+body:has(.nz-places:not([data-paper])) {
+  padding-bottom: calc(66px + env(safe-area-inset-bottom));
+}
+
+/* ------------------------------------------------------------------ The four grounds */
+.nz-world {
+  position: relative;
+  isolation: isolate;
+  color: var(--nz-ink);
+}
+.nz-ground,
+.nz-leaving {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  height: 100lvh;
+  background-color: var(--nz-bg);
+  pointer-events: none;
+}
+/* Plaster: trowelled by hand, with light falling from a high window. */
+[data-ground='wall'] > .nz-ground,
+.nz-leaving[data-was='wall'] {
+  background-image:
+    radial-gradient(70% 46% at 82% 4%, rgb(255 244 208 / 0.34), transparent 70%), var(--nz-tooth);
+}
+/* Red oxide: polished by feet, so it carries a soft reflection. */
+[data-ground='floor'] > .nz-ground,
+.nz-leaving[data-was='floor'] {
+  background-image:
+    linear-gradient(168deg, rgb(255 206 160 / 0.2), transparent 38%),
+    radial-gradient(90% 30% at 20% 78%, rgb(255 206 160 / 0.1), transparent 70%), var(--nz-polish);
+}
+/* Palm leaf: long veins, darker where hands held it. */
+[data-ground='leaf'] > .nz-ground,
+.nz-leaving[data-was='leaf'] {
+  background-image:
+    linear-gradient(90deg, rgb(74 38 8 / 0.26), transparent 7% 93%, rgb(74 38 8 / 0.26)),
+    repeating-linear-gradient(0.6deg, transparent 0 8px, rgb(96 60 20 / 0.07) 8px 9px),
+    var(--nz-tooth);
+}
+/* The sky, a little lighter where the city is. */
+[data-ground='night'] > .nz-ground,
+.nz-leaving[data-was='night'] {
+  background-image:
+    var(--nz-stars), linear-gradient(180deg, #070b20 0%, #0c1330 46%, #1b2350 82%, #38305c 100%);
+}
+.nz-leaving[data-was='wall'] {
+  background-color: #dde4d7;
+}
+.nz-leaving[data-was='floor'] {
+  background-color: #8a2c1c;
+}
+.nz-leaving[data-was='leaf'] {
+  background-color: #e7d3a3;
+}
+.nz-leaving[data-was='night'] {
+  background-color: #0c1330;
+}
+/* The old ground tears off the pad and falls, and the new one was there all along. */
+.nz-leaving {
+  z-index: 60;
+  transform-origin: 88% 0;
+  animation: nz-tear 720ms cubic-bezier(0.5, 0, 0.9, 0.45) both;
+  box-shadow: 0 0 60px rgb(0 0 0 / 0.5);
+  clip-path: polygon(
+    0 9px,
+    4% 4px,
+    9% 10px,
+    15% 5px,
+    22% 9px,
+    30% 3px,
+    37% 8px,
+    46% 4px,
+    53% 10px,
+    61% 5px,
+    69% 9px,
+    77% 3px,
+    85% 8px,
+    92% 4px,
+    100% 9px,
+    100% 100%,
+    0 100%
+  );
+}
+@keyframes nz-tear {
+  12% {
+    transform: rotate(1.6deg);
+  }
+  100% {
+    transform: translate3d(-38vw, 128vh, 0) rotate(26deg) skewX(-1.4deg);
+  }
+}
+html[data-motion='reduced'] .nz-leaving {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nz-leaving {
     display: none;
   }
 }
-@media (max-width: 1023.98px) {
-  body:has(.nz-places:not([data-paper])) {
-    padding-bottom: calc(60px + env(safe-area-inset-bottom));
+
+/* ------------------------------------------------------------------ How a page opens */
+.nz-opening {
+  position: relative;
+  overflow: clip;
+}
+/* The title comes up out of the ground. It is readable before any script runs. */
+.nz-title {
+  animation: nz-title 620ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+@keyframes nz-title {
+  from {
+    clip-path: inset(0 0 100%);
+    transform: translateY(0.35em);
   }
+}
+html[data-motion='reduced'] .nz-title {
+  animation: none;
+}
+.nz-mark-floor,
+.nz-mark-leaf {
+  position: absolute;
+  display: none;
+}
+[data-ground='floor'] .nz-mark-floor {
+  top: -8%;
+  right: -26vw;
+  display: block;
+  width: min(92vw, 720px);
+  color: var(--nz-kolam);
+  --kolam-ms: 3600ms;
+  -webkit-mask: linear-gradient(200deg, rgb(0 0 0 / 0.6) 8%, transparent 46%);
+  mask: linear-gradient(200deg, rgb(0 0 0 / 0.6) 8%, transparent 46%);
+}
+@media (min-width: 900px) {
+  [data-ground='floor'] .nz-mark-floor {
+    top: 40px;
+    right: 4vw;
+    width: 420px;
+    -webkit-mask: none;
+    mask: none;
+  }
+}
+/* The edges of the leaves under this one, tied by their cord. */
+[data-ground='leaf'] .nz-mark-leaf {
+  inset: 64px 0 auto;
+  display: block;
+  height: 26px;
+  background:
+    linear-gradient(#8a2c1c, #6d1e12) 24% 0 / 5px 100% no-repeat,
+    linear-gradient(#8a2c1c, #6d1e12) 76% 0 / 5px 100% no-repeat,
+    repeating-linear-gradient(0.4deg, #b98d4d 0 1.4px, #ddbd80 1.4px 3px, #9c7236 3px 3.8px);
+  box-shadow: 0 6px 10px -4px rgb(50 25 5 / 0.45);
+}
+
+/* ------------------------------------------------------------------ The doorstep, at the foot */
+.nz-doorstep {
+  position: relative;
+  overflow: clip;
+  margin-top: 72px;
+  background: linear-gradient(#6d1f12, #7f2618 12px, #8e2f21 14px, #6f2014);
+  color: #fff3dc;
+}
+.nz-doorstep-kolam {
+  position: absolute;
+  right: -6%;
+  bottom: -46%;
+  width: min(120vw, 620px);
+  color: #fff3dc;
+  opacity: 0.2;
+  transform: perspective(700px) rotateX(58deg);
+}
+
+/* ------------------------------------------------------------------ Tools, laid out on the floor */
+.nz-floor-tools {
+  display: grid;
+  gap: 34px 44px;
+}
+.nz-floor-tools a {
+  display: grid;
+  align-items: center;
+  gap: 18px;
+  grid-template-columns: minmax(118px, 38%) 1fr;
+}
+.nz-floor-tools a > svg {
+  width: 100%;
+  overflow: visible;
+  transition: transform 260ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.nz-floor-tools b {
+  display: block;
+  font-size: clamp(1.45rem, 5vw, 2rem);
+  font-stretch: 80%;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.nz-floor-tools small {
+  display: block;
+  margin-top: 5px;
+  color: var(--nz-ink-soft);
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+@media (hover: hover) {
+  .nz-floor-tools a:hover > svg {
+    transform: translateY(-7px) scale(1.03);
+  }
+}
+.nz-floor-tools a:active > svg {
+  transform: translateY(2px);
+}
+.nz-float {
+  animation: nz-float 4.6s ease-in-out infinite alternate;
+  transform-origin: 102px 66px;
+}
+@keyframes nz-float {
+  from {
+    transform: translate(-7px, -0.6px) rotate(-2.4deg);
+  }
+  to {
+    transform: translate(8px, 1.4px) rotate(2.6deg);
+  }
+}
+html[data-motion='reduced'] .nz-float {
+  animation: none;
+}
+@media (min-width: 820px) {
+  .nz-floor-tools {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ------------------------------------------------------------------ Lessons, a leaf each on one cord */
+.nz-chuvadi {
+  position: relative;
+}
+.nz-chuvadi-count {
+  margin-bottom: 14px;
+  color: var(--nz-ink-soft);
+}
+.nz-chuvadi ol {
+  position: relative;
+}
+.nz-chuvadi ol::before {
+  position: absolute;
+  z-index: 1;
+  top: -14px;
+  bottom: -26px;
+  left: 28px;
+  width: 4px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(24deg, #a23a26 0 4px, #6d1e12 4px 6px);
+  content: '';
+}
+.nz-chuvadi li + li {
+  margin-top: 5px;
+}
+.nz-chuvadi a {
+  position: relative;
+  display: grid;
+  align-items: center;
+  padding: 14px 18px 13px 60px;
+  border-radius: 9px 5px 11px 6px;
+  background:
+    linear-gradient(90deg, rgb(120 72 22 / 0.24), transparent 5% 95%, rgb(120 72 22 / 0.24)),
+    repeating-linear-gradient(0.7deg, transparent 0 7px, rgb(96 60 20 / 0.07) 7px 8px), #f7ebcd;
+  box-shadow:
+    0 1px 0 #c9a566,
+    0 7px 9px -7px rgb(60 30 5 / 0.7);
+  color: #26160a;
+  gap: 14px;
+  grid-template-columns: auto 1fr auto;
+  transition: transform 220ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.nz-chuvadi li:nth-child(3n + 2) a {
+  border-radius: 5px 10px 6px 9px;
+}
+.nz-chuvadi a[data-done] {
+  background-color: #e2c891;
+}
+@media (hover: hover) {
+  .nz-chuvadi a:hover {
+    transform: translateX(7px);
+  }
+}
+.nz-chuvadi a:active {
+  transform: translateX(3px);
+}
+.nz-chuvadi-hole {
+  position: absolute;
+  z-index: 2;
+  left: 22px;
+  width: 16px;
+  height: 16px;
+  border: 3px solid #b88b4c;
+  border-radius: 50%;
+}
+.nz-chuvadi a > b {
+  min-width: 1.6rem;
+  color: #8a2c1c;
+  font-size: 1.6rem;
+  font-stretch: 78%;
+  font-weight: 750;
+  text-align: center;
+}
+.nz-chuvadi strong,
+.nz-chuvadi a span > span,
+.nz-chuvadi em,
+.nz-chuvadi small {
+  display: block;
+}
+.nz-chuvadi strong {
+  font-size: 1.2rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.nz-chuvadi small {
+  color: #4a3219;
+  font-size: 0.95rem;
+}
+.nz-chuvadi em {
+  color: #8a2c1c;
+  font-style: normal;
+  font-weight: 650;
+}
+.nz-chuvadi li[data-next] a {
+  padding-block: 24px;
+  background-color: #fff6dd;
+  box-shadow:
+    0 0 0 3px #ffc452,
+    0 14px 22px -12px rgb(60 30 5 / 0.8);
+}
+.nz-chuvadi li[data-next] strong {
+  margin: 3px 0 7px;
+  font-size: clamp(1.6rem, 6vw, 2.1rem);
+  font-stretch: 80%;
+  font-weight: 720;
+  line-height: 1.16;
+}
+.nz-chuvadi li[data-next] a span > span {
+  margin-bottom: 7px;
+  line-height: 1.45;
+}
+
+/* Ways out: windows into the other grounds. */
+.nz-doors {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+}
+.nz-doors a {
+  position: relative;
+  display: flex;
+  height: 168px;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 14px 15px 11px;
+  border-radius: 4px;
+  box-shadow: 0 9px 16px -9px rgb(40 20 5 / 0.75);
+  color: #f6ecd8;
+  transition: transform 220ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.nz-doors a[data-world='night'] {
+  background: var(--nz-stars), linear-gradient(#0a0f28, #252d63);
+}
+.nz-doors a[data-world='floor'] {
+  background: linear-gradient(160deg, #a33a26, #7a2416);
+}
+.nz-doors a[data-world='paper'] {
+  background: linear-gradient(160deg, #fff6df, #f1dba9);
+  color: #331400;
+}
+.nz-doors b {
+  position: relative;
+  font-size: 1.25rem;
+  font-stretch: 82%;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.nz-door-mark {
+  position: relative;
+  display: grid;
+  height: 96px;
+  place-items: center;
+}
+.nz-door-mark img {
+  width: 118px;
+  max-width: none;
+  height: 118px;
+  object-fit: contain;
+}
+.nz-door-mark svg {
+  height: 92px;
+}
+.nz-door-nine,
+.nz-door-letter {
+  font-size: 5.6rem;
+  font-stretch: 76%;
+  font-weight: 760;
+  line-height: 1;
+}
+.nz-door-letter {
+  color: #a3203a;
+}
+.nz-door-kolam {
+  position: absolute;
+  inset: -30px -30px auto auto;
+  width: 220px;
+  opacity: 0.4;
+}
+@media (hover: hover) {
+  .nz-doors a:hover {
+    transform: translateY(-4px);
+  }
+}
+
+/* ------------------------------------------------------------------ The rod of 120 years */
+.nz-rod {
+  max-width: 760px;
+}
+.nz-rod a {
+  display: grid;
+  height: calc(var(--years) * 9.5px);
+  min-height: 74px;
+  align-items: center;
+  gap: 16px;
+  grid-template-columns: 44px 56px 1fr;
+}
+.nz-rod i {
+  align-self: stretch;
+  border-inline: 5px solid #4c2a15;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.22), transparent 30% 60%, rgb(0 0 0 / 0.3)), var(--graha);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.4),
+    0 2px 0 #2c160a;
+}
+.nz-rod li:first-child i {
+  border-radius: 8px 8px 0 0;
+}
+.nz-rod li:last-child i {
+  border-radius: 0 0 8px 8px;
+}
+.nz-rod img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  transition: transform 260ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.nz-rod b {
+  margin-right: 9px;
+  font-size: 1.35rem;
+  font-stretch: 80%;
+  font-weight: 700;
+}
+.nz-rod small {
+  color: var(--nz-gold-bright);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.nz-rod span > span {
+  display: block;
+  color: var(--nz-ink-soft);
+  line-height: 1.35;
+}
+.nz-rod a:hover img {
+  transform: scale(1.14);
+}
+
+/* ------------------------------------------------------------------ Parts every subject page shares */
+.nz-crumb {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  color: var(--nz-gold-bright);
+  font-weight: 600;
+}
+.nz-facts {
+  display: grid;
+  gap: 0 34px;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+.nz-facts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-top: 1px solid var(--nz-line);
+  gap: 16px;
+}
+.nz-facts dt {
+  color: var(--nz-ink-soft);
+}
+.nz-facts dd {
+  color: var(--nz-ink);
+  font-size: 1.12rem;
+  font-weight: 650;
+  text-align: right;
+}
+.nz-facts a {
+  text-decoration: underline;
+  text-decoration-color: var(--nz-gold);
+  text-underline-offset: 4px;
+}
+.nz-neighbours {
+  display: grid;
+  padding: 18px 0 8px;
+  gap: 14px;
+  grid-template-columns: 1fr 1fr;
+}
+.nz-neighbours a {
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  gap: 12px;
+}
+.nz-neighbours a:last-child {
+  justify-content: flex-end;
+  text-align: right;
+}
+.nz-neighbours > a > svg {
+  width: 22px;
+  flex: none;
+  color: var(--nz-gold-bright);
+}
+.nz-neighbours b {
+  font-size: clamp(1.25rem, 5vw, 2.1rem);
+  font-stretch: 80%;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.nz-neighbours img {
+  width: 56px;
+  height: 56px;
+}
+.nz-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px 9px;
+}
+.nz-chips button {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  padding: 0 14px;
+  cursor: pointer;
+  font-weight: 600;
+  gap: 8px;
+}
+.nz-chips img {
+  width: 24px;
+  height: 24px;
+}
+.nz-names {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 20px;
+}
+.nz-names a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-size: 1.1rem;
+  text-decoration: underline;
+  text-decoration-color: var(--nz-line-strong);
+  text-underline-offset: 5px;
+}
+/* The first paragraph of a story speaks a little louder than the rest. */
+.nz-story > * + * {
+  margin-top: 1.2em;
+}
+.nz-story p {
+  color: var(--nz-ink-soft);
+  font-size: 1.15rem;
+  line-height: 1.75;
+}
+.nz-story p:first-child {
+  color: var(--nz-ink);
+  font-size: clamp(1.35rem, 2.3vw, 1.75rem);
+  font-stretch: 88%;
+  line-height: 1.5;
+}
+
+/* The torn stub a missing sheet leaves behind. */
+.nz-torn {
+  overflow: hidden;
+  width: min(100%, 420px);
+  height: 118px;
+  border-top: 14px solid #747d79;
+  background: var(--nz-tooth), var(--pad, #a3203a);
+  color: var(--pad-ink, #ffeadf);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 71%,
+    94% 80%,
+    87% 74%,
+    79% 88%,
+    70% 78%,
+    63% 90%,
+    54% 82%,
+    46% 96%,
+    37% 84%,
+    29% 93%,
+    21% 80%,
+    12% 90%,
+    6% 78%,
+    0 86%
+  );
+}
+.nz-torn svg {
+  width: 260px;
+  margin: -40px auto 0;
+  opacity: 0.8;
+}
+.nz-waiting {
+  display: grid;
+  min-height: 86svh;
+  place-items: center;
+  animation: nz-wait 0.4s 0.25s both;
+}
+.nz-waiting svg {
+  width: min(52vw, 220px);
+}
+@keyframes nz-wait {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Where Naazhi is going: filled dots for what is here, open ones for what is not. */
+.nz-path > li {
+  position: relative;
+  padding: 0 0 46px 38px;
+  border-left: 3px solid var(--nz-ink);
+  margin-left: 10px;
+}
+.nz-path > li:not([data-status='live']) {
+  border-left-style: dotted;
+}
+.nz-path > li::before {
+  position: absolute;
+  top: 2px;
+  left: -13px;
+  width: 23px;
+  height: 23px;
+  border: 3px solid var(--nz-ink);
+  border-radius: 50%;
+  background: var(--nz-bg);
+  content: '';
+}
+.nz-path > li[data-status='live']::before {
+  background: var(--nz-ink);
+}
+.nz-path h2 {
+  margin: 2px 0 6px;
+  font-size: clamp(1.8rem, 7vw, 3rem);
+  line-height: 1.14;
+}
+.nz-path p {
+  max-width: 42rem;
+  font-size: 1.1rem;
+  line-height: 1.55;
+}
+.nz-path ul {
+  display: grid;
+  max-width: 46rem;
+  gap: 10px;
+  margin-top: 16px;
+}
+.nz-path ul li {
+  font-size: 1.04rem;
+  line-height: 1.5;
+}
+.nz-path ul :is(a, strong) {
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+.nz-path ul a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }

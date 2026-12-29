@@ -166,7 +166,7 @@ export function KaveriDeltaMap({
           fill="var(--nz-patina)"
           fillOpacity="0.72"
           fontSize="9"
-          className="font-mono uppercase"
+          className="font-mono"
           transform="rotate(-76 592 224)"
         >
           {locale === 'ta' ? 'வங்காள விரிகுடா' : 'Bay of Bengal'}
@@ -219,7 +219,7 @@ export function KaveriDeltaMap({
             textAnchor="end"
             fill="var(--nz-muted)"
             fontSize="9"
-            className={locale === 'ta' ? 'font-sans' : 'font-mono uppercase'}
+            className={locale === 'ta' ? 'font-sans' : 'font-mono'}
           >
             {locale === 'ta' ? 'கும்பகோணம்' : 'Kumbakonam'}
           </text>
@@ -272,7 +272,7 @@ export function KaveriDeltaMap({
                 textAnchor={anchor}
                 fill="var(--nz-muted)"
                 fontSize="8.5"
-                className={locale === 'ta' ? 'font-sans' : 'font-mono uppercase'}
+                className={locale === 'ta' ? 'font-sans' : 'font-mono'}
               >
                 {gName}
               </text>

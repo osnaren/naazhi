@@ -15,7 +15,6 @@ export function LessonDiagram({ slug, locale }: LessonDiagramProps) {
   if (slug === 'graha-friendships') {
     return (
       <OlaiSurface
-        sattam
         epigraph={
           isTa
             ? 'இரு கிரக அணிகள் · நட்பு (மைத்ரி) · சமம் · பகை'
@@ -108,7 +107,6 @@ export function LessonDiagram({ slug, locale }: LessonDiagramProps) {
   if (slug === 'varga-divisional-charts') {
     return (
       <OlaiSurface
-        sattam
         epigraph={
           isTa
             ? 'ராசி (30°) → திரேக்காணம் (10°) → நவாம்சம் (3°20′)'
@@ -175,7 +173,6 @@ export function LessonDiagram({ slug, locale }: LessonDiagramProps) {
   if (slug === 'sixty-tamil-years-and-seasons') {
     return (
       <OlaiSurface
-        sattam
         epigraph={
           isTa
             ? 'குரு 5 சுற்று × 12 ஆண்டு = சனி 2 சுற்று × 30 ஆண்டு = 60 தமிழ் ஆண்டுகள்'
@@ -229,7 +226,6 @@ export function LessonDiagram({ slug, locale }: LessonDiagramProps) {
   if (slug === 'thirumana-porutham') {
     return (
       <OlaiSurface
-        sattam
         epigraph={
           isTa
             ? 'தசப் பொருத்தம் · 10 நுட்பமான இணக்கக் கோணங்கள்'
@@ -284,7 +280,6 @@ export function LessonDiagram({ slug, locale }: LessonDiagramProps) {
   if (slug === 'rasi-and-nakshatra') {
     return (
       <OlaiSurface
-        sattam
         epigraph={
           isTa
             ? '360° வான வட்டம் · 12 ராசிகள் × 30° · 27 நட்சத்திரங்கள் × 13°20′'
@@ -368,7 +363,6 @@ export function LessonDiagram({ slug, locale }: LessonDiagramProps) {
   if (slug === 'nine-grahas') {
     return (
       <OlaiSurface
-        sattam
         epigraph={
           isTa
             ? 'ஆகம நவகிரக மண்டலம் · நடுவில் சூரியன்'
@@ -431,7 +425,6 @@ export function LessonDiagram({ slug, locale }: LessonDiagramProps) {
   // Default diagram: Copper Naazhi Vattil (Water Clock) + 60-Naazhigai Day
   return (
     <OlaiSurface
-      sattam
       epigraph={
         isTa
           ? 'நாழி வட்டில் · 1 நாழிகை = 24 நிமிடம் · 60 நாழிகை = 1 நாள்'

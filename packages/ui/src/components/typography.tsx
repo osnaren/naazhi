@@ -1,18 +1,9 @@
 import type { ElementType, HTMLAttributes } from 'react';
 import { cn } from '../lib/cn';
 
+/** A short line over a heading that says where you are. Leave it out when the heading says it. */
 export function Eyebrow({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {
-  return (
-    <p
-      className={cn(
-        'flex items-center gap-3 font-mono text-[0.7rem] tracking-[0.2em] text-gold uppercase',
-        'before:size-1.5 before:rotate-45 before:bg-kungumam',
-        'lang-ta:font-sans lang-ta:text-[0.8rem] lang-ta:normal-case',
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <p className={cn('text-base font-semibold text-gold', className)} {...props} />;
 }
 
 export interface HeadingProps extends HTMLAttributes<HTMLHeadingElement> {
@@ -20,21 +11,17 @@ export interface HeadingProps extends HTMLAttributes<HTMLHeadingElement> {
   size?: 'hero' | 'xl' | 'lg' | 'md';
 }
 
-const HEADING_SIZES = {
-  hero: 'text-[clamp(3.4rem,9.5vw,9.5rem)] leading-[0.9] tracking-[-0.025em] lang-ta:text-[clamp(2.3rem,6vw,5.6rem)] lang-ta:leading-[1.15]',
-  xl: 'text-[clamp(2.6rem,6vw,5.5rem)] leading-[0.95] tracking-[-0.02em] lang-ta:text-[clamp(2rem,4.4vw,3.8rem)] lang-ta:leading-[1.2]',
-  lg: 'text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.02] tracking-[-0.015em] lang-ta:text-[clamp(1.6rem,2.8vw,2.5rem)] lang-ta:leading-[1.3]',
-  md: 'text-[1.75rem] leading-tight lang-ta:text-[1.4rem] lang-ta:leading-snug',
+export const HEADING_SIZES = {
+  hero: 'text-[clamp(3rem,12vw,7.5rem)] leading-[0.94] lang-ta:text-[clamp(2.5rem,9.4vw,5.6rem)] lang-ta:leading-[1.12]',
+  xl: 'text-[clamp(2.5rem,8vw,5rem)] leading-[0.98] lang-ta:text-[clamp(2.1rem,6.6vw,3.9rem)] lang-ta:leading-[1.16]',
+  lg: 'text-[clamp(2rem,5.4vw,3.1rem)] leading-[1.04] lang-ta:text-[clamp(1.75rem,4.8vw,2.6rem)] lang-ta:leading-[1.22]',
+  md: 'text-[1.7rem] leading-tight lang-ta:text-[1.5rem] lang-ta:leading-snug',
 } as const;
 
 export function Heading({ as: Tag = 'h2', size = 'lg', className, ...props }: HeadingProps) {
   return (
     <Tag
-      className={cn(
-        'font-display font-normal text-balance text-ink',
-        HEADING_SIZES[size],
-        className,
-      )}
+      className={cn('font-display text-balance text-ink', HEADING_SIZES[size], className)}
       {...props}
     />
   );
@@ -44,7 +31,7 @@ export function Lead({ className, ...props }: HTMLAttributes<HTMLParagraphElemen
   return (
     <p
       className={cn(
-        'max-w-2xl text-[1.1rem] leading-relaxed text-pretty text-ink-soft sm:text-[1.25rem] lang-ta:text-[1.05rem]',
+        'max-w-2xl text-[1.18rem] leading-normal text-pretty text-ink-soft sm:text-[1.32rem] lang-ta:text-[1.1rem] lang-ta:leading-relaxed lang-ta:sm:text-[1.2rem]',
         className,
       )}
       {...props}

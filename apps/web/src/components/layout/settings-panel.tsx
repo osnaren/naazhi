@@ -1,7 +1,7 @@
 'use client';
 
 import { supportsHaptics } from '@naazhi/motion';
-import { IconButton, Segmented, Switch, THEMES, type ThemeId } from '@naazhi/ui';
+import { IconButton, Segmented, LIGHTS, Switch, type LightChoice } from '@naazhi/ui';
 import { Settings2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
@@ -37,9 +37,7 @@ export function SettingsPanel() {
 
       <PopoverContent aria-label={t('settings')}>
         <div className="flex items-center justify-between border-b border-line pb-3">
-          <span className="font-mono text-xs tracking-[0.2em] text-gold uppercase">
-            {t('settings')}
-          </span>
+          <span className="font-mono text-xs text-gold">{t('settings')}</span>
           <PopoverClose asChild>
             <IconButton label={t('settings')}>
               <X className="size-4" />
@@ -48,12 +46,12 @@ export function SettingsPanel() {
         </div>
 
         <section className="space-y-2">
-          <h3 className="text-xs tracking-[0.2em] text-muted uppercase">{t('theme')}</h3>
-          <Segmented<ThemeId>
+          <h3 className="text-xs text-muted">{t('theme')}</h3>
+          <Segmented<LightChoice>
             label={t('theme')}
             size="sm"
-            value={(theme as ThemeId) ?? 'night'}
-            options={THEMES.map((th) => ({ value: th.id, label: t(`themes.${th.id}`) }))}
+            value={(theme as LightChoice) ?? 'system'}
+            options={LIGHTS.map((l) => ({ value: l, label: t(`themes.${l}`) }))}
             onChange={(v) => {
               feedback.play('toggle');
               setTheme(v);
@@ -62,7 +60,7 @@ export function SettingsPanel() {
         </section>
 
         <section className="space-y-2">
-          <h3 className="text-xs tracking-[0.2em] text-muted uppercase">{t('motion')}</h3>
+          <h3 className="text-xs text-muted">{t('motion')}</h3>
           <Segmented<MotionPreference>
             label={t('motion')}
             size="sm"
@@ -79,7 +77,7 @@ export function SettingsPanel() {
         </section>
 
         <section className="space-y-2">
-          <h3 className="text-xs tracking-[0.2em] text-muted uppercase">{t('numerals')}</h3>
+          <h3 className="text-xs text-muted">{t('numerals')}</h3>
           <Segmented
             label={t('numerals')}
             size="sm"

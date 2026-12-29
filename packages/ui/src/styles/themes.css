@@ -1,89 +1,172 @@
-/*
- * Theme tokens (ADR 0001 — Sacred Observatory Cinema).
- * Every colour in the product comes from these variables, so a theme is one block.
- * `--nz-*` names are private; components use the Tailwind names from tokens.css.
- */
-:root,
-[data-theme='night'] {
-  color-scheme: dark;
-  --nz-bg: #0c0a09;
-  --nz-bg-deep: #060504;
-  --nz-surface: #161210;
-  --nz-surface-strong: #1f1916;
-  --nz-ink: #f2e8d5;
-  --nz-ink-soft: #c4b69e;
-  --nz-muted: #847866;
-  --nz-line: rgb(237 196 110 / 0.14);
-  --nz-line-strong: rgb(237 196 110 / 0.34);
-  --nz-gold: #c99642;
-  --nz-gold-bright: #edc46e;
-  --nz-patina: #487366;
-  --nz-kungumam: #bc3423;
-  --nz-kolam: #efe9de;
-  --nz-indigo: #7b8bd8;
-  --nz-glow: rgb(201 150 66 / 0.3);
-  --nz-lamp-glow: rgb(237 180 84 / 0.13);
-  --nz-olai-bg: #f1e6ce;
-  --nz-olai-surface: #f8f0de;
-  --nz-olai-ink: #1b1510;
-  --nz-olai-soft: #4e4234;
-  --nz-olai-line: rgb(139 98 42 / 0.25);
-  --nz-sattam: #1b1714;
-  --nz-scene-opacity: 1;
-}
+/* Written from packages/design/src/grounds.ts. Change it there, then run its tests with -u. */
 
-[data-theme='dawn'] {
+:root {
   color-scheme: light;
-  --nz-bg: #f1e6ce;
-  --nz-bg-deep: #e7d9bc;
-  --nz-surface: #f8f0de;
-  --nz-surface-strong: #fdf8ec;
-  --nz-ink: #1b1510;
-  --nz-ink-soft: #4e4234;
-  --nz-muted: #786a58;
-  --nz-line: rgb(105 74 34 / 0.16);
-  --nz-line-strong: rgb(105 74 34 / 0.34);
-  --nz-gold: #9a6918;
-  --nz-gold-bright: #754b08;
-  --nz-patina: #2e594d;
-  --nz-kungumam: #b43120;
-  --nz-kolam: #5c4932;
-  --nz-indigo: #464bb8;
-  --nz-glow: rgb(154 105 24 / 0.22);
-  --nz-lamp-glow: rgb(154 105 24 / 0.08);
-  --nz-olai-bg: #ede0c4;
-  --nz-olai-surface: #f7eedb;
-  --nz-olai-ink: #1b1510;
-  --nz-olai-soft: #4e4234;
-  --nz-olai-line: rgb(105 74 34 / 0.24);
-  --nz-sattam: #2a211b;
-  --nz-scene-opacity: 1;
+  --nz-bg: #dde4d7;
+  --nz-bg-deep: #c8d2c1;
+  --nz-surface: #f3f5ea;
+  --nz-surface-strong: #ffffff;
+  --nz-ink: #1b2821;
+  --nz-ink-soft: #3a4a41;
+  --nz-muted: #4f5f55;
+  --nz-line: color-mix(in oklab, #1b2821 18%, transparent);
+  --nz-line-strong: color-mix(in oklab, #1b2821 42%, transparent);
+  --nz-gold: #93301f;
+  --nz-gold-bright: #7a2416;
+  --nz-patina: #1c6247;
+  --nz-kungumam: #a8261a;
+  --nz-kolam: #93301f;
+  --nz-indigo: #3a3a84;
 }
 
-[data-theme='temple'] {
+:root[data-theme='lamp'] {
   color-scheme: dark;
-  --nz-bg: #140a07;
-  --nz-bg-deep: #0b0503;
-  --nz-surface: #20100b;
-  --nz-surface-strong: #2c160f;
-  --nz-ink: #fbf1dc;
-  --nz-ink-soft: #dec8a4;
-  --nz-muted: #a68b67;
-  --nz-line: rgb(255 207 90 / 0.16);
-  --nz-line-strong: rgb(255 207 90 / 0.38);
-  --nz-gold: #e4ad46;
-  --nz-gold-bright: #ffe194;
-  --nz-patina: #4c7d6e;
-  --nz-kungumam: #de432b;
-  --nz-kolam: #f8eedc;
-  --nz-indigo: #ff9a5a;
-  --nz-glow: rgb(228 173 70 / 0.38);
-  --nz-lamp-glow: rgb(255 186 74 / 0.18);
-  --nz-olai-bg: #f4e6c9;
-  --nz-olai-surface: #faf1dd;
-  --nz-olai-ink: #22130c;
-  --nz-olai-soft: #573726;
-  --nz-olai-line: rgb(164 96 34 / 0.28);
-  --nz-sattam: #21120c;
-  --nz-scene-opacity: 1;
+  --nz-bg: #1d2823;
+  --nz-bg-deep: #131b18;
+  --nz-surface: #28362f;
+  --nz-surface-strong: #34453c;
+  --nz-ink: #f0f3e4;
+  --nz-ink-soft: #ccd6c5;
+  --nz-muted: #a8b6a9;
+  --nz-line: color-mix(in oklab, #f0f3e4 18%, transparent);
+  --nz-line-strong: color-mix(in oklab, #f0f3e4 42%, transparent);
+  --nz-gold: #ffc766;
+  --nz-gold-bright: #ffdb98;
+  --nz-patina: #9bdcb8;
+  --nz-kungumam: #ff9d86;
+  --nz-kolam: #f5efe0;
+  --nz-indigo: #b9bfff;
+}
+
+:root:has([data-ground='floor']) {
+  color-scheme: dark;
+  --nz-bg: #8a2c1c;
+  --nz-bg-deep: #691d11;
+  --nz-surface: #7a2416;
+  --nz-surface-strong: #691d11;
+  --nz-ink: #fff3dc;
+  --nz-ink-soft: #fbdfc6;
+  --nz-muted: #f0c8ab;
+  --nz-line: color-mix(in oklab, #fff3dc 18%, transparent);
+  --nz-line-strong: color-mix(in oklab, #fff3dc 42%, transparent);
+  --nz-gold: #ffcf6b;
+  --nz-gold-bright: #ffe09a;
+  --nz-patina: #b9eec0;
+  --nz-kungumam: #ffc2ad;
+  --nz-kolam: #fff8ea;
+  --nz-indigo: #ffd9c0;
+}
+
+:root[data-theme='lamp']:has([data-ground='floor']) {
+  color-scheme: dark;
+  --nz-bg: #43130c;
+  --nz-bg-deep: #2c0a06;
+  --nz-surface: #571b11;
+  --nz-surface-strong: #6b2417;
+  --nz-ink: #ffefd6;
+  --nz-ink-soft: #edcaae;
+  --nz-muted: #d6aa8e;
+  --nz-line: color-mix(in oklab, #ffefd6 18%, transparent);
+  --nz-line-strong: color-mix(in oklab, #ffefd6 42%, transparent);
+  --nz-gold: #ffc766;
+  --nz-gold-bright: #ffdb98;
+  --nz-patina: #a5dfb2;
+  --nz-kungumam: #ffae96;
+  --nz-kolam: #fff3df;
+  --nz-indigo: #ffc9ab;
+}
+
+:root:has([data-ground='leaf']) {
+  color-scheme: light;
+  --nz-bg: #e7d3a3;
+  --nz-bg-deep: #d6bc82;
+  --nz-surface: #f2e3bd;
+  --nz-surface-strong: #f9efd3;
+  --nz-ink: #26160a;
+  --nz-ink-soft: #4a3219;
+  --nz-muted: #614626;
+  --nz-line: color-mix(in oklab, #26160a 18%, transparent);
+  --nz-line-strong: color-mix(in oklab, #26160a 42%, transparent);
+  --nz-gold: #8a2c1c;
+  --nz-gold-bright: #74200f;
+  --nz-patina: #1f553f;
+  --nz-kungumam: #9c2418;
+  --nz-kolam: #74200f;
+  --nz-indigo: #2f3a8c;
+}
+
+:root[data-theme='lamp']:has([data-ground='leaf']) {
+  color-scheme: dark;
+  --nz-bg: #2b1b0e;
+  --nz-bg-deep: #1c1108;
+  --nz-surface: #3a2614;
+  --nz-surface-strong: #4a321c;
+  --nz-ink: #f5e3bc;
+  --nz-ink-soft: #dec698;
+  --nz-muted: #c0a475;
+  --nz-line: color-mix(in oklab, #f5e3bc 18%, transparent);
+  --nz-line-strong: color-mix(in oklab, #f5e3bc 42%, transparent);
+  --nz-gold: #ffc766;
+  --nz-gold-bright: #ffdb98;
+  --nz-patina: #a3d6ae;
+  --nz-kungumam: #ffa88f;
+  --nz-kolam: #f5e3bc;
+  --nz-indigo: #c3c4ff;
+}
+
+:root:has([data-ground='night']) {
+  color-scheme: dark;
+  --nz-bg: #0c1330;
+  --nz-bg-deep: #070b20;
+  --nz-surface: #151f47;
+  --nz-surface-strong: #1e2b5e;
+  --nz-ink: #eef0ff;
+  --nz-ink-soft: #c6cdf0;
+  --nz-muted: #9ba7d8;
+  --nz-line: color-mix(in oklab, #eef0ff 18%, transparent);
+  --nz-line-strong: color-mix(in oklab, #eef0ff 42%, transparent);
+  --nz-gold: #ffce73;
+  --nz-gold-bright: #ffe1a3;
+  --nz-patina: #8fd8c0;
+  --nz-kungumam: #ff9a82;
+  --nz-kolam: #e9edff;
+  --nz-indigo: #a9b6ff;
+}
+
+:root[data-theme='lamp']:has([data-ground='night']) {
+  color-scheme: dark;
+  --nz-bg: #0c1330;
+  --nz-bg-deep: #070b20;
+  --nz-surface: #151f47;
+  --nz-surface-strong: #1e2b5e;
+  --nz-ink: #eef0ff;
+  --nz-ink-soft: #c6cdf0;
+  --nz-muted: #9ba7d8;
+  --nz-line: color-mix(in oklab, #eef0ff 18%, transparent);
+  --nz-line-strong: color-mix(in oklab, #eef0ff 42%, transparent);
+  --nz-gold: #ffce73;
+  --nz-gold-bright: #ffe1a3;
+  --nz-patina: #8fd8c0;
+  --nz-kungumam: #ff9a82;
+  --nz-kolam: #e9edff;
+  --nz-indigo: #a9b6ff;
+}
+
+.nz-leaf {
+  color-scheme: light;
+  --nz-bg: #e7d3a3;
+  --nz-bg-deep: #d6bc82;
+  --nz-surface: #f2e3bd;
+  --nz-surface-strong: #f9efd3;
+  --nz-ink: #26160a;
+  --nz-ink-soft: #4a3219;
+  --nz-muted: #614626;
+  --nz-line: color-mix(in oklab, #26160a 18%, transparent);
+  --nz-line-strong: color-mix(in oklab, #26160a 42%, transparent);
+  --nz-gold: #8a2c1c;
+  --nz-gold-bright: #74200f;
+  --nz-patina: #1f553f;
+  --nz-kungumam: #9c2418;
+  --nz-kolam: #74200f;
+  --nz-indigo: #2f3a8c;
 }

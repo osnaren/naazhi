@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   contrast,
+  GROUND_TONES,
+  groundCss,
+  GROUNDS,
   LAMP,
   mixHex,
   PAPERS,
@@ -55,4 +58,23 @@ it('mixes from one end to the other', () => {
 it('keeps every verb short enough to wait for, except the endless ones', () => {
   for (const [name, verb] of Object.entries(VERBS))
     if (name !== 'breathe' && name !== 'drift') expect(verb.ms).toBeLessThanOrEqual(1400);
+});
+
+describe('grounds', () => {
+  it.each(GROUNDS.flatMap((g) => (['day', 'lamp'] as const).map((l) => [g, l] as const)))(
+    '%s by %s reads clearly',
+    (ground, light) => {
+      const t = GROUND_TONES[ground][light];
+      for (const on of [t.bg, t.surface, t.surfaceStrong]) {
+        expect(contrast(t.ink, on)).toBeGreaterThan(7);
+        expect(contrast(t.inkSoft, on)).toBeGreaterThan(5.5);
+        for (const mark of [t.muted, t.accent, t.accentBright, t.good, t.alert, t.cool])
+          expect(contrast(mark, on)).toBeGreaterThan(4.5);
+      }
+    },
+  );
+
+  it('matches the variables the web app reads', async () => {
+    await expect(groundCss()).toMatchFileSnapshot('../../../ui/src/styles/themes.css');
+  });
 });
