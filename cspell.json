@@ -10,6 +10,8 @@
     "AstroTamil",
     "Sringeri",
     "vinadis",
+    "vinadi",
+    "IDBP",
     "ghatis",
     "ghati",
     "Mesha",
@@ -18,5 +20,12 @@
     "kali"
   ],
   "ignoreWords": ["epitet"],
-  "ignorePaths": ["apps/web/public/portraits/**", "apps/web/public/textures/**"]
+  "ignorePaths": [
+    "apps/mobile/android/**",
+    "apps/mobile/ios/**",
+    "apps/mobile/.expo/**",
+    "apps/web/public/sw.js",
+    "apps/web/public/portraits/**",
+    "apps/web/public/textures/**"
+  ]
 }

@@ -29,6 +29,27 @@ Keep நல்ல நேரம் and கௌரி நல்ல நேரம் 
 
 ## Lunar work still under review
 
+### Dated engine comparison, 29 December 2026
+
+I read the star column on printed page 28 (PDF page 30) of each of the three linked Sringeri Tamil editions. The [audit script](../../packages/core/scripts/compare-lunar.mjs) records the 22 endings from December 25 through 31 as pairs of traditional units, including the second ending on December 26, 2025. A single trailing digit denotes units, so 44.1 means 44 and 1. Each column below gives computed minus printed minutes for the same star on the same date.
+
+| Year | Dec 25 | 26                | 27              | 28    | 29    | 30    | 31    |
+| ---- | ------ | ----------------- | --------------- | ----- | ----- | ----- | ----- |
+| 2024 | +57.6  | +55.9             | +54.3           | +53.2 | +52.4 | +51.7 | +47.2 |
+| 2025 | +56.9  | +56.9 and missing | +45.5 and extra | +10.1 | +47.2 | +49.6 | +48.5 |
+| 2026 | +47.5  | +48.2             | +48.4           | +49.0 | +50.0 | +51.0 | +45.8 |
+
+The diagnostic uses the 1962 mean sunrise longitudes with zero local reduction. It advances by the positive angular difference between consecutive days over 3,600 vinadis. A crossing occurs every 48,000 arcseconds. This tests the baseline hypothesis only. The printed second ending at 59.07 on December 26, 2025 falls 21.2 minutes before the next day boundary. The baseline puts that star's end on the following day. All 21 same-day matches are late. A fixed adjustment would hide the outlier on December 28 and would conflate reference time, daily motion and place. Check the edition's sunrise, longitude correction and interpolation with a practitioner. Keep all public Vakya lunar fields withheld.
+
+To repeat, prepare a private JSON array of 248 reviewed longitudes in arcminutes, in day order, from the [entry audit](vakya-entry-verification.md). For each row use 1800 times sign plus 60 times degrees plus minutes. The anchor rows for these dates are 83–90, 200–207 and 14–21 respectively. Neither disputed row affects this sample. From the repository root run
+
+```sh
+pnpm --filter @naazhi/web exec esbuild ../../packages/core/src/vakya-lunar.ts --bundle --platform=node --format=cjs --outfile=../../scratch/almanacs/vakya.cjs
+node packages/core/scripts/compare-lunar.mjs scratch/almanacs/vakya.cjs scratch/almanacs/table.json
+```
+
+### Earlier conversion check
+
 For a separate unit check, read the first two timing fields on page 30 of the 2026–27 PDF. Interpret the dot as a unit separator, multiply the first component by 24 minutes and the second by 24 seconds, then add the comparison page's displayed Chennai sunrise and round to the nearest minute. Each link points to the comparison page for that date. The values below are the resulting differences in minutes (converted print minus website). Preserve next-day rollover before subtracting.
 
 | December 2026                                                  | Tithi end | Star end |
