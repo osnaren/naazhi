@@ -1,0 +1,25 @@
+id: muhurtham-2027-03-04
+match:
+  date: '2027-03-04'
+priority: 30
+title: { en: Muhurtham day, ta: சுபமுகூர்த்த நாள் }
+greeting: { en: 'A day for weddings', ta: 'திருமணங்களுக்கு உகந்த நாள்' }
+note:
+  en: 'Confirm the muhurtham time with your own almanac.'
+  ta: 'முகூர்த்த நேரத்தை உங்கள் பஞ்சாங்கத்தில் உறுதிசெய்யுங்கள்.'
+cutwork: thoranam
+river:
+  mist: 0.4
+  drift: petals
+art:
+  - file: wedding
+    place: landing
+    height: 0.36
+    alt:
+      {
+        en: 'A family around a couple at the moment the thali is tied',
+        ta: 'தாலி கட்டும் நேரத்தில் மணமக்களைச் சூழ்ந்த குடும்பம்',
+      }
+sound: kalyani
+review: needs-check
+source: 'Date given by the founder. The muhurtham list is still to come from the calendar work.'

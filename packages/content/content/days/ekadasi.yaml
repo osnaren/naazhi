@@ -1,0 +1,25 @@
+id: ekadasi
+match:
+  observance: ekadasi
+priority: 20
+title: { en: Ekadasi, ta: ஏகாதசி }
+greeting: { en: 'A day kept for Vishnu', ta: 'திருமாலுக்குரிய நாள்' }
+note:
+  en: 'Many people fast today and end the fast the next morning, after sunrise.'
+  ta: 'பலர் இன்று விரதம் இருந்து, மறுநாள் காலை சூரிய உதயத்திற்குப் பின் விரதத்தை முடிப்பர்.'
+cutwork: lotus
+river:
+  mist: 0.75
+  drift: lotus
+art:
+  - file: ranganatha
+    place: sky
+    height: 0.4
+    alt:
+      {
+        en: 'Lord Ranganatha resting on Adisesha, in the clouds over the river',
+        ta: 'ஆற்றின் மேல் மேகங்களில் ஆதிசேஷன் மீது பள்ளிகொண்ட ரங்கநாதர்',
+      }
+sound: temple
+review: confirmed
+source: 'Observance from the calendar engine. Wording follows common Tamil practice.'

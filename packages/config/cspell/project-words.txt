@@ -9,6 +9,7 @@ abhishekam
 Acidalia
 adhidevatai
 Adhishthana
+Adisesha
 Aditi
 Aduthurai
 Aestuum
@@ -26,6 +27,7 @@ Amirtham
 amsam
 Anbudaimai
 Andal
+Anek
 angam
 aniso
 Anuradha
@@ -109,6 +111,7 @@ Chola
 Chuvadi
 Cikku
 Cimmerium
+cmap
 coeff
 Cognitum
 cosd
@@ -173,6 +176,7 @@ Gocharam
 Gocāram
 gomedhakam
 Gopuram
+gopurams
 gowri
 GRAHA
 graha's
@@ -182,6 +186,7 @@ GSAP
 GULIKAI
 HAMSADHWANI
 Hevilambi
+highp
 Hijjah
 HIJRI
 Hitaya
@@ -190,7 +195,9 @@ Hridaya
 Humorum
 idai
 Ilavenil
+instancer
 Iridum
+Jamun
 Janma
 JATHAGAM
 jathagams
@@ -223,6 +230,7 @@ Kalayukthi
 Kalvi
 KALYANI
 Kambi
+Kanchipuram
 kanitham
 Kanjanur
 Kanni
@@ -235,6 +243,7 @@ Karka
 Karthigai
 karthik
 Kartika
+Kaveri
 Kavivanar
 Keezhaperumpallam
 Keezhbagam
@@ -260,6 +269,7 @@ Krittika
 Krodhana
 Krodhi
 krura
+Kuligai
 Kulir
 Kulottunga
 Kumaras
@@ -345,6 +355,7 @@ NAKSHATRAS
 Nakṣatram
 Nala
 Nalla
+namam
 Nanpagal
 NAREN
 Natpu
@@ -369,7 +380,9 @@ Nirriti
 Noctis
 NOKKU
 Noto
+ntos
 Nubium
+nums
 nāḍikā
 Nīcam
 Nōkku
@@ -405,7 +418,9 @@ Parigaram
 Parikāram
 Parthiba
 Pattayam
+pattu
 Pavaangal
+pavadai
 Pañca
 Pañcāṅgam
 Paṉai
@@ -423,6 +438,7 @@ Plava
 Plavanga
 PMREM
 Pongal
+Pongalo
 Poompuhar
 Poorattathi
 Porutham
@@ -462,6 +478,7 @@ RAHU
 Rajju
 Rakshasa
 Raktakshi
+Ranganatha
 RASI
 RASIS
 Rasiyathipathi
@@ -534,6 +551,7 @@ Soram
 Spumans
 Sravana
 Srimukha
+Srirangam
 sthira
 Stree
 Subam
@@ -593,6 +611,7 @@ Thiruvizha
 Thiruvonam
 Thithi
 thithis
+thoranam
 thresholded
 Thula
 tink
@@ -609,6 +628,7 @@ trichy
 trikona
 Trikonas
 tulai
+tulasi
 turb
 Tvashtar
 Tyrrhenum
@@ -658,6 +678,7 @@ Vehudhanya
 Velli
 venil
 vercel
+veshti
 vetri
 Vibhava
 Vighaṭikā
@@ -696,6 +717,7 @@ Vyathipatham
 Vyaya
 Vākya
 waah
+wdth
 webp
 wght
 Worley

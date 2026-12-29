@@ -28,6 +28,8 @@ content/
   roadmap/
     meta.yaml          phases: n and status (live, building or planned)
     en.yaml, ta.yaml   title and summary, keyed by phase number
+  days/<id>.yaml       a day that looks or reads differently: when it applies, its words (en, ta),
+                       paper colours, cut-out pattern, river, pictures and sound
   labels/
     en.yaml, ta.yaml   names for elements, modalities and ganas
 ```
@@ -63,6 +65,22 @@ A problem names the file and the field:
 ```
 
 `pnpm install`, `pnpm dev`, `pnpm build`, `pnpm typecheck` and `pnpm test` all regenerate the files first, so the site always shows what is in this folder. Never edit `src/generated/`.
+
+## Customising a day
+
+Add `days/<id>.yaml`. No code is needed. `match` says when it applies: a `date`, a Tamil `month` and `day`, an `observance` id from the calendar engine (`ekadasi`, `pournami`, `pradosham`...) or a `weekday` (0 is Sunday). If you give several, all must hold.
+
+```yaml
+id: aadi-perukku
+match:
+  tamil: { month: aadi, day: 18 }
+priority: 40
+title: { en: Aadi Perukku, ta: ஆடிப்பெருக்கு }
+review: confirmed
+source: 'Who confirmed it, and where'
+```
+
+Everything else is optional: `greeting`, `note`, `paper` (`ground`, `ink`), `cutwork` (`kolam`, `lotus`, `sugarcane`, `thoranam`), `river` (`mist`, `drift`, `lamps`), `art` (files in `apps/web/public/art`), `sound` and `sections` (`first`, `hide`). When two days meet, their titles, notes and pictures add up, and the higher `priority` wins the rest.
 
 ## Adding a lesson
 
