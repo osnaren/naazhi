@@ -38,7 +38,7 @@ export function GrahaIndex({
                 feedback.play('hover');
               }}
               onFocus={() => setActive(i)}
-              className="group grid grid-cols-[2.5rem_1fr_auto] items-center gap-4 border-b border-line py-4 sm:grid-cols-[3.5rem_1fr_9rem_auto] sm:py-6"
+              className="group grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-4 border-b border-line py-4 sm:grid-cols-[3.5rem_1fr_9rem_auto] sm:py-6"
             >
               <span className="text-xl font-semibold text-gold-bright">{item.number}</span>
               <span>

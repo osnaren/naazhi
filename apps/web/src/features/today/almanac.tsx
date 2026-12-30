@@ -25,6 +25,8 @@ const PLAIN_WEEK = [0, 1, 2, 3, 4, 5, 6].map((weekday) => {
   return { weekday, times: [span(k.rahuKalam), span(k.yamagandam), span(k.gulikai)] };
 });
 
+const WEEK_COLUMNS = ['rahuKalam', 'yamagandam', 'gulikai'] as const;
+
 function Part({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (
     <section className="alm-part">
@@ -212,9 +214,11 @@ export function Almanac({
               <th scope="col">
                 <span className="sr-only">{t('vaaram')}</span>
               </th>
-              <th scope="col">{t('rahuKalam')}</th>
-              <th scope="col">{t('yamagandam')}</th>
-              <th scope="col">{t('gulikai')}</th>
+              {WEEK_COLUMNS.map((name) => (
+                <th key={name} scope="col">
+                  {t(name)}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -224,8 +228,11 @@ export function Almanac({
                   {pick(VAARAM_INFO[row.weekday]!.name, locale)}
                   <small>{pick(WEEKDAY_SOOLAM[row.weekday]!.direction, locale)}</small>
                 </th>
-                {row.times.map((time) => (
-                  <td key={time}>{time}</td>
+                {row.times.map((time, i) => (
+                  <td key={time}>
+                    <span className="alm-table-name">{t(WEEK_COLUMNS[i]!)}</span>
+                    {time}
+                  </td>
                 ))}
               </tr>
             ))}

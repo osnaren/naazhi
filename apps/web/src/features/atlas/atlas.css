@@ -327,6 +327,7 @@ html[data-motion='reduced'] .belt-drum {
   position: relative;
   display: grid;
   justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
   text-align: center;
 }
 .nine a > span:first-child {
@@ -367,4 +368,21 @@ html[data-motion='reduced'] .belt-drum {
 .nine small {
   color: var(--nz-ink-soft);
   font-size: 1rem;
+}
+
+/* Larger letters */
+html[data-letters] .nine b {
+  max-width: 100%;
+}
+html[data-letters='huge'] {
+  .star-field,
+  .nine {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nine li:last-child {
+    justify-self: auto;
+  }
+  .nine a > span:first-child {
+    width: min(100%, 240px);
+  }
 }

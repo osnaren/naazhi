@@ -4,6 +4,7 @@ import { SmoothScroll } from '@naazhi/motion';
 import { LIGHT_VALUES } from '@naazhi/ui';
 import { ThemeProvider } from 'next-themes';
 import type { ReactNode } from 'react';
+import { Letters } from './letters';
 import { SettingsSync } from './settings-sync';
 
 export function AppProviders({ children }: { children: ReactNode }) {
@@ -16,6 +17,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       storageKey="naazhi.light"
     >
       <SettingsSync />
+      <Letters />
       <SmoothScroll />
       {children}
     </ThemeProvider>

@@ -396,3 +396,30 @@
     grid-template-columns: 7fr 4fr;
   }
 }
+
+/* Larger letters: the tiles grow with them, and names stand over what they name. */
+html[data-letters] {
+  .nz-count li {
+    width: 2.6rem;
+    height: 3.6rem;
+  }
+  .nz-name-folded {
+    flex-wrap: wrap;
+  }
+}
+html[data-letters='huge'] {
+  .nz-name-reading header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nz-letters dl > div {
+    flex-wrap: wrap;
+  }
+  .nz-letters dt,
+  .nz-letters dd {
+    width: auto;
+    min-width: 1.6em;
+  }
+  .nz-letters dt {
+    width: 100%;
+  }
+}

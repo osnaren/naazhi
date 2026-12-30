@@ -277,3 +277,28 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Larger letters */
+html[data-letters] {
+  .try-time dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .try-cuts > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+html[data-letters='huge'] {
+  .try-centre,
+  .try-time ol,
+  .try-ten ol {
+    columns: 1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .try-centre img {
+    width: 128px;
+    grid-row: auto;
+  }
+  .try-row button {
+    max-width: 100%;
+  }
+}

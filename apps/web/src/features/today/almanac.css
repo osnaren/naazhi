@@ -121,6 +121,10 @@
   font-weight: 550;
   line-height: 1.4;
 }
+/* Chandrashtamam is one long word. */
+.alm-rows dt:lang(en) {
+  font-stretch: 88%;
+}
 .alm-rows dd :is(span, small) {
   display: block;
 }
@@ -207,6 +211,9 @@
   line-height: 1.25;
   text-align: left;
   vertical-align: baseline;
+}
+.alm-table-name {
+  display: none;
 }
 .alm-table small {
   display: block;
@@ -355,5 +362,60 @@
 @media (max-width: 22em) {
   .alm-rows > div {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Larger letters: names over what they name, one under the other. */
+html[data-letters] {
+  .alm-rows > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .alm-week tbody tr {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .alm-week th {
+    grid-row: auto;
+  }
+  .alm-table :is(th, td) {
+    padding-right: 6px;
+  }
+}
+html[data-letters='huge'] {
+  .alm-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .alm-head > b {
+    font-size: 9rem;
+  }
+  .alm-controls :is(label, select, input) {
+    max-width: 100%;
+  }
+  /* A table of three columns reads as three lines under each other. */
+  .alm-table :is(tbody, tr, th, td) {
+    display: block;
+    border: 0;
+    padding: 0;
+  }
+  .alm-table {
+    font-size: 1.02rem;
+  }
+  .alm-table tbody :is(th, td) {
+    font-size: 1em;
+  }
+  /* The columns are gone, so every time carries its own name. */
+  .alm-table thead {
+    display: none;
+  }
+  .alm-table .alm-table-name {
+    display: block;
+    margin-top: 6px;
+    font-weight: 450;
+  }
+  .alm-table tr {
+    padding: 10px 0;
+    border-bottom: 1px solid rgb(74 45 15 / 0.24);
+  }
+  .alm-picture > div:first-child {
+    max-width: 100%;
   }
 }

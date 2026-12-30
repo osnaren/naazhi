@@ -17,6 +17,7 @@ import { LamplightLayer } from '@/components/shared/lamplight-layer';
 import { StageHost } from '@/components/stage/stage-host';
 import { SITE } from '@/config/site';
 import { routing } from '@/i18n/routing';
+import { LETTERS_SCRIPT } from '@/lib/letters';
 import { buildMetadata } from '@/lib/seo/metadata';
 import '../globals.css';
 
@@ -109,6 +110,7 @@ export default async function LocaleLayout({
     >
       <head>
         <style>{TEXTURES}</style>
+        <script dangerouslySetInnerHTML={{ __html: LETTERS_SCRIPT }} />
       </head>
       <body>
         <NextIntlClientProvider>

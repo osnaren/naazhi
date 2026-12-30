@@ -1,0 +1,42 @@
+/*
+ * Larger letters. `<html data-letters="large | huge">` is set when a person's text size leaves fewer
+ * than about 19 letters across (see lib/letters.ts), whatever the screen. Things that stood side by
+ * side then stand one under the other, and nothing keeps a fixed height. At normal size none of this
+ * applies.
+ */
+@layer base {
+  /* Nothing may push the page wider than the screen; a long word is fitted instead. */
+  html[data-letters] :where(main, footer, .nz-head) :where(*) {
+    min-width: 0;
+  }
+  html[data-letters] :where(main, footer) :where(a, button, h1, h2, h3, p, label, select) {
+    max-width: 100%;
+  }
+}
+@layer utilities {
+  html[data-letters] {
+    /* The controls take the lines they need, and the page starts below them. */
+    .nz-head {
+      position: relative;
+    }
+    .nz-head > * {
+      flex-wrap: wrap;
+      padding-block: 6px;
+    }
+    .nz-head > * > :last-child {
+      flex-wrap: wrap;
+    }
+    .nz-head ~ main {
+      margin-top: -64px;
+    }
+    .nz-places a {
+      font-size: min(0.92rem, 4.9cqi);
+    }
+  }
+  html[data-letters='huge'] {
+    .grid-cols-2,
+    .grid-cols-3 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

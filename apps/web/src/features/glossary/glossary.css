@@ -130,3 +130,24 @@
     break-inside: avoid;
   }
 }
+
+/* Larger letters: the letter stands over its words. */
+html[data-letters] {
+  .nz-words-find input {
+    height: auto;
+    min-height: 54px;
+  }
+  .nz-words-letters a {
+    height: auto;
+    min-height: 44px;
+    padding: 0 10px;
+  }
+}
+html[data-letters='huge'] {
+  .nz-words section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nz-words h2 {
+    position: static;
+  }
+}

@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '@naazhi/ui/styles.css';
+@import './letters.css';
 
 /* Tailwind scans workspace packages for class names too. */
 @source '../../../../packages/ui/src';
@@ -168,6 +169,10 @@ html[data-motion='reduced'] .kolam-draw circle[pathLength] {
     0 -7px 12px -7px rgb(0 0 0 / 0.38);
   color: var(--edge-ink);
 }
+/* The names are sized by the pad, which on a wide screen is narrower than the screen. */
+.nz-places {
+  container-type: inline-size;
+}
 .nz-places ul {
   display: grid;
   max-width: 600px;
@@ -181,8 +186,8 @@ html[data-motion='reduced'] .kolam-draw circle[pathLength] {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-top: 3px;
-  font-size: min(0.92rem, 4.1vw);
+  padding-bottom: 2px;
+  font-size: min(0.92rem, 4.1cqi);
   font-weight: 600;
   line-height: 1.15;
   white-space: nowrap;
@@ -200,38 +205,32 @@ html[data-motion='reduced'] .kolam-draw circle[pathLength] {
   stroke: var(--edge);
   stroke-width: 1.5;
 }
-/* You are here: the mark is printed the other way round, pale on a thumb of ink. */
-.nz-places a::before {
+/* You are here: a stroke of ink under the word, cut by hand, so no two edges are quite straight. */
+.nz-places a span::after {
   position: absolute;
-  top: 3px;
-  left: 50%;
-  width: 46px;
-  height: 32px;
-  margin-left: -23px;
-  border-radius: 48% 52% 46% 54% / 58% 50% 52% 46%;
-  background: var(--edge-ink);
+  top: calc(100% + 1px);
+  right: -7px;
+  left: -7px;
+  height: 4px;
+  background: currentColor;
+  clip-path: polygon(0 46%, 13% 12%, 41% 0, 72% 14%, 100% 4%, 97% 62%, 70% 100%, 34% 82%, 9% 96%);
   content: '';
   opacity: 0;
-  transform: scale(0.5) rotate(-8deg);
+  transform: scaleX(0.2);
+  transform-origin: 0 50%;
   transition:
-    opacity 160ms,
-    transform 260ms cubic-bezier(0.2, 1.4, 0.4, 1);
+    opacity 120ms,
+    transform 320ms cubic-bezier(0.3, 0.9, 0.3, 1);
 }
 .nz-places a > * {
   position: relative;
 }
-.nz-places a[aria-current]::before {
+.nz-places a[aria-current] span::after {
   opacity: 1;
   transform: none;
 }
-.nz-places a[aria-current] svg {
-  color: var(--edge);
-}
-.nz-places a[aria-current] .nz-places-cord {
-  stroke: var(--edge-ink);
-}
 .nz-places a[aria-current] span {
-  font-weight: 760;
+  font-weight: 800;
 }
 /* The next three days, one under the other. The last one runs on under the phone's own bar. */
 .nz-places > i {
@@ -977,4 +976,54 @@ html[data-motion='reduced'] .nz-float {
 .nz-path ul a {
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+/* ------------------------------------------------------------------ Larger letters */
+html[data-letters] {
+  .nz-doors {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nz-doors a {
+    height: auto;
+    min-height: 168px;
+  }
+  .nz-rod a {
+    height: auto;
+    padding-block: 10px;
+  }
+  .nz-facts > div {
+    display: block;
+  }
+  .nz-torn {
+    height: auto;
+    min-height: 118px;
+  }
+}
+html[data-letters] .nz-neighbours {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-letters='huge'] {
+  .nz-floor-tools a {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nz-floor-tools a > svg {
+    max-width: 200px;
+  }
+  .nz-chuvadi a {
+    gap: 6px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nz-chuvadi a > b {
+    text-align: left;
+  }
+  .nz-rod a {
+    grid-template-columns: 26px 1fr;
+  }
+  .nz-rod i {
+    grid-row: 1 / 3;
+  }
+  .nz-path > li {
+    padding-left: 22px;
+    margin-left: 6px;
+  }
 }

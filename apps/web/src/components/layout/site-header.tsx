@@ -11,8 +11,8 @@ import { SoundToggle } from './sound-toggle';
 export async function SiteHeader({ locale }: { locale: Locale }) {
   const brand = await getTranslations({ locale, namespace: 'brand' });
   return (
-    <header className="absolute inset-x-0 top-0 z-40">
-      <Container size="wide" className="flex h-16 items-center justify-between gap-3">
+    <header className="nz-head absolute inset-x-0 top-0 z-40">
+      <Container size="wide" className="flex min-h-16 items-center justify-between gap-3">
         <Link href="/" className="shrink-0" aria-label={brand('name')}>
           <Logo name={brand('name')} />
         </Link>

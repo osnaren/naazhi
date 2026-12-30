@@ -27,7 +27,7 @@
 }
 .nz-flight h1,
 .nz-flight-end h2 {
-  max-width: 14ch;
+  max-width: min(14ch, 100%);
   font-size: clamp(2.7rem, 11vw, 7.4rem);
   line-height: 1.02;
   text-wrap: balance;
@@ -145,5 +145,19 @@
   }
   .nz-flight-stop[data-side='right'] .nz-flight-still {
     left: 26%;
+  }
+}
+
+/* Larger letters: the words take the height they need, and scroll with the page. */
+html[data-letters] {
+  .nz-flight-words {
+    padding-top: 46svh;
+  }
+  .nz-flight[data-live] .nz-flight-words {
+    position: relative;
+  }
+  .nz-flight-start,
+  .nz-flight-end {
+    padding-block: 96px;
   }
 }

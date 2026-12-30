@@ -338,3 +338,52 @@ html[data-motion='reduced'] .cal-days li {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Larger letters: seven sheets still make a week, and each grows as far as its column lets it. */
+html[data-letters] {
+  .cal-names span {
+    font-size: min(0.86rem, 4.5vw);
+  }
+  .cal-days li {
+    aspect-ratio: auto;
+  }
+  .cal-days a {
+    min-height: 60px;
+    padding: 4px 3px 3px 5px;
+  }
+  .cal-days a > b {
+    font-size: min(1.45rem, 7.8vw);
+  }
+  .cal-days small {
+    position: static;
+    margin-left: auto;
+    font-size: min(0.8rem, 5vw);
+  }
+  .cal-moon {
+    bottom: 6px;
+    left: 5px;
+    width: 11px;
+    height: 11px;
+  }
+  .cal-special a {
+    grid-template-columns: auto 1fr;
+  }
+  .cal-special time {
+    height: auto;
+    padding: 6px 8px;
+  }
+}
+html[data-letters='huge'] {
+  .cal-special a {
+    align-items: start;
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+  .cal-year a {
+    grid-template-columns: auto 1fr;
+  }
+  .cal-year a > small,
+  .cal-year a > span {
+    grid-column: 1 / -1;
+  }
+}
