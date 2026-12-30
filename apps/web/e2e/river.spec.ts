@@ -5,6 +5,7 @@ import {
   lampsOf,
   peopleBox,
   withRoom,
+  womanBox,
   type RiverFrame,
 } from '../src/features/paper/river/scene';
 import { controlsThatDoNotFit, enlarge, wordsThatDoNotFit } from './fit';
@@ -83,7 +84,7 @@ for (const [width, height] of [
         await check('on opening');
         await river.getByRole('slider').focus();
         await page.keyboard.press('ArrowRight');
-        await expect(river.locator('.pp-river-acts button')).toHaveCount(2);
+        await expect(river.locator('.pp-river-foot button')).toHaveCount(2);
         await check('after moving the slider');
         await river.locator('.pp-river-acts button').first().click();
         await expect(river.locator('.pp-river-floated')).toContainText('1');
@@ -191,7 +192,7 @@ test.describe('where everyone stands', () => {
     test(`the whole family is seen at ${w}×${h}, and no flame is on a head`, ({ isMobile }) => {
       test.skip(isMobile, 'plain sums, done once');
       const given_ = frameOf(w, h, given);
-      const f = framing(given_.view, given_.shape, given_.art);
+      const f = framing(given_.view, given_.shape, given_.art, given_.below);
       const frame = withRoom(given_, f);
       const box = peopleBox(frame, f, pongal, ART.cutouts['pongal']!);
       expect(box.x).toBeGreaterThanOrEqual(frame.covered - 1);
@@ -211,6 +212,23 @@ test.describe('where everyone stands', () => {
       }
       expect(lamps.filter((l) => l.stone)).toHaveLength(7);
     });
+});
+
+test('the woman and her whole kolam sit above the controls of a phone', ({ isMobile }) => {
+  test.skip(isMobile, 'plain sums, done once');
+  for (const [w, h, below] of [
+    [320, 640, 130],
+    [360, 800, 140],
+    [360, 800, 175],
+    [412, 915, 175],
+  ] as const) {
+    const f = framing({ x: 0, y: 0, w, h }, 'tall', [], below);
+    const box = womanBox(f, 'tall', ART.cutouts['kolam-woman']!);
+    expect(box.y + box.h).toBeLessThan(h - below + 8);
+    expect(box.x + box.w).toBeLessThanOrEqual(w);
+    const edge = f.at(0, f.horizon + 1 / (f.spot.z - f.spot.half) / f.aspect).y;
+    expect(edge).toBeLessThan(h - below + 8);
+  }
 });
 
 test('the sun never covers the time it rises or sets at', async ({ page }) => {

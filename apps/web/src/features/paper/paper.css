@@ -976,6 +976,10 @@ html[data-paper='river'] {
   background: linear-gradient(transparent, rgb(8 14 34 / 0.5) 46px, rgb(8 14 34 / 0.62));
   pointer-events: none;
 }
+/* On its side with large letters the column scrolls, and the focus ring still needs room. */
+.pp-river-foot :is(button, input) {
+  scroll-margin: 8px;
+}
 .pp-river-foot > * {
   pointer-events: auto;
 }
@@ -1088,9 +1092,9 @@ html[data-paper='river'] {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  /* What does not fit beside the rest takes a line of its own. */
   gap: 6px 12px;
 }
-/* Two buttons need a line of their own on a narrow phone, and take it. */
 .pp-river-acts {
   display: flex;
   max-width: 100%;
@@ -1101,7 +1105,8 @@ html[data-paper='river'] {
   font-size: 1.04rem;
   font-weight: 600;
 }
-.pp-river-acts button {
+.pp-river-acts button,
+.pp-river-back {
   display: flex;
   min-height: 46px;
   align-items: center;
@@ -1112,8 +1117,8 @@ html[data-paper='river'] {
   font-size: 1.08rem;
   font-weight: 600;
 }
-.pp-river-acts button[data-quiet] {
-  background: rgb(8 14 34 / 0.66);
+.pp-river-back {
+  background: rgb(8 14 34 / 0.78);
   color: #fff;
 }
 

@@ -95,7 +95,7 @@ export class StillRiver {
   draw(given: RiverFrame) {
     const { g, ratio } = this;
     const { view, clip } = given;
-    const f = framing(view, given.shape, given.art);
+    const f = framing(view, given.shape, given.art, given.below);
     const frame = withRoom(given, f);
     g.setTransform(ratio, 0, 0, ratio, 0, 0);
     g.clearRect(0, 0, this.width, this.height);

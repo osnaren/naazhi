@@ -133,7 +133,7 @@ export const peopleOn = (art: readonly DayArt[]) =>
   art.find((a) => a.place === 'landing' && ART.cutouts[a.file]);
 
 /** The part of the picture a box shows: it always covers the box, cropping what is left over. */
-export function framing(view: Box, shape: PictureShape, art: readonly DayArt[] = []) {
+export function framing(view: Box, shape: PictureShape, art: readonly DayArt[] = [], below = 0) {
   const painted = ART.river[shape];
   const pic = {
     ...PICTURES[shape],
@@ -152,6 +152,12 @@ export function framing(view: Box, shape: PictureShape, art: readonly DayArt[] =
     top = people ? 0.905 - fy : sky ? 0.05 : Math.min(0.225, 0.92 - fy);
     top = clamp(top, 0, 1 - fy);
   }
+  // The kolam and the woman move up from the edge when controls or a low view would cover them.
+  const usual = KOLAM_SPOT[shape];
+  const up = clamp(below / (view.h * 0.15), 0, 1.4);
+  const spot = short
+    ? { x: 0.22, z: 5.2, half: 0.55 }
+    : { x: usual.x, z: mix(usual.z, usual.z * 1.19, up), half: mix(usual.half, 0.4, up) };
   return {
     ...pic,
     /** Width of the whole picture in CSS pixels. */
@@ -161,8 +167,8 @@ export function framing(view: Box, shape: PictureShape, art: readonly DayArt[] =
     fx,
     fy,
     short,
-    /** Where the kolam lies on the stone. In a low view it moves up from the edge, to be seen whole. */
-    spot: short ? { x: 0.22, z: 5.2, half: 0.55 } : KOLAM_SPOT[shape],
+    /** Where the kolam lies on the stone. */
+    spot,
     edge: (pic.landing - pic.horizon) * pic.aspect,
     at: (x: number, y: number) => ({
       x: view.x + ((x - left) / fx) * view.w,

@@ -164,7 +164,7 @@ export class River {
   }
 
   draw(given: RiverFrame) {
-    const f = framing(given.view, given.shape, given.art);
+    const f = framing(given.view, given.shape, given.art, given.below);
     const frame = withRoom(given, f);
     const { gl, scene, width: W, height: H, ratio } = this;
     const { view, clip } = frame;

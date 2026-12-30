@@ -230,19 +230,6 @@ export function RiverView({
             >
               <Flame className="size-5" aria-hidden /> {t('river.float')}
             </button>
-            {moved !== null && (
-              <button
-                type="button"
-                data-quiet
-                onClick={() => {
-                  cancelAnimationFrame(glide.current);
-                  setMoved(null);
-                  feedback.play('tap');
-                }}
-              >
-                {t('river.now')}
-              </button>
-            )}
           </div>
         </div>
         <label className="pp-river-range">
@@ -311,6 +298,21 @@ export function RiverView({
           <p className="pp-river-floated" aria-live="polite">
             {floated ? t('river.floated', { count: floated }) : null}
           </p>
+          {moved !== null && (
+            <button
+              type="button"
+              className="pp-river-back"
+              onClick={() => {
+                cancelAnimationFrame(glide.current);
+                setMoved(null);
+                // This button goes away, so the keyboard returns to the slider.
+                dialog.current?.querySelector('input')?.focus({ preventScroll: true });
+                feedback.play('tap');
+              }}
+            >
+              {t('river.now')}
+            </button>
+          )}
         </div>
       </div>
     </div>
