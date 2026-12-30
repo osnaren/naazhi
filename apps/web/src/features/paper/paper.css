@@ -276,7 +276,8 @@ html[data-paper='river'] {
   line-height: 1.16;
   text-align: right;
 }
-.pp-face {
+.pp-face,
+.pp-crown {
   display: flow-root;
 }
 .pp-window {
@@ -408,7 +409,7 @@ html[data-paper='river'] {
 .pp-arc .pp-now {
   position: absolute;
   right: 11%;
-  bottom: 17%;
+  bottom: 20.5%;
   left: 11%;
   text-align: center;
 }
@@ -915,7 +916,9 @@ html[data-paper='river'] {
   inset: 0;
   z-index: 45;
   color: #fff;
-  animation: pp-in 0.5s;
+  outline: none;
+  /* It is there at once for the keyboard, and seen when the river has opened. */
+  animation: pp-in 0.5s 0.6s backwards;
 }
 .pp-river-water {
   position: absolute;
@@ -966,79 +969,137 @@ html[data-paper='river'] {
 }
 .pp-river-foot {
   position: absolute;
-  right: 18px;
-  bottom: calc(12px + env(safe-area-inset-bottom));
-  left: 18px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 26px 18px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgb(8 14 34 / 0.5) 46px, rgb(8 14 34 / 0.62));
   pointer-events: none;
 }
 .pp-river-foot > * {
   pointer-events: auto;
 }
+/* The day again, but told flat: a line drawn in rice flour, a stroke for each hour, gold cut in
+   where the time is good and hatched ink for Rahu Kalam. The sun, or a lamp, is what you hold. */
 .pp-river-range {
   position: relative;
   display: block;
-  height: 40px;
+  height: 48px;
+  border-radius: 4px;
 }
-.pp-river-range i {
+.pp-river-range:has(:focus-visible) .pp-river-now {
+  border-radius: 50%;
+  outline: 3px solid #fff;
+  outline-offset: 1px;
+}
+.pp-river-line {
   position: absolute;
-  top: 15px;
-  height: 10px;
+  inset: 0 22px;
+  color: #fff3dc;
+  filter: drop-shadow(0 1px 1.5px rgb(4 8 24 / 0.85));
   pointer-events: none;
 }
-.pp-river-range::before {
+.pp-river-line::before {
   position: absolute;
-  inset: 15px 0 auto;
-  height: 10px;
-  background: rgb(8 14 34 / 0.62);
+  inset: 23px -14px auto;
+  height: 2px;
+  background: currentColor;
   content: '';
 }
-.pp-river-day {
-  background: rgb(255 255 255 / 0.42);
+.pp-river-line i {
+  position: absolute;
 }
-.pp-river-range i[data-tone='good'] {
-  background: #ffc452;
+.pp-river-line .pp-river-day {
+  top: 21.5px;
+  height: 5px;
+  background: currentColor;
 }
-.pp-river-range i[data-tone='quiet'] {
+.pp-river-hour {
+  top: 16px;
+  width: 1.6px;
+  height: 7px;
+  margin-left: -0.8px;
+  background: currentColor;
+}
+.pp-river-hour[data-long] {
+  top: 10px;
+  width: 2.6px;
+  height: 13px;
+  margin-left: -1.3px;
+}
+.pp-river-line i[data-tone] {
+  top: 17px;
+  height: 14px;
+}
+.pp-river-line i[data-tone='good'] {
+  background: linear-gradient(#fff0bd, #ffb63d);
+  box-shadow: inset 1px 2px 2px rgb(90 40 0 / 0.55);
+}
+.pp-river-line i[data-tone='quiet'] {
   z-index: 1;
-  background: #05070f;
-  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.8);
+  border: 1.6px solid currentColor;
+  background: repeating-linear-gradient(128deg, #0b1020 0 3px, currentColor 3px 5px);
+}
+.pp-river-now {
+  position: absolute;
+  z-index: 2;
+  top: 5px;
+  width: 38px;
+  height: 38px;
+  margin-left: -19px;
+  overflow: visible;
+}
+.pp-river-now-clear {
+  fill: #14203f;
 }
 .pp-river-range input {
   position: absolute;
   inset: 0;
   z-index: 2;
   width: 100%;
+  height: 100%;
   margin: 0;
   appearance: none;
   background: none;
   cursor: grab;
+  outline: none;
 }
+.pp-river-range input:focus-visible {
+  outline: none;
+}
+.pp-river-range input:active {
+  cursor: grabbing;
+}
+/* What is drawn above it is the handle; this is only where a finger can take hold. */
 .pp-river-range input::-webkit-slider-thumb {
-  width: 24px;
-  height: 34px;
+  width: 44px;
+  height: 48px;
   appearance: none;
-  border: 3px solid #fff;
-  border-radius: 12px;
-  background: #13203f;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
+  background: transparent;
 }
 .pp-river-range input::-moz-range-thumb {
-  width: 18px;
-  height: 28px;
-  border: 3px solid #fff;
-  border-radius: 12px;
-  background: #13203f;
+  width: 44px;
+  height: 48px;
+  border: 0;
+  background: transparent;
 }
 .pp-river-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 6px 12px;
 }
+/* Two buttons need a line of their own on a narrow phone, and take it. */
 .pp-river-acts {
   display: flex;
-  flex: none;
+  max-width: 100%;
+  flex-wrap: wrap;
   gap: 8px;
+}
+.pp-river-floated {
+  font-size: 1.04rem;
+  font-weight: 600;
 }
 .pp-river-acts button {
   display: flex;
@@ -1054,6 +1115,20 @@ html[data-paper='river'] {
 .pp-river-acts button[data-quiet] {
   background: rgb(8 14 34 / 0.66);
   color: #fff;
+}
+
+/* A phone on its side: the controls stand in a column on the left, and the scene has the rest. */
+@media (orientation: landscape) and (max-height: 519px) {
+  .pp-river-foot {
+    top: auto;
+    right: auto;
+    overflow-y: auto;
+    width: calc(min(300px, 37vw) + env(safe-area-inset-left));
+    max-height: 100%;
+    padding: 14px 14px 12px calc(16px + env(safe-area-inset-left));
+    background: linear-gradient(90deg, rgb(8 14 34 / 0.66) 60%, rgb(8 14 34 / 0.4));
+    border-top-right-radius: 6px;
+  }
 }
 
 /* ------------------------------------------------------------------ The wall */
@@ -1375,8 +1450,10 @@ html[data-paper='river'] {
   }
   .pp-river-foot {
     right: auto;
-    left: 32px;
-    width: 430px;
+    bottom: 24px;
+    left: 24px;
+    width: 460px;
+    background: rgb(8 14 34 / 0.6);
   }
   .pp-wall {
     --nail-x: 50vw;
@@ -1406,6 +1483,181 @@ html[data-paper='river'] {
     left: auto;
     width: calc(var(--room) * 0.3);
   }
+}
+
+/* ------------------------------------------------------------------ Larger letters
+   The sheet grows and scrolls. Words leave the number's side, and answers stand one under the other. */
+.pp-root[data-letters] {
+  .pp-tools {
+    height: auto;
+    min-height: 46px;
+    flex-wrap: wrap;
+  }
+  .pp-tools .pp-lang {
+    height: auto;
+    min-height: 44px;
+  }
+  .pp-head {
+    height: auto;
+    flex-wrap: wrap;
+    align-items: baseline;
+    padding-bottom: 4px;
+    gap: 0 14px;
+  }
+  .pp-month {
+    display: flex;
+    gap: 0.4em;
+  }
+  .pp-month br {
+    display: none;
+  }
+  .pp-said {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 26px;
+    padding: 4px 0 10px;
+  }
+  .pp-said button {
+    min-height: 44px;
+    line-height: 1.24;
+    text-align: left;
+  }
+  .pp-said strong,
+  .pp-said small {
+    display: block;
+  }
+  .pp-said strong {
+    font-size: 1.12rem;
+  }
+  .pp-said small {
+    color: var(--pp-soft);
+    font-size: 0.86rem;
+  }
+  .pp-tamil {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .pp-names,
+  .pp-names[data-short] {
+    height: auto;
+    justify-content: flex-start;
+  }
+  .pp-names[data-short] li + li {
+    display: list-item;
+  }
+  .pp-names[data-short]::after {
+    display: none;
+  }
+  .pp-names li {
+    list-style: none;
+    white-space: normal;
+  }
+  /* The path keeps its size; its words and its two times stand on the ground below it. */
+  .pp-arc svg {
+    margin-bottom: -5cqi;
+  }
+  .pp-arc .pp-now {
+    position: static;
+    padding: 6px 6px 0;
+  }
+  .pp-arc .pp-now-lead,
+  .pp-arc .pp-now-lead:lang(ta) {
+    font-size: 1.24rem;
+  }
+  .pp-arc .pp-now-body {
+    font-size: 1.06rem;
+  }
+  .pp-arc {
+    display: flex;
+    flex-direction: column;
+  }
+  .pp-arc-ends {
+    position: static;
+    order: 1;
+  }
+  .pp-arc .pp-now {
+    order: 2;
+  }
+  .pp-answers,
+  .pp-sheet[data-tone='quiet'] .pp-answers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pp-answers > button,
+  .pp-sheet[data-tone='quiet'] .pp-answers > button,
+  .pp-sheet[data-tone='quiet'] .pp-answers > .pp-good {
+    display: block;
+    min-height: 0;
+    padding-bottom: 14px;
+  }
+  .pp-sheet[data-tone='quiet'] .pp-time {
+    display: block;
+  }
+  .pp-time b,
+  .pp-sheet[data-tone='quiet'] .pp-time b {
+    font-size: min(1.72rem, 15cqi);
+  }
+  .pp-sheet[data-tone='quiet'] .pp-good .pp-label {
+    font-size: 1.06rem;
+  }
+  .pp-count {
+    font-size: 1.9rem;
+    white-space: normal;
+  }
+  .pp-turn {
+    display: grid;
+    height: auto;
+    padding: 6px 0 0 8px;
+    grid-template-columns: auto 1fr auto;
+    white-space: normal;
+  }
+  .pp-row,
+  .pp-sun {
+    gap: 2px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pp-minis {
+    grid-auto-columns: minmax(74px, max-content);
+  }
+  .pp-share {
+    padding: 10px 14px;
+  }
+}
+.pp-root[data-letters='huge'] {
+  /* Yesterday and tomorrow keep the two corners; the river has the line above them. */
+  .pp-turn {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+  }
+  .pp-turn > :nth-child(2) {
+    order: -1;
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .pp-travel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pp-travel > svg {
+    max-width: 120px;
+  }
+  .pp-details {
+    padding-inline: 16px;
+  }
+}
+/* The palm leaf and the wall hang outside the sheet, so they ask the page. */
+.pp-leaf {
+  overflow-y: auto;
+  max-height: calc(100svh - 28px);
+  overscroll-behavior: contain;
+}
+html[data-letters] .pp-leaf {
+  padding: 20px 20px 24px 44px;
+}
+html[data-letters] .pp-leaf-title {
+  padding-right: 44px;
+}
+html[data-letters] .pp-leaf-hole {
+  left: 16px;
 }
 
 html[data-motion='reduced'] .pp-root * {

@@ -1,54 +1,23 @@
-import type { DayArt, RiverDrift } from '@naazhi/content';
 import { riverLight } from '@naazhi/design';
-import type { Kolam } from '@naazhi/kolam';
-import { ART, type PictureShape, type RiverHour } from './art';
+import { ART } from './art';
 import { drawFarBank, drawLamp, drawLotus, drawPetals, drawPillar } from './drawings';
 import { KolamTexture } from './kolam-texture';
+import {
+  clamp,
+  framing,
+  hoursAround,
+  lampAt,
+  lampsOf,
+  mix,
+  peopleBox,
+  skyBox,
+  withRoom,
+  womanBox,
+  type Box,
+  type Framing,
+  type RiverFrame,
+} from './scene';
 import { QUAD_VERTEX, SCENE_FRAGMENT, SPRITE_FRAGMENT } from './shaders';
-
-/** A box in CSS pixels, from the top left of the canvas. */
-export interface Box {
-  readonly x: number;
-  readonly y: number;
-  readonly w: number;
-  readonly h: number;
-}
-
-export interface RiverLamp {
-  /** Naazhigai ahead of now. 0 is passing the viewer. */
-  readonly ahead: number;
-  readonly tone: 'quiet' | 'good' | 'plain';
-  readonly seed: number;
-}
-
-export interface RiverFrame {
-  /** Width at the left of the view that a sheet of paper covers. Scenes stand clear of it. */
-  readonly covered: number;
-  /** Seconds, for movement only. */
-  readonly time: number;
-  /** Hours after sunrise on a twelve-hour day. */
-  readonly hour: number;
-  /** 0..1, 0.5 is full. */
-  readonly moonPhase: number;
-  readonly mist: number;
-  readonly drift: RiverDrift;
-  readonly lamps: readonly RiverLamp[];
-  /** 0..1 as Rahu Kalam settles over the river. */
-  readonly quiet: number;
-  /** The kolam on the landing, and how much of it is drawn, 0..1. */
-  readonly kolam: { readonly of: Kolam; readonly drawn: number } | null;
-  /** Paintings of the day. */
-  readonly art: readonly DayArt[];
-  /** The tall picture on an upright phone, the wide one elsewhere. */
-  readonly shape: PictureShape;
-  /** Where the scene sits. The picture is drawn only inside `clip`. */
-  readonly view: Box;
-  readonly clip: Box;
-  readonly tilt: readonly [number, number];
-  /** Lamps the visitor set afloat: age in seconds and a side offset. */
-  readonly floated: readonly { readonly age: number; readonly side: number }[];
-  readonly ripples: readonly { readonly x: number; readonly y: number; readonly age: number }[];
-}
 
 type Uniforms = Record<string, WebGLUniformLocation | null>;
 interface Program {
@@ -56,75 +25,7 @@ interface Program {
   readonly u: Uniforms;
 }
 
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const WHITE = [1, 1, 1] as const;
-
-/**
- * The two pictures. Everything in the scene is placed by its spot in the picture, so the scene
- * drawn in code and the painted one line up. `aspect` is height over width.
- */
-export const PICTURES = {
-  tall: { aspect: 1.5, horizon: 0.56, landing: 0.7, focus: [0.54, 0.5], lamp: 0.11 },
-  wide: { aspect: 2 / 3, horizon: 0.55, landing: 0.76, focus: [0.56, 0.5], lamp: 0.062 },
-} as const;
-
-/** Side to side path of the lamps as they come down the river, near = 1. */
-const COURSE = {
-  tall: [
-    [0, 0.62],
-    [0.08, 0.6],
-    [0.18, 0.47],
-    [0.3, 0.55],
-    [0.52, 0.46],
-    [0.8, 0.36],
-    [1, 0.32],
-    [1.6, 0.1],
-  ],
-  wide: [
-    [0, 0.68],
-    [0.06, 0.66],
-    [0.14, 0.58],
-    [0.24, 0.5],
-    [0.38, 0.45],
-    [0.58, 0.4],
-    [0.8, 0.34],
-    [1, 0.3],
-    [1.6, 0.12],
-  ],
-} as const;
-
-/**
- * Where the kolam lies on the stone: sideways, away from us, and half its size. On a phone it
- * makes room for the woman once she is painted.
- */
-const KOLAM_SPOT = {
-  tall: { x: ART.cutouts['kolam-woman'] ? -0.22 : 0.06, z: 2.9, half: 0.46 },
-  wide: { x: 0.2, z: 4.6, half: 0.66 },
-} as const;
-
-/** Which two paintings the hour falls between, and how far. */
-function hoursAround(hour: number): readonly [RiverHour, RiverHour, number] {
-  const marks: readonly (readonly [number, RiverHour])[] = [
-    [-6, 'night'],
-    [-1.5, 'night'],
-    [-0.2, 'dawn'],
-    [0.5, 'dawn'],
-    [2.2, 'day'],
-    [10, 'day'],
-    [11.8, 'dusk'],
-    [12.4, 'dusk'],
-    [13.7, 'night'],
-    [18, 'night'],
-  ];
-  const h = clamp(hour, -6, 17.99);
-  let i = 0;
-  while (h >= marks[i + 1]![0]) i++;
-  const [from, a] = marks[i]!;
-  const [to, b] = marks[i + 1]!;
-  const t = (h - from) / (to - from);
-  return [a, b, t * t * (3 - 2 * t)];
-}
 
 type TextureName = 'tall' | 'wide' | 'pillar' | 'lamp' | 'lotus' | 'petals' | 'blank' | 'kolam';
 
@@ -253,64 +154,18 @@ export class River {
     return null;
   }
 
-  /** The part of the picture a box shows: it always covers the box, cropping what is left over. */
-  static framing(view: Box, shape: PictureShape) {
-    const painted = ART.river[shape];
-    const pic = {
-      ...PICTURES[shape],
-      ...(painted && { horizon: painted.horizon, landing: painted.landing }),
-    };
-    const across = Math.max(view.w, view.h / pic.aspect);
-    const fx = view.w / across;
-    const fy = view.h / (across * pic.aspect);
-    const left = clamp(pic.focus[0] - fx / 2, 0, 1 - fx);
-    const top = clamp(pic.focus[1] - fy / 2, 0, 1 - fy);
-    return {
-      ...pic,
-      /** Width of the whole picture in CSS pixels. */
-      across,
-      left,
-      top,
-      fx,
-      fy,
-      edge: (pic.landing - pic.horizon) * pic.aspect,
-      at: (x: number, y: number) => ({
-        x: view.x + ((x - left) / fx) * view.w,
-        y: view.y + ((y - top) / fy) * view.h,
-      }),
-    };
-  }
-
-  /** Where a lamp floats, in CSS pixels. Lamps keep to the water and slip away past the landing. */
-  static lampAt(view: Box, shape: PictureShape, ahead: number, side = 0) {
-    const f = River.framing(view, shape);
-    const near = 1 / (1 + Math.max(ahead, -1.6) * (shape === 'tall' ? 0.27 : 0.215));
-    const course = COURSE[shape];
-    let i = 0;
-    while (i < course.length - 2 && near > course[i + 1]![0]) i++;
-    const [x1, y1] = course[i]!;
-    const [x2, y2] = course[i + 1]!;
-    const t = clamp((near - x1) / (x2 - x1));
-    const s = mix(y1, y2, t * t * (3 - 2 * t));
-    const depth = f.edge * Math.min(0.86, 0.66 * Math.pow(near, 0.92));
-    const spot = f.at(s + side * f.lamp * near * 0.55, f.horizon + depth / f.aspect);
-    return { ...spot, near, size: f.across * f.lamp * near };
-  }
-
   /** Where the hand drawing the kolam is, in CSS pixels. */
-  private handAt(frame: RiverFrame) {
+  private handAt(frame: RiverFrame, f: Framing) {
     if (!frame.kolam) return null;
-    const spot = KOLAM_SPOT[frame.shape];
+    const { spot } = f;
     const { x, y } = this.kolam.hand;
     const z = spot.z - y * spot.half;
-    const f = River.framing(frame.view, frame.shape);
     return f.at(0.5 + (spot.x + x * spot.half) / z, f.horizon + 1 / z / f.aspect);
   }
 
   draw(given: RiverFrame) {
-    // On a day with people on the landing, they stand where the kolam would be.
-    const people = given.art.some((a) => a.place === 'landing' && ART.cutouts[a.file]);
-    const frame = people ? { ...given, kolam: null } : given;
+    const f = framing(given.view, given.shape, given.art);
+    const frame = withRoom(given, f);
     const { gl, scene, width: W, height: H, ratio } = this;
     const { view, clip } = frame;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
@@ -327,7 +182,6 @@ export class River {
     );
 
     const light = riverLight(frame.hour);
-    const f = River.framing(view, frame.shape);
     const { u } = scene;
     gl.disable(gl.BLEND);
     gl.useProgram(scene.program);
@@ -405,7 +259,7 @@ export class River {
     gl.uniform1f(u.uPainted!, painted ? 1 : 0);
     gl.uniform1f(u.uBlend!, share);
 
-    const spot = KOLAM_SPOT[frame.shape];
+    const { spot } = f;
     gl.uniform1f(u.uKolamA!, frame.kolam ? 1 : 0);
     gl.uniform4f(u.uKolamR!, spot.x, spot.z, spot.half, 0);
     if (frame.kolam && this.kolam.draw(frame.kolam.of, frame.kolam.drawn)) {
@@ -426,8 +280,10 @@ export class River {
     gl.activeTexture(gl.TEXTURE0);
 
     // Lamps stay on the water, behind whoever is on the landing.
-    this.drawLamps(frame, light.near, light.stars * 0.6 + light.windows * 0.4);
-    this.drawSprites(frame, light.near, painted);
+    this.drawLamps(frame, f, light.near, light.stars * 0.6 + light.windows * 0.4, 'water');
+    this.drawSprites(frame, f, light.near, painted);
+    // Those set down in front of them stand in front.
+    this.drawLamps(frame, f, light.near, light.stars * 0.6 + light.windows * 0.4, 'stone');
   }
 
   private quad(
@@ -483,11 +339,11 @@ export class River {
   /** The pillar that frames the view, and the pinch of flour falling where the kolam grows. */
   private drawSprites(
     frame: RiverFrame,
+    f: Framing,
     near: readonly [number, number, number],
     painted: boolean,
   ) {
     this.startSprites(frame.time);
-    const f = River.framing(frame.view, frame.shape);
     if (!painted) {
       const w = f.across * (frame.shape === 'tall' ? 0.17 : 0.1);
       const top = f.at(0, 0);
@@ -501,45 +357,30 @@ export class River {
         this.tex.pillar,
       );
     }
-    const { view } = frame;
-    const open = { x: view.x + frame.covered, w: view.w - frame.covered };
     const tint = (keep: number) =>
       [mix(near[0], 1, keep), mix(near[1], 1, keep), mix(near[2], 1, keep)] as const;
     for (const art of frame.art) {
       const cut = ART.cutouts[art.file];
       const texture = this.painting(cut?.src);
       if (!cut || !texture) continue;
-      const sky = art.place === 'sky';
-      if (sky) {
-        // Above the tower, never over it.
-        const roof = f.at(0, frame.shape === 'tall' ? 0.262 : 0.215).y;
-        const top = view.y + view.h * 0.02;
-        const h = Math.min((roof - top) * 0.98, (open.w * 0.86 * cut.height) / cut.width);
-        const w = (h * cut.width) / cut.height;
-        const x = open.x + (open.w - w) / 2 - frame.tilt[0] * w * 0.006;
-        const y = roof - h + Math.sin(frame.time * 0.2) * h * 0.012;
-        this.quad(0, { x, y, w, h }, 1, tint(0.72), 0, texture);
+      if (art.place === 'sky') {
+        const box = skyBox(frame, f, cut);
+        const x = box.x - frame.tilt[0] * box.w * 0.006;
+        const y = box.y + Math.sin(frame.time * 0.2) * box.h * 0.012;
+        this.quad(0, { ...box, x, y }, 1, tint(0.72), 0, texture);
         continue;
       }
-      const h = Math.min(view.h * art.height, (open.w * 0.98 * cut.height) / cut.width);
-      const w = (h * cut.width) / cut.height;
-      const feet = f.at(0, f.landing + (1 - f.landing) * 0.42).y;
-      const x = open.x + (open.w - w) / 2 - frame.tilt[0] * w * 0.012;
-      this.stand({ x, y: feet - h, w, h }, texture, tint(0.42), h * 0.07);
+      const box = peopleBox(frame, f, art, cut);
+      const x = box.x - frame.tilt[0] * box.w * 0.012;
+      this.stand({ ...box, x }, texture, tint(0.42), box.h * 0.07);
     }
-    // She sits beside the kolam, and every line starts and ends at her fingers.
     const woman = ART.cutouts['kolam-woman'];
     const sitting = this.painting(woman?.src);
-    if (woman && sitting && frame.kolam && !frame.art.some((a) => a.place === 'landing')) {
-      const spot = KOLAM_SPOT[frame.shape];
-      const fingers = f.at(0.5 + (spot.x + spot.half) / spot.z, f.horizon + 1 / spot.z / f.aspect);
-      const w = f.across * (frame.shape === 'tall' ? 0.27 : 0.15);
-      const h = (w * woman.height) / woman.width;
-      const [hx = 0.03, hy = 0.857] = woman.hand ?? [];
-      const box = { x: fingers.x - w * hx, y: fingers.y - h * hy, w, h };
-      this.stand(box, sitting, tint(0.4), h * 0.05, 0.62);
+    if (woman && sitting && frame.kolam) {
+      const box = womanBox(f, frame.shape, woman);
+      this.stand(box, sitting, tint(0.4), box.h * 0.05, 0.62);
     }
-    const hand = this.handAt(frame);
+    const hand = this.handAt(frame, f);
     if (hand && frame.kolam && frame.kolam.drawn > 0 && frame.kolam.drawn < 1) {
       const size = f.across * 0.05;
       const { gl } = this;
@@ -554,22 +395,23 @@ export class River {
     }
   }
 
-  private drawLamps(frame: RiverFrame, near: readonly [number, number, number], dark: number) {
+  private drawLamps(
+    frame: RiverFrame,
+    f: Framing,
+    near: readonly [number, number, number],
+    dark: number,
+    on: 'water' | 'stone',
+  ) {
     const { gl } = this;
-    const { view, time, shape } = frame;
+    const { time, shape } = frame;
     const lampTexture = this.painting(ART.cutouts['leaf-lamp']?.src) ?? this.tex.lamp;
     this.startSprites(time);
 
-    if (frame.drift !== 'none') {
+    if (on === 'water' && frame.drift !== 'none') {
       const lotus = frame.drift === 'lotus';
       for (let i = 0; i < 14; i++) {
         const ahead = 0.4 + ((i * 1.7 + 22 - ((time * 0.05) % 23.8)) % 23.8);
-        const at = River.lampAt(
-          view,
-          shape,
-          ahead,
-          (i % 2 ? 1 : -1) * (1.6 + ((i * 7) % 5) * 0.55),
-        );
+        const at = lampAt(f, shape, ahead, (i % 2 ? 1 : -1) * (1.6 + ((i * 7) % 5) * 0.55));
         const w = at.size * (lotus ? 0.62 : 0.34);
         const h = w * (lotus ? 0.66 : 0.5);
         this.quad(
@@ -583,24 +425,13 @@ export class River {
       }
     }
 
-    const all = [
-      ...frame.lamps.map((l) => ({ ...l, side: ((l.seed * 37) % 11) / 5.5 - 1, own: false })),
-      ...frame.floated.map((l, i) => ({
-        ahead: -0.4 + l.age * 0.55,
-        tone: 'good' as const,
-        seed: 900 + i,
-        side: l.side,
-        own: true,
-      })),
-    ].sort((a, b) => b.ahead - a.ahead);
-    for (const lamp of all) {
-      const at = River.lampAt(view, shape, lamp.ahead, lamp.side);
+    for (const lamp of lampsOf(frame, f)) {
+      if (!lamp.stone !== (on === 'water')) continue;
+      const { at, alpha } = lamp;
       const good = lamp.tone === 'good';
       const lit = lamp.tone !== 'quiet';
       const w = at.size * (good ? 1.06 : 0.92);
       const h = w * 0.468;
-      const alpha = clamp((22 - lamp.ahead) / 4) * clamp((lamp.ahead + 1.5) / 0.6);
-      if (alpha <= 0 || at.y > view.y + view.h + h) continue;
       const y = at.y + Math.sin(time * 1.1 + lamp.seed * 2.1) * h * 0.05;
       const warm: readonly [number, number, number] = good ? [1, 0.7, 0.26] : [1, 0.56, 0.2];
       if (lit)

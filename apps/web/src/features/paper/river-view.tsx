@@ -4,7 +4,7 @@ import { dayMoment } from '@naazhi/core';
 import { pick, type Locale } from '@naazhi/i18n';
 import { Flame, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useFeedback } from '@/lib/settings/use-feedback';
 import type { Day } from './day';
 import type { RiverState } from './use-river';
@@ -34,6 +34,7 @@ export function RiverView({
 }) {
   const t = useTranslations('paper');
   const feedback = useFeedback();
+  const dialog = useRef<HTMLDivElement>(null);
   const [moved, setMoved] = useState<number | null>(null);
   const [floated, setFloated] = useState(0);
   const drag = useRef<{ x: number; y: number; at: number; time: number; v: number; far: boolean }>(
@@ -65,6 +66,60 @@ export function RiverView({
 
   useEffect(() => () => cancelAnimationFrame(glide.current), []);
 
+  // The river covers everything, so the keyboard stays in it until it is closed.
+  useEffect(() => {
+    const box = dialog.current!;
+    box.focus({ preventScroll: true });
+    const keep = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return;
+      const stops = [...box.querySelectorAll<HTMLElement>('button, input')];
+      const at = stops.indexOf(document.activeElement as HTMLElement);
+      const goal = e.shiftKey ? (at <= 0 ? stops.at(-1) : null) : at === stops.length - 1 || at < 0;
+      if (!goal) return;
+      e.preventDefault();
+      (goal === true ? stops[0] : goal)?.focus();
+    };
+    document.addEventListener('keydown', keep);
+    return () => document.removeEventListener('keydown', keep);
+  }, []);
+
+  // The scene keeps everyone's feet, and the lamps before them, above the controls.
+  const foot = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const s = stateRef.current;
+    s.floated = [];
+    const box = foot.current!;
+    const fit = () => {
+      const spans = box.offsetWidth > window.innerWidth * 0.7;
+      s.below = spans ? Math.min(box.offsetHeight - 22, window.innerHeight * 0.4) : 0;
+      s.aside = spans ? 0 : box.offsetLeft + box.offsetWidth;
+    };
+    const watch = new ResizeObserver(fit);
+    watch.observe(box);
+    window.addEventListener('resize', fit);
+    return () => {
+      watch.disconnect();
+      window.removeEventListener('resize', fit);
+    };
+  }, [stateRef]);
+
+  const share = (at: number) => `${(((at - first) / (last - first)) * 100).toFixed(3)}%`;
+  const part = (from: number, to: number) => ({
+    left: share(from),
+    width: `calc(${share(to)} - ${share(from)})`,
+  });
+  // A stroke for every hour of the clock, a longer one at noon and at midnight.
+  const strokes = useMemo(() => {
+    const start = Math.ceil(minutesIn(new Date(first), zone) / 60);
+    const lead = (start * 60 - minutesIn(new Date(first), zone)) * MINUTE;
+    const count = Math.floor((last - first - lead) / (60 * MINUTE)) + 1;
+    return Array.from({ length: count }, (_, i) => ({
+      at: first + lead + i * 60 * MINUTE,
+      long: (start + i) % 12 === 0,
+    }));
+  }, [first, last, zone]);
+  const daylight = time >= +sunrise && time <= +sunset;
+
   const moveTo = (next: number) => {
     const clamped = Math.min(last, Math.max(first, next));
     setMoved((before) => {
@@ -93,7 +148,14 @@ export function RiverView({
   };
 
   return (
-    <div className="pp-river" role="dialog" aria-modal="true" aria-label={t('wallView.window')}>
+    <div
+      ref={dialog}
+      className="pp-river"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('wallView.window')}
+      tabIndex={-1}
+    >
       <div
         className="pp-river-water"
         onPointerDown={(e) => {
@@ -147,14 +209,11 @@ export function RiverView({
         <X className="size-6" />
       </button>
 
-      <div className="pp-river-foot">
+      <div ref={foot} className="pp-river-foot">
         <div className="pp-river-row">
           <p className="pp-river-time">
             <small>{partOfDay(minutes, locale)}</small>
             <b>{clockOf(minutes)}</b>
-          </p>
-          <p className="sr-only" aria-live="polite">
-            {floated ? t('river.floated', { count: floated }) : null}
           </p>
           <div className="pp-river-acts">
             <button
@@ -163,6 +222,7 @@ export function RiverView({
                 stateRef.current.floated.push({
                   side: Math.random() * 2.4 - 1.2,
                   at: performance.now(),
+                  n: floated,
                 });
                 setFloated((n) => n + 1);
                 feedback.play('flameCatch');
@@ -195,36 +255,63 @@ export function RiverView({
             aria-valuetext={`${partOfDay(minutes, locale)} ${clockOf(minutes)}`}
             onChange={(e) => moveTo(first + Number(e.target.value) * MINUTE)}
           />
-          <i
-            aria-hidden
-            className="pp-river-day"
-            style={{
-              left: `${((+sunrise - first) / (last - first)) * 100}%`,
-              width: `${((+sunset - +sunrise) / (last - first)) * 100}%`,
-            }}
-          />
-          {day.windows.map((w, i) => (
-            <i
-              key={i}
-              aria-hidden
-              data-tone={w.tone}
-              style={{
-                left: `${((+w.start - first) / (last - first)) * 100}%`,
-                width: `${((+w.end - +w.start) / (last - first)) * 100}%`,
-              }}
-            />
-          ))}
+          <span className="pp-river-line" aria-hidden>
+            <i className="pp-river-day" style={part(+sunrise, +sunset)} />
+            {strokes.map((h) => (
+              <i
+                key={h.at}
+                className="pp-river-hour"
+                data-long={h.long || undefined}
+                style={{ left: share(h.at) }}
+              />
+            ))}
+            {day.windows.map((w, i) => (
+              <i key={i} data-tone={w.tone} style={part(+w.start, +w.end)} />
+            ))}
+            <svg
+              className="pp-river-now"
+              viewBox="-17 -17 34 34"
+              style={{ left: share(time) }}
+              data-tone={moment.tone}
+            >
+              <circle r="15.5" className="pp-river-now-clear" />
+              {daylight ? (
+                <>
+                  <path
+                    d={Array.from({ length: 12 }, (_, i) => {
+                      const a = (i * Math.PI) / 6;
+                      return `M${(Math.cos(a) * 9.4).toFixed(1)} ${(Math.sin(a) * 9.4).toFixed(1)}L${(Math.cos(a) * 13).toFixed(1)} ${(Math.sin(a) * 13).toFixed(1)}`;
+                    }).join('')}
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                  <circle r="6.6" fill="#ffc452" stroke="currentColor" strokeWidth="2" />
+                </>
+              ) : (
+                <>
+                  <path d="M-10 3h20q-2.2 7.4-10 7.4T-10 3z" fill="currentColor" />
+                  <path d="M0 2q-5.6-5.2 0-14 5.6 8.8 0 14z" fill="#ffc452" />
+                </>
+              )}
+            </svg>
+          </span>
         </label>
-        <p className="pp-river-state" data-tone={moment.tone}>
-          {moment.current
-            ? `${name(moment.current.id)}, ${t('left', { time: durationWords(moment.remaining!, locale) })}`
-            : moment.next && moment.remaining
-              ? t('river.at', {
-                  name: name(moment.next.id),
-                  time: timeWords(new Date(time + moment.remaining), day.city.timeZone, locale),
-                })
-              : pick(day.reading.thithi.name, locale)}
-        </p>
+        <div className="pp-river-row">
+          <p className="pp-river-state" data-tone={moment.tone}>
+            {moment.current
+              ? `${name(moment.current.id)}, ${t('left', { time: durationWords(moment.remaining!, locale) })}`
+              : moment.next && moment.remaining
+                ? t('river.at', {
+                    name: name(moment.next.id),
+                    time: timeWords(new Date(time + moment.remaining), day.city.timeZone, locale),
+                  })
+                : pick(day.reading.thithi.name, locale)}
+          </p>
+          <p className="pp-river-floated" aria-live="polite">
+            {floated ? t('river.floated', { count: floated }) : null}
+          </p>
+        </div>
       </div>
     </div>
   );

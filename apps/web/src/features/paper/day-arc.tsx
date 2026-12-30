@@ -85,6 +85,9 @@ export function DayArc({
           >
             <path d="M0 1.5h4.4" stroke="currentColor" strokeWidth="2.7" />
           </pattern>
+          <clipPath id={`${id}s`}>
+            <path d={`M-20-20H${W + 20}V${LAND + 0.6}H-20z`} />
+          </clipPath>
           <filter id={`${id}c`} x="-20%" y="-20%" width="140%" height="140%">
             <feOffset dx=".8" dy="1.8" />
             <feGaussianBlur stdDeviation="1.1" result="b" />
@@ -150,18 +153,21 @@ export function DayArc({
               <path d="M0 -7q-4.6-4.4 0-12 4.6 7.6 0 12z" fill="#ffc452" stroke="currentColor" />
             </g>
           ) : (
-            <g transform={`translate(${n(sun.x)} ${n(sun.y)})`}>
-              <circle r="11.4" className="pp-arc-clear" />
-              <path
-                d={Array.from({ length: 12 }, (_, i) => {
-                  const a = (i * Math.PI) / 6;
-                  return `M${n(Math.cos(a) * 7.6)} ${n(Math.sin(a) * 7.6)}L${n(Math.cos(a) * 10.6)} ${n(Math.sin(a) * 10.6)}`;
-                }).join('')}
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-              <circle r="5.6" fill="#ffc452" stroke="currentColor" strokeWidth="1.8" />
+            // It rises out of the ground and sets into it, and never covers the time written below.
+            <g clipPath={`url(#${id}s)`}>
+              <g className="pp-arc-sun" transform={`translate(${n(sun.x)} ${n(sun.y)})`}>
+                <circle r="11.4" className="pp-arc-clear" />
+                <path
+                  d={Array.from({ length: 12 }, (_, i) => {
+                    const a = (i * Math.PI) / 6;
+                    return `M${n(Math.cos(a) * 7.6)} ${n(Math.sin(a) * 7.6)}L${n(Math.cos(a) * 10.6)} ${n(Math.sin(a) * 10.6)}`;
+                  }).join('')}
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+                <circle r="5.6" fill="#ffc452" stroke="currentColor" strokeWidth="1.8" />
+              </g>
             </g>
           ))}
       </svg>

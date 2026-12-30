@@ -1,4 +1,4 @@
-import art from './art.json';
+import art from './art.json' with { type: 'json' };
 
 /**
  * Paintings that have arrived. `pnpm --filter @naazhi/web art` writes the list from the files in

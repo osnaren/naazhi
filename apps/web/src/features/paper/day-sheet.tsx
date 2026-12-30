@@ -4,6 +4,7 @@ import { dayMoment, localDay } from '@naazhi/core';
 import { pick, toTamilNumerals, type Locale } from '@naazhi/i18n';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, type ReactNode, type Ref } from 'react';
+import type { Letters } from '@/lib/letters';
 import { dayNames, quickPaper, shiftDay, type Day } from './day';
 import { DayArc } from './day-arc';
 import { GRAIN } from '@/components/layout/textures';
@@ -57,6 +58,8 @@ export function DaySheet({
   onExplain,
   innerRef,
   live,
+  letters,
+  head = HEAD,
 }: {
   day: Day;
   now: number;
@@ -69,6 +72,10 @@ export function DaySheet({
   onExplain?: (id: 'nalla' | 'rahu' | 'abhijit' | 'thithi' | 'star') => void;
   innerRef?: Ref<HTMLElement>;
   live: boolean;
+  /** Set when a person's letters are large for this sheet: words then leave the number's side. */
+  letters?: Letters;
+  /** Paper above the number. Larger letters need more of it. */
+  head?: number;
 }) {
   const t = useTranslations('paper');
   const zone = day.city.timeZone;
@@ -118,6 +125,26 @@ export function DaySheet({
     };
   } else line = { lead: t('over'), body: t('overAdvice') };
 
+  const thithiWords = (
+    <>
+      <strong>{pick(running(reading.thithi, isToday ? now : 0), locale)}</strong>
+      <small>{pick(reading.paksham, locale).split(' · ')[0]}</small>
+    </>
+  );
+  const starWords = (
+    <>
+      <strong>
+        {pick(
+          isToday && day.nextStar && reading.nakshatram.endsAt && now >= +reading.nakshatram.endsAt
+            ? day.nextStar
+            : day.star,
+          locale,
+        )}
+      </strong>
+      <small>{t('names.star')}</small>
+    </>
+  );
+
   // One page heading: the sheets underneath are the same page tomorrow.
   const Weekday = onNumber ? 'h1' : 'p';
   return (
@@ -144,51 +171,44 @@ export function DaySheet({
           ))}
         </div>
 
-        <div className="pp-face" style={{ height: plate.h + HEAD }}>
-          <Plate day={day} size={plate} layout={layout} head={HEAD} />
-          {top}
-          <header className="pp-head">
-            <Weekday className="pp-weekday">
-              <span className="sr-only">{dateWords(day.date, locale, { dateStyle: 'full' })}</span>
-              <span aria-hidden>{dateWords(day.date, locale, { weekday: 'long' })}</span>
-            </Weekday>
-            <p className="pp-month" aria-hidden>
-              {dateWords(day.date, locale, { month: 'long' })}
-              <br />
-              {day.date.slice(0, 4)}
-            </p>
-          </header>
+        <div className="pp-face" style={{ height: plate.h + head }}>
+          <Plate day={day} size={plate} layout={layout} head={head} />
+          <div className="pp-crown">
+            {top}
+            <header className="pp-head">
+              <Weekday className="pp-weekday">
+                <span className="sr-only">
+                  {dateWords(day.date, locale, { dateStyle: 'full' })}
+                </span>
+                <span aria-hidden>{dateWords(day.date, locale, { weekday: 'long' })}</span>
+              </Weekday>
+              <p className="pp-month" aria-hidden>
+                {dateWords(day.date, locale, { month: 'long' })} <br />
+                {day.date.slice(0, 4)}
+              </p>
+            </header>
+          </div>
           <div className="pp-window" style={{ height: plate.h }}>
-            <div className="pp-rail" style={{ left: layout.rail }}>
-              <button
-                type="button"
-                className="pp-rail-item"
-                style={{ paddingTop: layout.moon.y + layout.moon.r + 5 }}
-                onClick={() => onExplain?.('thithi')}
-              >
-                <strong>{pick(running(reading.thithi, isToday ? now : 0), locale)}</strong>
-                <small>{pick(reading.paksham, locale).split(' · ')[0]}</small>
-              </button>
-              <button
-                type="button"
-                className="pp-rail-item pp-rail-star"
-                style={{ top: layout.stars.y + layout.stars.s * 74 }}
-                onClick={() => onExplain?.('star')}
-              >
-                <strong>
-                  {pick(
-                    isToday &&
-                      day.nextStar &&
-                      reading.nakshatram.endsAt &&
-                      now >= +reading.nakshatram.endsAt
-                      ? day.nextStar
-                      : day.star,
-                    locale,
-                  )}
-                </strong>
-                <small>{t('names.star')}</small>
-              </button>
-            </div>
+            {!letters && (
+              <div className="pp-rail" style={{ left: layout.rail }}>
+                <button
+                  type="button"
+                  className="pp-rail-item"
+                  style={{ paddingTop: layout.moon.y + layout.moon.r + 5 }}
+                  onClick={() => onExplain?.('thithi')}
+                >
+                  {thithiWords}
+                </button>
+                <button
+                  type="button"
+                  className="pp-rail-item pp-rail-star"
+                  style={{ top: layout.stars.y + layout.stars.s * 74 }}
+                  onClick={() => onExplain?.('star')}
+                >
+                  {starWords}
+                </button>
+              </div>
+            )}
             {onNumber && (
               // The number is a window; a tap goes through it. The labelled button is below.
               <button
@@ -209,6 +229,16 @@ export function DaySheet({
         </div>
 
         <div className="pp-body">
+          {letters && (
+            <div className="pp-said">
+              <button type="button" onClick={() => onExplain?.('thithi')}>
+                {thithiWords}
+              </button>
+              <button type="button" onClick={() => onExplain?.('star')}>
+                {starWords}
+              </button>
+            </div>
+          )}
           <div className="pp-tamil">
             <p>
               <b>

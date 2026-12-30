@@ -5,7 +5,9 @@ import { solarHour } from '@naazhi/design';
 import { kolamForDate, type Kolam } from '@naazhi/kolam';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Day } from './day';
-import { River, type Box, type RiverLamp } from './river/river';
+import { River } from './river/river';
+import { peopleOn, PLACES, type Box, type RiverLamp } from './river/scene';
+import { StillRiver } from './river/still';
 
 /** What the drawing loop reads. Plain refs, so moving the river never renders React. */
 export interface RiverState {
@@ -27,8 +29,13 @@ export interface RiverState {
   beside: boolean;
   /** How far the sheet reaches from the left then, in pixels. */
   covered: number;
+  /** Width the controls take at the left of the open river, where they do not span it. */
+  aside: number;
+  /** Height the controls take at the bottom of the open river, where they span it. */
+  below: number;
   ripples: { x: number; y: number; at: number }[];
-  floated: { side: number; at: number }[];
+  /** `n` counts them, so each keeps its own place on a still picture. */
+  floated: { side: number; at: number; n: number }[];
 }
 
 /** Long enough to watch the hand, short enough to see it finish. */
@@ -60,13 +67,17 @@ function lampsFor(day: Day, time: number): RiverLamp[] {
   return lamps;
 }
 
-/** Runs the river behind the paper. Returns false when the browser has no WebGL2. */
+/**
+ * Runs the river behind the paper. Where WebGL2 is missing, or is taken away while it runs, `flat`
+ * is true and the paintings stand still instead. The canvas must then be a new one: `key={flat}`.
+ */
 export function useRiver(
   canvas: RefObject<HTMLCanvasElement | null>,
   state: RefObject<RiverState>,
   still: boolean,
 ) {
   const [ready, setReady] = useState(false);
+  const [flat, setFlat] = useState(false);
   const stillRef = useRef(still);
   useEffect(() => {
     stillRef.current = still;
@@ -82,14 +93,18 @@ export function useRiver(
     /** Share of full sharpness. Falls on a phone that cannot keep up, and stays down. */
     let sharpness = 1;
     let slow = 0;
-    let river: River;
+    let river: River | StillRiver;
+    const arrived = () => {
+      dirty = true;
+    };
     try {
-      river = new River(el, () => {
-        dirty = true;
-      });
+      river = flat ? new StillRiver(el, arrived) : new River(el, arrived);
     } catch {
+      // A canvas that was once asked for WebGL cannot draw anything else, so ask for a new one.
+      if (!flat) queueMicrotask(() => setFlat(true));
       return;
     }
+    const isStill = () => flat || stillRef.current;
     let frame = 0;
     let kolam: { date: string; of: Kolam } | null = null;
     let quiet: number | null = null;
@@ -99,13 +114,14 @@ export function useRiver(
       river.resize(
         window.innerWidth,
         window.innerHeight,
-        Math.min(window.devicePixelRatio || 1, phone ? 1.75 : 1.4) * sharpness,
+        Math.min(window.devicePixelRatio || 1, phone && !flat ? 1.75 : 1.4) * sharpness,
       );
       dirty = true;
     };
     /** Water that moves smoothly matters more than water that is sharp. */
     const ease = (spent: number) => {
-      slow = spent > 50 ? slow + 1 : Math.max(0, slow - 0.25);
+      // A very late frame counts for more, or the slowest phones would wait the longest.
+      slow = spent > 50 ? slow + Math.min(4, spent / 50) : Math.max(0, slow - 0.25);
       if (slow < 8 || sharpness < 0.4) return;
       slow = 0;
       sharpness *= 0.72;
@@ -117,13 +133,14 @@ export function useRiver(
     const draw = (t: number) => {
       frame = requestAnimationFrame(draw);
       const s = state.current;
-      if (drawn) ease(t - before);
+      if (drawn && !flat) ease(t - before);
       drawn = false;
       before = t;
       if (!s.day || document.hidden) return;
       // Full speed only while the river fills the screen; a slow drift is enough in the cut-out.
-      const gap = s.open > 0 || s.wall > 0 ? 15 : 40;
-      if (!dirty && t - last < gap) return;
+      // Painting a still takes the browser long, so it follows a moving sheet only now and then.
+      const gap = flat ? 160 : s.open > 0 || s.wall > 0 ? 15 : 40;
+      if ((flat || !dirty) && t - last < gap) return;
       last = t;
       const W = window.innerWidth;
       const H = window.innerHeight;
@@ -147,26 +164,32 @@ export function useRiver(
         clip = full;
       }
       if (clip.y + clip.h < 0 || clip.y > H) return;
-      if (stillRef.current) {
-        const now = JSON.stringify([view, clip, s.day.date, s.day.city.id, (s.time / 60_000) | 0]);
+      if (isStill()) {
+        const now = JSON.stringify([
+          ...[view, clip, s.day.date, s.day.city.id, (s.time / 60_000) | 0],
+          s.floated.length,
+          Math.round(s.below),
+          s.aside | 0,
+        ]);
         if (!dirty && now === shown) return;
         shown = now;
       }
       dirty = false;
       drawn = true;
       const target = dayMoment(s.day.windows, s.time).tone === 'quiet' ? 1 : 0;
-      quiet = quiet === null || stillRef.current ? target : mix(quiet, target, 0.035);
+      quiet = quiet === null || isStill() ? target : mix(quiet, target, 0.035);
       const { sunrise, sunset } = s.day.reading.kalams;
-      const seconds = stillRef.current ? 40 : (t - started) / 1000;
+      const seconds = isStill() ? 40 : (t - started) / 1000;
       s.ripples = s.ripples.filter((r) => t - r.at < 3200);
-      s.floated = s.floated.filter((l) => t - l.at < 44_000);
+      // Where nothing drifts, a lamp stays where it was set down.
+      const stays = isStill() || Boolean(peopleOn(s.day.look.art));
+      s.floated = stays ? s.floated.slice(-PLACES) : s.floated.filter((l) => t - l.at < 44_000);
       if (kolam?.date !== s.day.date)
         kolam = { date: s.day.date, of: kolamForDate(s.day.date, s.day.look.days.length > 0) };
       river.draw({
         kolam: {
           of: kolam.of,
-          drawn:
-            stillRef.current || !s.kolamAt ? 1 : Math.min(1, Math.max(0, t - s.kolamAt) / KOLAM_MS),
+          drawn: isStill() || !s.kolamAt ? 1 : Math.min(1, Math.max(0, t - s.kolamAt) / KOLAM_MS),
         },
         art: s.day.look.art,
         shape: H > W * 1.05 ? 'tall' : 'wide',
@@ -179,10 +202,15 @@ export function useRiver(
         quiet,
         view,
         clip,
-        covered: s.beside ? s.covered * (1 - s.open) * (1 - s.wall) : 0,
+        below: s.below * s.open,
+        covered: (s.beside ? s.covered * (1 - s.open) * (1 - s.wall) : 0) + s.aside * s.open,
         tilt: s.tilt,
         ripples: s.ripples.map((r) => ({ x: r.x, y: r.y, age: (t - r.at) / 1000 })),
-        floated: s.floated.map((l) => ({ side: l.side, age: (t - l.at) / 1000 })),
+        floated: s.floated.map((l) => ({
+          side: l.side,
+          age: stays ? 1 : (t - l.at) / 1000,
+          place: stays ? l.n % PLACES : undefined,
+        })),
       });
     };
 
@@ -190,6 +218,7 @@ export function useRiver(
       e.preventDefault();
       cancelAnimationFrame(frame);
       setReady(false);
+      setFlat(true);
     };
     const nudge = () => {
       dirty = true;
@@ -209,7 +238,7 @@ export function useRiver(
       el.removeEventListener('webglcontextlost', lost);
       river.dispose();
     };
-  }, [canvas, state]);
+  }, [canvas, flat, state]);
 
-  return ready;
+  return { ready, flat };
 }

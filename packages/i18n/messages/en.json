@@ -444,7 +444,7 @@
     "river": {
       "drag": "Drag to move through the day",
       "float": "Float a lamp",
-      "floated": "{count, plural, one {# lamp afloat} other {# lamps afloat}}",
+      "floated": "{count, plural, one {# lamp lit} other {# lamps lit}}",
       "now": "Back to now",
       "at": "{name} at {time}"
     },

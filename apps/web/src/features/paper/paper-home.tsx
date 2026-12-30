@@ -13,6 +13,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { usePathname, useRouter } from '@/i18n/navigation';
@@ -20,6 +21,7 @@ import { rememberCity, savedCity } from '@/features/today/selection';
 import { useSettings } from '@/lib/settings/store';
 import { shareBlob } from '@/lib/export/card';
 import { dayFile, dayPicture } from '@/lib/export/day-picture';
+import { lettersFor, onRem, remNow } from '@/lib/letters';
 import { useFeedback } from '@/lib/settings/use-feedback';
 import { dayNames, getDay, quickPaper, shiftDay, type Day } from './day';
 import { DaySheet, HEAD } from './day-sheet';
@@ -145,6 +147,8 @@ export function PaperHome({ locale }: { locale: Locale }) {
     floated: [],
     beside: false,
     covered: 0,
+    aside: 0,
+    below: 0,
   });
 
   // The address says which day, city and place to show. It is only known in the browser.
@@ -173,11 +177,21 @@ export function PaperHome({ locale }: { locale: Locale }) {
   // The number gets what the words leave, so larger letters or longer names never push a time off
   // the first screen.
   const [wordsHeight, setWordsHeight] = useState(284);
+  const rem = useSyncExternalStore(onRem, remNow, () => 16);
+  const letters = viewport ? lettersFor(padOf(viewport).w, rem) : undefined;
+  const [crown, setCrown] = useState(HEAD);
+  const head = letters ? Math.max(HEAD, crown) : HEAD;
   useLayoutEffect(() => {
-    const words = date && sheets.current.get(date)?.querySelector<HTMLElement>('.pp-body');
-    if (!words) return;
-    const seen = new ResizeObserver(() => setWordsHeight(words.offsetHeight));
+    const sheet = date && sheets.current.get(date);
+    const words = sheet && sheet.querySelector<HTMLElement>('.pp-body');
+    const top = sheet && sheet.querySelector<HTMLElement>('.pp-crown');
+    if (!words || !top) return;
+    const seen = new ResizeObserver(() => {
+      setWordsHeight(words.offsetHeight);
+      setCrown(top.offsetHeight);
+    });
     seen.observe(words);
+    seen.observe(top);
     return () => seen.disconnect();
   }, [date, viewport]);
   const plate = useMemo<PlateSize>(() => {
@@ -185,12 +199,12 @@ export function PaperHome({ locale }: { locale: Locale }) {
     return {
       w: padOf(viewport).w,
       h: Math.round(
-        Math.min(wide ? 520 : 400, Math.max(158, viewport.h - NAV - HEAD - TURN - wordsHeight)),
+        Math.min(wide ? 520 : 400, Math.max(158, viewport.h - NAV - head - TURN - wordsHeight)),
       ),
     };
-  }, [viewport, wide, wordsHeight]);
+  }, [viewport, wide, wordsHeight, head]);
 
-  const riverReady = useRiver(canvas, river, reduced);
+  const { ready: riverReady, flat } = useRiver(canvas, river, reduced);
 
   const setUrl = useCallback(
     (next: { date?: string | null; view?: View; city?: string }, push = false) => {
@@ -235,11 +249,11 @@ export function PaperHome({ locale }: { locale: Locale }) {
     if (s.open === 0 && s.wall === 0 && turn.current.q === 0)
       s.hole = {
         x: digits.x,
-        y: top + HEAD + digits.y,
+        y: top + head + digits.y,
         w: digits.w,
         h: digits.h,
       };
-  }, [day, live, now, plate, view, viewport, wide]);
+  }, [day, head, live, now, plate, view, viewport, wide]);
 
   // ---- Tearing
   const tearing = useRef<{ x: number; y: number; id: number; on: boolean; from: number } | null>(
@@ -366,12 +380,30 @@ export function PaperHome({ locale }: { locale: Locale }) {
   const open = useCallback(
     (next: View) => {
       if (next === view) return;
+      if (view === 'sheet') opener.current = document.activeElement as HTMLElement | null;
       feedback.play(next === 'sheet' ? 'tap' : next === 'river' ? 'waterDrop' : 'reveal');
       setView(next);
       setUrl({ view: next }, next !== 'sheet');
     },
     [feedback, setUrl, view],
   );
+
+  // Coming back, the keyboard stands where it left: on what opened the place, or the way to it.
+  const opener = useRef<HTMLElement | null>(null);
+  const cameFrom = useRef<View>('sheet');
+  useEffect(() => {
+    const from = cameFrom.current;
+    cameFrom.current = view;
+    if (view !== 'sheet' || from === 'sheet') return;
+    const usable = (el: HTMLElement | null) =>
+      el?.isConnected && !el.closest('[inert]') && el.tabIndex >= 0 ? el : null;
+    const back =
+      usable(opener.current) ??
+      pack.current?.querySelector<HTMLElement>(
+        '[data-role="top"] .pp-open-river, [data-role="top"] .pp-turn-today',
+      );
+    back?.focus({ preventScroll: true });
+  }, [view]);
 
   const tone = view;
   useLayoutEffect(() => {
@@ -490,13 +522,15 @@ export function PaperHome({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (view === 'river') {
+        if (e.key === 'Escape') open('sheet');
+        return;
+      }
       if (
         e.target instanceof HTMLElement &&
         e.target.closest('input, select, textarea, [role=dialog]')
-      ) {
-        if (e.key === 'Escape' && view === 'river') open('sheet');
+      )
         return;
-      }
       if (e.key === 'Escape' && view !== 'sheet') open('sheet');
       if (view !== 'sheet' || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 'ArrowRight') flip('next');
@@ -523,7 +557,7 @@ export function PaperHome({ locale }: { locale: Locale }) {
     return (
       <div className="pp-root" data-waiting>
         <div className="pp-blank" />
-        <canvas ref={canvas} className="pp-river-canvas" aria-hidden />
+        <canvas key={String(flat)} ref={canvas} className="pp-river-canvas" aria-hidden />
       </div>
     );
 
@@ -663,12 +697,15 @@ export function PaperHome({ locale }: { locale: Locale }) {
       data-turning={turning ?? undefined}
       data-good={goodNow || undefined}
       data-wide={wide || undefined}
+      data-letters={letters}
     >
       <div className="pp-sky" style={{ background: skyGradient(hour) }} aria-hidden />
       <canvas
+        key={String(flat)}
         ref={canvas}
         className="pp-river-canvas"
         data-ready={riverReady || undefined}
+        data-still={flat || undefined}
         aria-hidden
       />
 
@@ -730,6 +767,8 @@ export function PaperHome({ locale }: { locale: Locale }) {
                 live={s.date === today}
                 locale={locale}
                 plate={plate}
+                letters={letters}
+                head={head}
                 top={isTop ? top : <div className="pp-tools" />}
                 onNumber={isTop ? () => open('river') : undefined}
                 onExplain={(id) => {
@@ -809,7 +848,7 @@ export function PaperHome({ locale }: { locale: Locale }) {
         )}
       </div>
 
-      {view === 'river' && settled === 'river' && (
+      {view === 'river' && (
         <RiverView
           day={day}
           now={live ? now : +sunrise + 3_000_000}
