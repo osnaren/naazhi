@@ -44,6 +44,17 @@ ground and with the light, so a component never asks where it is.
 - A special day is a file in `packages/content/content/days`. It can change the pigment, words, picture and
   light. Never write a condition for a festival in a component.
 
+## The river
+
+- `river/scene.ts` decides where everything stands, and both painters use it: `river.ts` moves it with WebGL,
+  `still.ts` shows the same paintings standing still where WebGL is missing. Change a place there, never twice.
+- The scene gives way to the controls. They are at the bottom on a phone, on the left on a wide or low screen,
+  and nobody's feet, face or lamp goes behind them.
+- Every lamp the visitor lights is seen and counted, also when nothing moves.
+- Its slider is the day told flat: a stroke for each hour, light for good time, hatched ink for Rahu Kalam. The
+  sun is what you drag, or a lamp after dark.
+- The keyboard stays inside while it is open, then goes back to what opened it.
+
 ## Controls
 
 | Control                 | Looks like                                       | Use                                     |
@@ -53,6 +64,7 @@ ground and with the light, so a component never asks where it is.
 | `Segmented`             | A tray with one lit piece                        | Two to four ways to see the same thing  |
 | `Switch`, native select | The material of the ground                       | Settings, cities                        |
 | Link                    | Underlined words                                 | Going somewhere                         |
+| The four places         | A stroke of ink under the open one               | The bar at the bottom of a phone        |
 
 No pills, no cards with hairline borders, no glass, no small capitals above a heading, no rows of identical
 tiles. If a group needs a box to be understood, lay it out better first.
@@ -63,6 +75,9 @@ tiles. If a group needs a box to be understood, lay it out better first.
 - Body text is 16 px or more. Nothing a reader needs is under 14 px.
 - Tamil runs about a third wider than English. Set `lang-ta:` sizes for large headings.
 - Never letter-space Tamil. Never split a Tamil word: a column too narrow for a word is a layout to fix.
+- Readers set their letters larger, up to double. `html[data-letters]` is then `large` or `huge`: stack what
+  stood side by side, let it scroll, and keep spacing in pixels. A single word that is still wider than the
+  screen is set a little smaller by `fitLongWords`, never cut.
 - Keep a number with its unit (`\u00a0`), and give both parts of the day when a window crosses noon.
 
 ## Movement
@@ -85,7 +100,8 @@ button. Text never covers the figure. Grahas are shown as planets.
 ## Before you say a page is done
 
 1. Open it in Tamil first, at 360 pixels wide.
-2. Run `pnpm test:e2e -g "fits"`. It reads every page in both languages at 320, 360, 390 and 1440 pixels.
+2. Run `pnpm test:e2e -g "fits"`. It reads every page in both languages at 320, 360, 390 and 1440 pixels, and
+   again with letters at 130% and 200%. Add a new page to `PAGES` in `e2e/fit.ts`.
 3. Walk it with the keyboard, then with reduced motion on.
 4. Read the words aloud. Cut any that a neighbour would not say.
 

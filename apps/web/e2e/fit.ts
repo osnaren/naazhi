@@ -1,3 +1,28 @@
+/** Every kind of page there is, and one that is not there. The home sheet is read by the day. */
+export const PAGES = [
+  '/today',
+  '/calendar',
+  '/tools',
+  '/learn',
+  '/learn/graha-friendships',
+  '/learn/sixty-tamil-years-and-seasons',
+  '/learn/the-twelve-bhavas',
+  '/learn/dasa-and-peyarchi',
+  '/numerology',
+  '/numbers',
+  '/numbers/5',
+  '/grahas',
+  '/grahas/guru',
+  '/rasis',
+  '/rasis/mesham',
+  '/nakshatras',
+  '/nakshatras/uthiram',
+  '/glossary',
+  '/journey',
+  '/roadmap',
+  '/nowhere',
+];
+
 /**
  * Finds words that do not fit: past the edge of the screen, or cut by a box that hides what runs
  * over. Runs in the page. Tamil runs wider than English, so every layout is checked in both.
@@ -57,5 +82,40 @@ export function wordsThatDoNotFit(): string[] {
       break;
     }
   }
+  return found;
+}
+
+/** Sets letters as a reader's own settings do. It wins over the page, and nothing else changes. */
+export const enlarge = (percent: number) => {
+  document.documentElement.style.setProperty('font-size', `${percent}%`, 'important');
+};
+
+/** Controls that are off the screen, with the ring that shows where the keyboard is, or that overlap. */
+export function controlsThatDoNotFit(inside: string): string[] {
+  const found: string[] = [];
+  const RING = 4;
+  const { clientWidth: w, clientHeight: h } = document.documentElement;
+  const controls = [...document.querySelectorAll<HTMLElement>(`${inside} :is(button, input, a)`)];
+  const boxes = controls.map((el) => {
+    // On its side a phone is so low that very large controls have to scroll.
+    el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const b = el.getBoundingClientRect();
+    const name = el.textContent?.trim() || el.getAttribute('aria-label') || el.tagName;
+    if (b.left < RING || b.right > w - RING || b.top < RING || b.bottom > h - RING)
+      found.push(`"${name}" ${[b.left, b.top, b.right, b.bottom].map(Math.round)} of ${w}x${h}`);
+    if (b.width < 44 || b.height < 44) found.push(`"${name}" is too small for a finger`);
+    return { el, name };
+  });
+  for (const [i, one] of boxes.entries())
+    for (const two of boxes.slice(i + 1)) {
+      const [a, b] = [one.el.getBoundingClientRect(), two.el.getBoundingClientRect()];
+      if (
+        a.left < b.right - 1 &&
+        b.left < a.right - 1 &&
+        a.top < b.bottom - 1 &&
+        b.top < a.bottom - 1
+      )
+        found.push(`"${one.name}" lies over "${two.name}"`);
+    }
   return found;
 }

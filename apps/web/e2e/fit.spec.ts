@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { wordsThatDoNotFit } from './fit';
+import { PAGES, wordsThatDoNotFit } from './fit';
 
 /** Tamil runs wider than English and phones are narrower than designs, so every page is read in both. */
 const SIZES = [
@@ -8,30 +8,6 @@ const SIZES = [
   [390, 844],
   [1440, 900],
 ] as const;
-
-const PAGES = [
-  '/today',
-  '/calendar',
-  '/tools',
-  '/learn',
-  '/learn/graha-friendships',
-  '/learn/sixty-tamil-years-and-seasons',
-  '/learn/the-twelve-bhavas',
-  '/learn/dasa-and-peyarchi',
-  '/numerology',
-  '/numbers',
-  '/numbers/5',
-  '/grahas',
-  '/grahas/guru',
-  '/rasis',
-  '/rasis/mesham',
-  '/nakshatras',
-  '/nakshatras/uthiram',
-  '/glossary',
-  '/journey',
-  '/roadmap',
-  '/nowhere',
-];
 
 /** Days and hours that fill the sheet the most, as they read in Tamil Nadu. */
 const DAYS = {
