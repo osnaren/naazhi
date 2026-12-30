@@ -97,12 +97,13 @@ const COURSE = {
 } as const;
 
 /**
- * Where the kolam lies on the stone: sideways, away from us, and half its size. On a phone it
- * makes room for the woman once she is painted.
+ * Where the kolam lies on the stone, in shares of the picture: its middle, sideways from the middle
+ * of the picture, half its width there, and its far and near edges. On a phone it leaves room for
+ * the woman.
  */
 const KOLAM_SPOT = {
-  tall: { x: ART.cutouts['kolam-woman'] ? -0.22 : 0.06, z: 2.9, half: 0.46 },
-  wide: { x: 0.2, z: 4.6, half: 0.66 },
+  tall: { x: -0.063, half: 0.134, far: 0.722, near: 0.85 },
+  wide: { x: 0.04, half: 0.125, far: 0.79, near: 0.925 },
 } as const;
 
 /** Which two paintings the hour falls between, and how far. */
@@ -139,11 +140,15 @@ export function framing(view: Box, shape: PictureShape, art: readonly DayArt[] =
     ...PICTURES[shape],
     ...(painted && { horizon: painted.horizon, landing: painted.landing }),
   };
-  const across = Math.max(view.w, view.h / pic.aspect);
+  // As the controls open on a phone the picture comes a little closer, which leaves more stone
+  // above them. A god in the sky needs that sky, so then it stays.
+  const up = clamp(below / (view.h * 0.17));
+  const closer = shape === 'tall' && !art.some((a) => a.place === 'sky') ? up : 0;
+  const across = Math.max(view.w, view.h / pic.aspect) * (1 + 0.1 * closer);
   const fx = view.w / across;
   const fy = view.h / (across * pic.aspect);
   const left = clamp(pic.focus[0] - fx / 2, 0, 1 - fx);
-  let top = clamp(pic.focus[1] - fy / 2, 0, 1 - fy);
+  let top = mix(clamp(pic.focus[1] - fy / 2, 0, 1 - fy), 1 - fy, closer);
   const short = shape === 'wide' && fy < 0.86;
   if (short) {
     // Feet and kolam first, then the head of the tower; a god in the sky is shown whole.
@@ -152,12 +157,19 @@ export function framing(view: Box, shape: PictureShape, art: readonly DayArt[] =
     top = people ? 0.905 - fy : sky ? 0.05 : Math.min(0.225, 0.92 - fy);
     top = clamp(top, 0, 1 - fy);
   }
-  // The kolam and the woman move up from the edge when controls or a low view would cover them.
   const usual = KOLAM_SPOT[shape];
-  const up = clamp(below / (view.h * 0.15), 0, 1.4);
-  const spot = short
-    ? { x: 0.22, z: 5.2, half: 0.55 }
-    : { x: usual.x, z: mix(usual.z, usual.z * 1.19, up), half: mix(usual.half, 0.4, up) };
+  // Controls, or a low view, may cover the near edge of the stone. The kolam ends before that.
+  const seen = top + (1 - (below + 6) / view.h) * fy;
+  const near = Math.max(
+    usual.far + 0.045,
+    below || short ? Math.min(usual.near, seen) : usual.near,
+  );
+  const spot = { ...usual, near };
+  const [y0, y1] = [spot.far - pic.horizon, spot.near - pic.horizon];
+  const at = (x: number, y: number) => ({
+    x: view.x + ((x - left) / fx) * view.w,
+    y: view.y + ((y - top) / fy) * view.h,
+  });
   return {
     ...pic,
     /** Width of the whole picture in CSS pixels. */
@@ -170,10 +182,13 @@ export function framing(view: Box, shape: PictureShape, art: readonly DayArt[] =
     /** Where the kolam lies on the stone. */
     spot,
     edge: (pic.landing - pic.horizon) * pic.aspect,
-    at: (x: number, y: number) => ({
-      x: view.x + ((x - left) / fx) * view.w,
-      y: view.y + ((y - top) / fy) * view.h,
-    }),
+    at,
+    /** The kolam's own floor: -1..1 each way, y towards the viewer, to CSS pixels. */
+    floor: (x: number, y: number) => {
+      const deep = 1 / mix(1 / y0, 1 / y1, (y + 1) / 2);
+      const middle = 2 / (1 / y0 + 1 / y1);
+      return at(0.5 + ((spot.x + x * spot.half) * deep) / middle, pic.horizon + deep);
+    },
   };
 }
 export type Framing = ReturnType<typeof framing>;
@@ -231,11 +246,23 @@ export function peopleBox(frame: RiverFrame, f: Framing, art: DayArt, cut: Cutou
   return { x: open.x + (open.w - w) / 2, y: feet - h, w, h };
 }
 
+/** The washed part of the floor, a little wider than the kolam. */
+export function dampBox(f: Framing): Box {
+  const [a, b, c] = [f.floor(-1, 1), f.floor(1, 1), f.floor(0, -1)];
+  const [w, h] = [(b.x - a.x) * 1.34, (a.y - c.y) * 1.5];
+  return { x: (a.x + b.x) / 2 - w / 2, y: (a.y + c.y) / 2 - h * 0.48, w, h };
+}
+
+/** Flour is white before anything else, and takes only a little of the hour. */
+export const flourIn = (near: readonly [number, number, number]) =>
+  [mix(near[0], 1, 0.7), mix(near[1], 0.98, 0.7), mix(near[2], 0.94, 0.7)].map((v) =>
+    Math.min(1, v),
+  ) as [number, number, number];
+
 /** She sits beside the kolam, and every line starts and ends at her fingers. */
 export function womanBox(f: Framing, shape: PictureShape, cut: Cutout): Box {
-  const { spot } = f;
-  const fingers = f.at(0.5 + (spot.x + spot.half) / spot.z, f.horizon + 1 / spot.z / f.aspect);
-  const w = f.across * (shape === 'tall' ? 0.27 : 0.15);
+  const fingers = f.floor(1.02, 0);
+  const w = f.across * (shape === 'tall' ? 0.262 : 0.15);
   const h = (w * cut.height) / cut.width;
   const [hx = 0.03, hy = 0.857] = cut.hand ?? [];
   return { x: fingers.x - w * hx, y: fingers.y - h * hy, w, h };
@@ -312,7 +339,9 @@ export function lampsOf(frame: RiverFrame, f: Framing): PlacedLamp[] {
     const right = body ? Math.max(left, body.x + body.w + size * 0.5) : to;
     const along = share * (left - from + Math.max(0, to - right));
     const x = from + along + (along > left - from ? right - left : 0);
-    const at = { x, y: f.at(0, f.landing).y - size * 0.3, near, size };
+    // In a low view of the sky the stone is out of sight, and they float at the bottom instead.
+    const y = Math.min(f.at(0, f.landing).y - size * 0.3, view.y + view.h - size * 0.3);
+    const at = { x, y, near, size };
     lamps.push({ ...mine, ahead: -0.5, at, alpha: clamp(l.age * 3) });
   });
   return lamps.sort((a, b) => b.ahead - a.ahead);

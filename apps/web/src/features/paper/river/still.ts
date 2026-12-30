@@ -1,8 +1,10 @@
 import { riverLight } from '@naazhi/design';
 import { ART } from './art';
-import { KolamTexture } from './kolam-texture';
+import { KolamFloor } from './kolam-floor';
 import {
   clamp,
+  dampBox,
+  flourIn,
   framing,
   hoursAround,
   lampsOf,
@@ -28,7 +30,8 @@ export class StillRiver {
   private readonly g: CanvasRenderingContext2D;
   private readonly art = new Map<string, HTMLImageElement | 'coming'>();
   private readonly tinted = new Map<string, HTMLCanvasElement>();
-  private readonly kolam = new KolamTexture();
+  private readonly kolam = new KolamFloor();
+  private readonly white = document.createElement('canvas');
   private width = 1;
   private height = 1;
   private ratio = 1;
@@ -166,24 +169,37 @@ export class StillRiver {
     g.drawImage(img, box.x, box.y, box.w, box.h);
   }
 
-  /** Lays the finished kolam on the stone, a thin row at a time, each at its own distance. */
   private flour(frame: RiverFrame, f: Framing, near: Colour) {
     const { g } = this;
-    this.kolam.draw(frame.kolam!.of, 1);
-    const from = this.kolam.canvas;
-    const { spot } = f;
-    const rows = 96;
+    this.kolam.draw(frame.kolam!.of, 1, f.floor, this.ratio);
+    const damp = dampBox(f);
+    this.pool(damp, 'rgb(12 10 18 / 0.6)', 'rgb(12 10 18 / 0)');
+    // Flour takes a little of the hour. The lines are the only thing on their canvas.
+    const { canvas, box } = this.kolam;
+    const c = this.white;
+    c.width = canvas.width;
+    c.height = canvas.height;
+    const w = c.getContext('2d')!;
+    w.drawImage(canvas, 0, 0);
+    w.globalCompositeOperation = 'source-in';
+    w.fillStyle = css(flourIn(near));
+    w.fillRect(0, 0, c.width, c.height);
+    g.globalAlpha = 0.96;
+    g.drawImage(c, box.x, box.y, box.w, box.h);
+    g.globalAlpha = 1;
+  }
+
+  /** A soft oval lying on the stone. */
+  private pool(box: Box, middle: string, edge: string) {
+    const { g } = this;
     g.save();
-    g.globalAlpha = mix(0.62, 0.86, near[0]);
-    for (let i = 0; i < rows; i++) {
-      const z = (k: number) => spot.z + spot.half - (k / rows) * spot.half * 2;
-      const [far, close] = [z(i), z(i + 1)];
-      const y = (d: number) => f.horizon + 1 / d / f.aspect;
-      const l = f.at(0.5 + (spot.x - spot.half) / far, y(far));
-      const r = f.at(0.5 + (spot.x + spot.half) / far, y(close));
-      const sh = from.height / rows;
-      g.drawImage(from, 0, i * sh, from.width, sh, l.x, l.y, r.x - l.x, r.y - l.y + 0.4);
-    }
+    g.translate(box.x + box.w / 2, box.y + box.h / 2);
+    g.scale(1, box.h / box.w);
+    const fill = g.createRadialGradient(0, 0, box.w * 0.05, 0, 0, box.w / 2);
+    fill.addColorStop(0, middle);
+    fill.addColorStop(1, edge);
+    g.fillStyle = fill;
+    g.fillRect(-box.w / 2, -box.w / 2, box.w, box.w);
     g.restore();
   }
 

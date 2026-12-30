@@ -18,14 +18,13 @@ void main(){ v=uV.xy+a*uV.zw; vec2 p=uR.xy+a*uR.zw; gl_Position=vec4(p.x/uSize.x
 export const SCENE_FRAGMENT = /* glsl */ `#version 300 es
 precision highp float;
 in vec2 v; out vec4 o;
-uniform sampler2D uLandTex,uKolam,uMask,uA,uB;
+uniform sampler2D uLandTex,uMask,uA,uB;
 uniform float uT, uAspect, uHorizon, uLanding, uPainted, uBlend;
 uniform vec2 uTilt;
 uniform vec3 uS0,uS1,uS2,uS3,uWater,uHaze,uLand,uNear,uSunC;
 uniform vec4 uSun;    // x, height, radius, strength
 uniform vec4 uMoon;   // x, height, radius, strength
-uniform float uPhase,uStars,uMist,uWin,uQuiet,uKolamA;
-uniform vec4 uKolamR; // centre x and depth on the stone, half size, tip glow
+uniform float uPhase,uStars,uMist,uWin,uQuiet;
 uniform vec4 uRip[6]; // x, depth, age, strength
 ${NOISE}
 vec3 ramp(float e){
@@ -50,7 +49,7 @@ vec3 heaven(vec3 c, vec2 s, float e, float open){
     vec2 m=(s-uMoon.xy)/uMoon.z; float mr=length(m);
     float z=sqrt(max(0.,1.-mr*mr)); float ph=uPhase*6.28318;
     float lit=smoothstep(-.06,.14,dot(vec3(m.x,m.y,z),vec3(sin(ph),0.,-cos(ph))));
-    vec3 mc=vec3(1.,.965,.88)*(1.-.30*smoothstep(.42,.72,fbm(m*1.9+7.3)));
+    vec3 mc=vec3(1.,.965,.88)*(mr<1.1?1.-.30*smoothstep(.42,.72,fbm(m*1.9+7.3)):1.);
     c=mix(c,mix(c*1.12,mc,lit),smoothstep(1.,.92,mr)*uMoon.w*open);
     c+=vec3(.75,.80,.95)*uMoon.w*(.5-.5*cos(ph))*(.20*exp(-mr*mr/14.)+.10*exp(-mr/9.))*open;
   }
@@ -90,7 +89,7 @@ vec3 above(vec2 p){
   return c;
 }
 vec3 painting(vec2 q){
-  return mix(texture(uA,q).rgb,texture(uB,q).rgb,uBlend);
+  return mix(texture(uA,q,-.7).rgb,texture(uB,q,-.7).rgb,uBlend);
 }
 void main(){
   vec2 q=v;
@@ -158,21 +157,13 @@ void main(){
     c=mix(uNear*.62+uSunC*uSun.w*.1,c,smoothstep(0.,.007,lip));
     c*=.62+.38*smoothstep(.0,.05,lip+.02);
   }
-  // rice flour on the stone: flat, never painted, growing from the fingertips
-  if(uKolamA>.001&&d>edge*1.02){
-    float z=1./d; vec2 f=vec2(p.x*z,z);
-    vec2 k=vec2(f.x-uKolamR.x,uKolamR.y-f.y)/uKolamR.z*.5+.5;
-    if(k.x>0.&&k.x<1.&&k.y>0.&&k.y<1.){
-      float a=texture(uKolam,vec2(k.x,k.y)).a;
-      float grain=.72+.42*ns(f*vec2(150.,120.));
-      vec3 flour=mix(uNear*1.12,vec3(1.,.93,.80)*1.05,uWin*.5)+uSunC*uSun.w*.10;
-      c=mix(c,flour,clamp(a*grain*uKolamA,0.,1.));
-    }
+  // Mist lies along the far bank only, so nothing else pays for it.
+  if(abs(p.y)<.16&&uMist>.001){
+    float m1=fbm(vec2(p.x*4.6+uT*.014,p.y*22.-uT*.008));
+    float m2=fbm(vec2(p.x*9.-uT*.02,p.y*38.+3.));
+    float mb=exp(-pow((p.y+.004)/.030,2.))*(.3+m1)+exp(-pow((p.y+.04)/.05,2.))*(m2-.1)*.6;
+    c=mix(c,uHaze*(.92+.2*m1),clamp(mb*uMist*mix(1.,.55,uPainted),0.,.9));
   }
-  float m1=fbm(vec2(p.x*4.6+uT*.014,p.y*22.-uT*.008));
-  float m2=fbm(vec2(p.x*9.-uT*.02,p.y*38.+3.));
-  float mb=exp(-pow((p.y+.004)/.030,2.))*(.3+m1)+exp(-pow((p.y+.04)/.05,2.))*(m2-.1)*.6;
-  c=mix(c,uHaze*(.92+.2*m1),clamp(mb*uMist*mix(1.,.55,uPainted),0.,.9));
   float g=dot(c,vec3(.3,.5,.2));
   c=mix(c,vec3(g)*vec3(.86,.9,1.)*.72,uQuiet*.62);
   c+=(h1(gl_FragCoord.xy)-.5)*.022;
@@ -183,10 +174,10 @@ void main(){
 /** Lamps, flames, glows, reflections, smoke and floating flowers. */
 export const SPRITE_FRAGMENT = /* glsl */ `#version 300 es
 precision highp float; in vec2 v; out vec4 o;
-uniform sampler2D uTex; uniform int uK; uniform float uT,uA,uSeed; uniform vec3 uC;
+uniform sampler2D uTex; uniform int uK; uniform float uT,uA,uSeed,uShore; uniform vec3 uC;
 ${NOISE}
 void main(){
-  if(uK==0){ vec4 t=texture(uTex,v); o=vec4(t.rgb*uC*uA,t.a*uA); }
+  if(uK==0){ vec4 t=texture(uTex,v,-.7); o=vec4(t.rgb*uC*uA,t.a*uA); }
   else if(uK==1){
     vec2 p=(v-vec2(.5,1.))*vec2(2.,-1.); float sw=ns(vec2(uT*2.6+uSeed*9.,uSeed))-.5;
     p.x-=sw*.55*p.y*p.y; float y=p.y;
@@ -205,4 +196,5 @@ void main(){
     float y=1.-v.y; float c=.5+(ns(vec2(y*3.-uT*.55,uSeed*5.))-.5)*.75*y;
     float w=.02+.12*y; float s=smoothstep(w,0.,abs(v.x-c))*smoothstep(0.,.08,y)*pow(1.-y,1.2)*(.5+.6*ns(vec2(v.x*8.,y*6.-uT*.8)));
     o=vec4(uC*s*uA,s*uA); }
+  o*=smoothstep(-1.,4.,gl_FragCoord.y-uShore); // nothing that lies on water crosses to the stone
 }`;

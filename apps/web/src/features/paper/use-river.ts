@@ -90,12 +90,22 @@ export function useRiver(
     let dirty = true;
     /** What a still river last showed. It is painted again only when that changes. */
     let shown = '';
-    /** Share of full sharpness. Falls on a phone that cannot keep up, and stays down. */
+    /**
+     * Share of full sharpness while something moves. Falls on a phone that cannot keep up, and
+     * stays down. At rest the river is always sharp: it slows down instead, or holds quite still.
+     */
     let sharpness = 1;
     let slow = 0;
+    /** Frames to leave out of the measuring: shaders and paintings are slow once, not always. */
+    let settling = 4;
+    /** When something last moved by hand, and how long a sharp frame takes. */
+    let busy = -Infinity;
+    let sharpFrame = 0;
+    let calm = false;
     let river: River | StillRiver;
     const arrived = () => {
       dirty = true;
+      settling = 3;
     };
     try {
       river = flat ? new StillRiver(el, arrived) : new River(el, arrived);
@@ -110,22 +120,45 @@ export function useRiver(
     let quiet: number | null = null;
     const started = performance.now();
     const size = () => {
-      const phone = window.innerWidth < 700;
-      river.resize(
-        window.innerWidth,
-        window.innerHeight,
-        Math.min(window.devicePixelRatio || 1, phone && !flat ? 1.75 : 1.4) * sharpness,
-      );
+      const screen = window.devicePixelRatio || 1;
+      const full = Math.min(screen, window.innerWidth < 700 ? 2 : 1.5);
+      const moving = flat ? full : Math.max(Math.min(full, 1.1), full * sharpness);
+      river.resize(window.innerWidth, window.innerHeight, calm ? full : moving);
       dirty = true;
     };
     /** Water that moves smoothly matters more than water that is sharp. */
     const ease = (spent: number) => {
+      if (settling > 0) return void settling--;
+      if (calm) {
+        sharpFrame = Math.max(spent, sharpFrame * 0.8);
+        return;
+      }
       // A very late frame counts for more, or the slowest phones would wait the longest.
       slow = spent > 50 ? slow + Math.min(4, spent / 50) : Math.max(0, slow - 0.25);
-      if (slow < 8 || sharpness < 0.4) return;
+      if (slow < 8 || sharpness < 0.6) return;
       slow = 0;
-      sharpness *= 0.72;
+      sharpness *= 0.8;
       size();
+    };
+    /** Whether anything is being moved, by a hand or by the page. */
+    let seen = { time: 0, at: 0, open: -1, wall: -1, floated: 0 };
+    const moves = (s: RiverState, t: number) => {
+      const slides = s.time !== seen.time && t - seen.at < 500;
+      const did =
+        slides ||
+        s.open !== seen.open ||
+        s.wall !== seen.wall ||
+        s.floated.length > seen.floated ||
+        s.ripples.length > 0 ||
+        (s.kolamAt > 0 && t - s.kolamAt < KOLAM_MS);
+      seen = {
+        time: s.time,
+        at: s.time === seen.time ? seen.at : t,
+        open: s.open,
+        wall: s.wall,
+        floated: s.floated.length,
+      };
+      return did;
     };
     let drawn = false;
     let before = 0;
@@ -137,9 +170,20 @@ export function useRiver(
       drawn = false;
       before = t;
       if (!s.day || document.hidden) return;
+      if (moves(s, t)) busy = t;
+      const resting = !flat && (stillRef.current || (t - busy > 700 && sharpness < 1));
+      if (resting !== calm) {
+        calm = resting;
+        settling = Math.max(settling, 1);
+        size();
+      }
       // Full speed only while the river fills the screen; a slow drift is enough in the cut-out.
       // Painting a still takes the browser long, so it follows a moving sheet only now and then.
-      const gap = flat ? 160 : s.open > 0 || s.wall > 0 ? 15 : 40;
+      const usual = flat ? 160 : s.open > 0 || s.wall > 0 ? 15 : 40;
+      // Never more than half the phone's time for a river nobody is touching.
+      // Where a sharp frame takes very long, it holds still until something changes.
+      const held = isStill() || (calm && sharpFrame > 140);
+      const gap = calm && !held ? Math.max(usual, sharpFrame * 2) : usual;
       if ((flat || !dirty) && t - last < gap) return;
       last = t;
       const W = window.innerWidth;
@@ -164,7 +208,7 @@ export function useRiver(
         clip = full;
       }
       if (clip.y + clip.h < 0 || clip.y > H) return;
-      if (isStill()) {
+      if (held) {
         const now = JSON.stringify([
           ...[view, clip, s.day.date, s.day.city.id, (s.time / 60_000) | 0],
           s.floated.length,
@@ -177,7 +221,7 @@ export function useRiver(
       dirty = false;
       drawn = true;
       const target = dayMoment(s.day.windows, s.time).tone === 'quiet' ? 1 : 0;
-      quiet = quiet === null || isStill() ? target : mix(quiet, target, 0.035);
+      quiet = quiet === null || held ? target : mix(quiet, target, 0.035);
       const { sunrise, sunset } = s.day.reading.kalams;
       const seconds = isStill() ? 40 : (t - started) / 1000;
       s.ripples = s.ripples.filter((r) => t - r.at < 3200);

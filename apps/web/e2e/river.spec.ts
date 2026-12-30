@@ -226,7 +226,7 @@ test('the woman and her whole kolam sit above the controls of a phone', ({ isMob
     const box = womanBox(f, 'tall', ART.cutouts['kolam-woman']!);
     expect(box.y + box.h).toBeLessThan(h - below + 8);
     expect(box.x + box.w).toBeLessThanOrEqual(w);
-    const edge = f.at(0, f.horizon + 1 / (f.spot.z - f.spot.half) / f.aspect).y;
+    const edge = f.floor(0, 1).y;
     expect(edge).toBeLessThan(h - below + 8);
   }
 });

@@ -51,6 +51,12 @@ ground and with the light, so a component never asks where it is.
 - The scene gives way to the controls. They are at the bottom on a phone, on the left on a wide or low screen,
   and nobody's feet, face or lamp goes behind them.
 - Every lamp the visitor lights is seen and counted, also when nothing moves.
+- The kolam is the day's own, drawn line by line into the stone's perspective at the screen's sharpness, never as
+  a picture laid flat. Stone round it stays darker, so white flour reads at any hour.
+- A river at rest is always as sharp as the screen. A slow phone may soften it while something moves, and never
+  below one painted pixel for one CSS pixel.
+- Light lies in streaks on water only. On stone it is a faint warmth, in the paintings too.
+- Controls at the side stand in dusk that fades out into the picture. No panel, no edge.
 - Its slider is the day told flat: a stroke for each hour, light for good time, hatched ink for Rahu Kalam. The
   sun is what you drag, or a lamp after dark.
 - The keyboard stays inside while it is open, then goes back to what opened it.

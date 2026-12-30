@@ -1,9 +1,11 @@
 import { riverLight } from '@naazhi/design';
 import { ART } from './art';
 import { drawFarBank, drawLamp, drawLotus, drawPetals, drawPillar } from './drawings';
-import { KolamTexture } from './kolam-texture';
+import { KolamFloor } from './kolam-floor';
 import {
   clamp,
+  dampBox,
+  flourIn,
   framing,
   hoursAround,
   lampAt,
@@ -36,7 +38,7 @@ export class River {
   private readonly sprite: Program;
   private readonly tex: Record<TextureName, WebGLTexture>;
   private readonly art = new Map<string, WebGLTexture | 'coming'>();
-  private readonly kolam = new KolamTexture();
+  private readonly kolam = new KolamFloor();
   private width = 1;
   private height = 1;
   private ratio = 1;
@@ -154,15 +156,6 @@ export class River {
     return null;
   }
 
-  /** Where the hand drawing the kolam is, in CSS pixels. */
-  private handAt(frame: RiverFrame, f: Framing) {
-    if (!frame.kolam) return null;
-    const { spot } = f;
-    const { x, y } = this.kolam.hand;
-    const z = spot.z - y * spot.half;
-    return f.at(0.5 + (spot.x + x * spot.half) / z, f.horizon + 1 / z / f.aspect);
-  }
-
   draw(given: RiverFrame) {
     const f = framing(given.view, given.shape, given.art, given.below);
     const frame = withRoom(given, f);
@@ -228,12 +221,23 @@ export class River {
     const moonDay = day - frame.moonPhase * 2;
     const m = ((((moonDay + 0.5) % 2) + 2) % 2) - 0.5;
     const moonUp = Math.sin(clamp(m, -0.1, 1.1) * Math.PI);
+    const moon = [(0.5 - m) * (tall ? 0.56 : 0.8), moonUp * (tall ? 0.56 : 0.28) + 0.01] as const;
+    const moonSize = tall ? 0.026 : 0.018;
+    // Behind a god in the sky it would shine through the clouds as a smudge.
+    let clear = 1;
+    for (const { file, place } of frame.art) {
+      const cut = place === 'sky' && ART.cutouts[file];
+      if (!cut) continue;
+      const box = skyBox(frame, f, cut);
+      const at = f.at(0.5 + moon[0], f.horizon - moon[1] / f.aspect);
+      const away = Math.max(box.x - at.x, at.x - box.x - box.w, box.y - at.y, at.y - box.y - box.h);
+      clear *= clamp(away / (f.across * moonSize) - 0.5);
+    }
     gl.uniform4f(
       u.uMoon!,
-      (0.5 - m) * (tall ? 0.56 : 0.8),
-      moonUp * (tall ? 0.56 : 0.28) + 0.01,
-      tall ? 0.026 : 0.018,
-      m > -0.05 && m < 1.05 ? clamp(moonUp * 5) * mix(0.12, 1, light.stars) : 0,
+      ...moon,
+      moonSize,
+      m > -0.05 && m < 1.05 ? clear * clamp(moonUp * 5) * mix(0.12, 1, light.stars) : 0,
     );
     gl.uniform1f(u.uPhase!, frame.moonPhase);
     gl.uniform1f(u.uStars!, light.stars);
@@ -259,31 +263,36 @@ export class River {
     gl.uniform1f(u.uPainted!, painted ? 1 : 0);
     gl.uniform1f(u.uBlend!, share);
 
-    const { spot } = f;
-    gl.uniform1f(u.uKolamA!, frame.kolam ? 1 : 0);
-    gl.uniform4f(u.uKolamR!, spot.x, spot.z, spot.half, 0);
-    if (frame.kolam && this.kolam.draw(frame.kolam.of, frame.kolam.drawn)) {
-      gl.bindTexture(gl.TEXTURE_2D, this.tex.kolam);
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.kolam.canvas);
-      gl.generateMipmap(gl.TEXTURE_2D);
-    }
     const { blank } = this.tex;
-    [this.tex[frame.shape], this.tex.kolam, mask ?? blank, a ?? blank, b ?? blank].forEach(
-      (texture, i) => {
-        gl.activeTexture(gl.TEXTURE0 + i);
-        gl.bindTexture(gl.TEXTURE_2D, texture);
-      },
-    );
-    ['uLandTex', 'uKolam', 'uMask', 'uA', 'uB'].forEach((name, i) => gl.uniform1i(u[name]!, i));
+    [this.tex[frame.shape], mask ?? blank, a ?? blank, b ?? blank].forEach((texture, i) => {
+      gl.activeTexture(gl.TEXTURE0 + i);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+    });
+    ['uLandTex', 'uMask', 'uA', 'uB'].forEach((name, i) => gl.uniform1i(u[name]!, i));
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.activeTexture(gl.TEXTURE0);
 
+    this.flour(frame, f, light.near);
     // Lamps stay on the water, behind whoever is on the landing.
     this.drawLamps(frame, f, light.near, light.stars * 0.6 + light.windows * 0.4, 'water');
     this.drawSprites(frame, f, light.near, painted);
     // Those set down in front of them stand in front.
     this.drawLamps(frame, f, light.near, light.stars * 0.6 + light.windows * 0.4, 'stone');
+  }
+
+  /** Rice flour on the washed stone: the stone stays dark and damp round it, as it does at a door. */
+  private flour(frame: RiverFrame, f: Framing, near: readonly [number, number, number]) {
+    if (!frame.kolam) return;
+    const { gl, tex } = this;
+    if (this.kolam.draw(frame.kolam.of, frame.kolam.drawn, f.floor, this.ratio)) {
+      gl.bindTexture(gl.TEXTURE_2D, tex.kolam);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.kolam.canvas);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    }
+    this.startSprites(frame.time);
+    this.quad(5, dampBox(f), 0.62, [0.05, 0.045, 0.07]);
+    this.quad(0, this.kolam.box, 0.96, flourIn(near), 0, tex.kolam);
   }
 
   private quad(
@@ -334,6 +343,7 @@ export class River {
     gl.uniform1f(sprite.u.uT!, time);
     gl.uniform1i(sprite.u.uTex!, 0);
     gl.uniform4f(sprite.u.uV!, 0, 0, 1, 1);
+    gl.uniform1f(sprite.u.uShore!, -1e4);
   }
 
   /** The pillar that frames the view, and the pinch of flour falling where the kolam grows. */
@@ -380,8 +390,8 @@ export class River {
       const box = womanBox(f, frame.shape, woman);
       this.stand(box, sitting, tint(0.4), box.h * 0.05, 0.62);
     }
-    const hand = this.handAt(frame, f);
-    if (hand && frame.kolam && frame.kolam.drawn > 0 && frame.kolam.drawn < 1) {
+    if (frame.kolam && frame.kolam.drawn > 0 && frame.kolam.drawn < 1) {
+      const hand = f.floor(this.kolam.hand.x, this.kolam.hand.y);
       const size = f.across * 0.05;
       const { gl } = this;
       gl.blendFunc(gl.ONE, gl.ONE);
@@ -406,6 +416,10 @@ export class River {
     const { time, shape } = frame;
     const lampTexture = this.painting(ART.cutouts['leaf-lamp']?.src) ?? this.tex.lamp;
     this.startSprites(time);
+    // Light lies on water in long streaks. On stone it is only a glow, so the streaks end at the edge.
+    const shore = (this.height - f.at(0, f.landing).y) * this.ratio;
+    const onWater = (yes: boolean) =>
+      gl.uniform1f(this.sprite.u.uShore!, yes && on === 'water' ? shore : -1e4);
 
     if (on === 'water' && frame.drift !== 'none') {
       const lotus = frame.drift === 'lotus';
@@ -434,7 +448,20 @@ export class River {
       const h = w * 0.468;
       const y = at.y + Math.sin(time * 1.1 + lamp.seed * 2.1) * h * 0.05;
       const warm: readonly [number, number, number] = good ? [1, 0.7, 0.26] : [1, 0.56, 0.2];
-      if (lit)
+      // Set down on stone, a lamp has warm stone round its foot instead.
+      if (lit && on === 'stone') {
+        gl.blendFunc(gl.ONE, gl.ONE);
+        const glow = w * 1.7;
+        this.quad(
+          2,
+          { x: at.x - glow / 2, y: y + h * 0.42 - glow * 0.16, w: glow, h: glow * 0.32 },
+          alpha * mix(0.1, 0.34, dark),
+          warm,
+        );
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      }
+      onWater(true);
+      if (lit && on === 'water')
         this.quad(
           3,
           { x: at.x - w * 0.42, y: y + h * 0.1, w: w * 0.84, h: w * (good ? 1.75 : 1.25) },
@@ -458,8 +485,10 @@ export class River {
           0,
           lampTexture,
         );
+        onWater(false);
         this.quad(0, { x: at.x - w / 2, y: y - h * 0.5, w, h }, alpha, tint, 0, lampTexture);
       }
+      onWater(false);
       const fx = at.x + w * 0.02;
       const fy = y - h * 0.22;
       if (lit) {
