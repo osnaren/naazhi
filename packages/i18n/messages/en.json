@@ -831,6 +831,7 @@
     "fromMonth": "Starting from",
     "today": "Today",
     "night": "Show evening and night hours too",
+    "everyMonth": "Show Aadi, Purattasi and Margazhi too",
     "looking": "Looking through the days",
     "more": "Show later days",
     "none": "No day fits in this stretch.",
@@ -839,6 +840,8 @@
     "waning": "waning",
     "avoided": "{month}: a month many families keep free of ceremonies.",
     "clean": "Rahu Kalam and Yamagandam are left out of every time shown.",
+    "leftOut": "By custom, wedding days in Aadi, Purattasi and Margazhi are left out.",
+    "startsIn": "{month} runs until {date}, so these days come after it.",
     "note": "These follow the day’s star, thithi and lagnam as the Kalaprakasika gives them. Your family and your priest still choose the day, with both birth charts in hand."
   },
   "namingPage": {

@@ -20,7 +20,7 @@ import { useNow } from '@/features/paper/use-now';
 import { dateWords, spanWords } from '@/features/paper/words';
 import { savedCity } from '@/features/today/selection';
 import { useFeedback } from '@/lib/settings/use-feedback';
-import { AVOIDED, CEREMONIES, lookForCeremony, type Ceremony } from './look';
+import { AVOIDED, CEREMONIES, LEAVES_OUT, leftOutAt, lookForCeremony, type Ceremony } from './look';
 import '@/features/tools/workbenches.css';
 
 /** How far ahead it will look: a year and a half. */
@@ -41,6 +41,7 @@ export function MuhurthamWorkbench({
   const [chosen, setChosen] = useState<string | null>(null);
   const [month, setMonth] = useState(0);
   const [night, setNight] = useState(false);
+  const [everyMonth, setEveryMonth] = useState(false);
 
   const cityId = chosen ?? (here ? savedCity().id : 'chennai');
   const city = cityById(cityId);
@@ -52,12 +53,14 @@ export function MuhurthamWorkbench({
   const from = month === 0 || !today ? today : monthAt(month);
 
   const { found, looking, over, more } = useDaySearch(
-    from && `${ceremony}${cityId}${from}${night}`,
+    from && `${ceremony}${cityId}${from}${night}${everyMonth}`,
     function* () {
       for (let i = 0; i < FAR; i++) yield addDays(from, i);
     },
-    (date) => lookForCeremony(ceremony, date, cityId, night),
+    (date) => lookForCeremony(ceremony, date, cityId, night, everyMonth),
   );
+  const leavesOut = LEAVES_OUT.includes(ceremony);
+  const startsIn = from && !everyMonth ? leftOutAt(ceremony, from, cityId) : null;
 
   return (
     <div className="tb">
@@ -101,12 +104,37 @@ export function MuhurthamWorkbench({
           </select>
         </label>
         {ceremony !== 'classical-house-opening' && (
-          <Switch checked={night} onCheckedChange={setNight} label={t('night')} />
+          <div className="tb-switches">
+            <Switch checked={night} onCheckedChange={setNight} label={t('night')} />
+            {leavesOut && (
+              <Switch
+                checked={everyMonth}
+                onCheckedChange={setEveryMonth}
+                label={t('everyMonth')}
+              />
+            )}
+          </div>
         )}
       </div>
 
       <section className="space-y-4" aria-live="polite" aria-busy={looking}>
         <p className="tb-note !mt-0">{t('clean')}</p>
+        {leavesOut && !everyMonth && (
+          <p className="tb-note !mt-0">
+            {t('leftOut')}
+            {startsIn && (
+              <>
+                {' '}
+                <b>
+                  {t('startsIn', {
+                    month: pick(startsIn.name, locale),
+                    date: dateWords(startsIn.until, locale, { day: 'numeric', month: 'long' }),
+                  })}
+                </b>
+              </>
+            )}
+          </p>
+        )}
         <ul className="ds-slips">
           {found.map((f) => (
             <li key={f.date}>

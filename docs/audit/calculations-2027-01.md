@@ -62,7 +62,9 @@ Aadi. It also offers windows that run through Rahu Kalam and Yamagandam, such as
 The rules come from one chapter of a 1917 book, and `CEREMONY_SCREENS` in `ceremony-timing.ts` has no month rule and no
 daily exclusions.
 
-- **Needs Naren first:** which months, daily periods and stars to leave out, and on whose authority.
+- **Settled on 1 January 2027:** wedding days leave out Aadi, Purattasi and Margazhi, Rahu Kalam and Yamagandam. The
+  months are a custom, so a switch on the page brings them back, each with its note.
+- **Needed Naren first:** which months, daily periods and stars to leave out, and on whose authority.
 - **What published calendars do:** the Tamil wedding lists found for 2027 have no date in **Aadi, Purattasi or Margazhi**.
   [One](https://itsmy.wedding) counts 74 dates in the other nine months, and [another](https://www.theweddingcompany.com)
   says the same in words. Panguni is used. Their hours also keep clear of Rahu Kalam. The advice is to leave out those

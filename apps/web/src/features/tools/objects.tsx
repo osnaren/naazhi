@@ -94,7 +94,7 @@ function useFloor(locale: Locale) {
     let i = 0;
     let timer = setTimeout(function step() {
       const date = addDays(today.date, i++);
-      if (lookForCeremony('wedding', date, today.city.id, false)) setNextDate(date);
+      if (lookForCeremony('wedding', date, today.city.id, false, false)) setNextDate(date);
       else if (i < 90) timer = setTimeout(step, 12);
     }, 500);
     return () => clearTimeout(timer);
