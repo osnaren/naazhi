@@ -21,6 +21,7 @@ const config: NextConfig = {
   env: { NEXT_PUBLIC_VERCEL_ENV: process.env.VERCEL_ENV ?? '' },
   // Workspace packages ship TypeScript source; Next compiles them with the app.
   transpilePackages: [
+    '@naazhi/ai',
     '@naazhi/audio',
     '@naazhi/content',
     '@naazhi/core',

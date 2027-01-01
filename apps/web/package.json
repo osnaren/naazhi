@@ -14,6 +14,7 @@
     "portraits": "node scripts/capture-portraits.mjs"
   },
   "dependencies": {
+    "@naazhi/ai": "workspace:*",
     "@naazhi/audio": "workspace:*",
     "@naazhi/content": "workspace:*",
     "@naazhi/core": "workspace:*",
