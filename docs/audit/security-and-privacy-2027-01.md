@@ -68,7 +68,8 @@ switches in the repository's settings.
 ### S6 · Low · One known weakness, in a build tool
 
 `pnpm audit` lists six advisories, four moderate and two low. All are in `minimatch` 11.0.10, used by Expo's build tool and
-never shipped. `pnpm-workspace.yaml` pins that version. Move the pin to 11.0.25 or later.
+never shipped. `pnpm-workspace.yaml` pins that version. [Pull request 5](https://github.com/osnaren/naazhi/pull/5) moves the pin to 11.0.25, which leaves one moderate
+advisory in the lint tools.
 
 ### S7 · Low · Small things
 

@@ -36,6 +36,9 @@ These are Naren's steps.
 
 ### R2 · High · Nothing runs the tests
 
+In [pull request 5](https://github.com/osnaren/naazhi/pull/5): one workflow with `pnpm check`, then the browser tests in four parts. Still to do: require it on the branches,
+and one browser test for each tool.
+
 There is no `.github/workflows` folder, although the handover guide says there is. `pnpm check` runs everything except the
 browser tests, which are the ones failing. The app in `apps/web` and the `ui` package have no unit tests at all.
 
@@ -45,6 +48,9 @@ browser tests, which are the ones failing. The app in `apps/web` and the `ui` pa
   tests would have caught B1, B2, B4 and B7.
 
 ### R3 · High · No one would know it broke
+
+[Pull request 5](https://github.com/osnaren/naazhi/pull/5) prepares the reports. They still have to be connected to the pages and named on the privacy page. Without
+another service they only reach the hosting log, which the free plan keeps for [one hour](https://vercel.com/docs/logs/runtime).
 
 No error is reported anywhere. A failed save, a crash or a bad offline install is silent. Send only the error's name, the
 page and the release, never what the reader typed. An uptime check on the home page and a monthly look at usage
@@ -76,6 +82,24 @@ it on, or correct the guide.
 
 Every package is at version 0.0.0 and there is no changelog. Tag the launch, and note changes to calendar rules, because
 readers will ask why a date moved.
+
+## What a private repository changes
+
+Naren is thinking of making the repository private. It protects the source from here on, and changes the following.
+
+| What                     | After the change                                                                                                                                                       |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The calculations         | The app runs them in the reader's browser, so their built code can still be read there, whatever the repository is. Copies and forks made while it was public stay out |
+| The old calculator       | GitHub Pages is unpublished on a free plan. It needs GitHub Pro, or a move to the hosting project, if it should stay up                                                |
+| R4, the licence          | No open licence is needed. "All rights reserved" in the footer and the README is enough                                                                                |
+| R2, the tests            | 2,000 free minutes a month instead of no limit, and no required checks or branch protection on a free plan                                                             |
+| S5, GitHub's protections | Secret scanning is off for a private repository on a free plan. Dependency alerts stay                                                                                 |
+| Previews and going live  | [The free hosting plan](https://vercel.com/docs/git#using-hobby-teams) deploys a private repository of a personal account when its owner wrote the commit              |
+| CodeRabbit's reviews     | Free for open source only                                                                                                                                              |
+| Corrections from readers | The sources page sends people to GitHub issues, which they could no longer open. Give an email address or a form instead                                               |
+| `CONTRIBUTING.md`        | It invites contributors who could not see the code. Keep it as a guide for the team, or remove it                                                                      |
+
+Before the switch, move the old calculator if it matters. Previews stay open to anyone until R7 is done.
 
 ## Licences of what is shipped
 
