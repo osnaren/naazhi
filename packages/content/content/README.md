@@ -68,7 +68,7 @@ A problem names the file and the field:
 
 ## Customising a day
 
-Add `days/<id>.yaml`. No code is needed. `match` says when it applies: a `date`, a Tamil `month` and `day`, an `observance` id from the calendar engine (`ekadasi`, `pournami`, `pradosham`...) or a `weekday` (0 is Sunday). If you give several, all must hold.
+Add `days/<id>.yaml`. No code is needed. `match` says when it applies: a `date`, a Tamil `month` and `day`, an `observance` id from the calendar engine (`ekadasi`, `pournami`, `pradosham`, or a festival such as `deepavali`, which the engine finds in every year) or a `weekday` (0 is Sunday). If you give several, all must hold.
 
 ```yaml
 id: aadi-perukku

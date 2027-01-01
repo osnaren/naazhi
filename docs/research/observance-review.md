@@ -22,6 +22,31 @@ Compared every civil day, including non-events. No extra dates against the selec
 - Skanda selects the first daylight touching waxing Sashti, including the transition from Panchami. [Tamil Sashti list](https://freetamiljathagam.in/sashti) is a comparison lead. The monthly rule alone cannot identify the annual six-day festival.
 - Household Ekadasi checks the next sunrise for Dvadashi. If that tithi is skipped at sunrise, use the day before the Ekadasi sunrise. This reconstructs a publisher convention. [Vaishnava practice](https://shastrapanchangam.com/en/ekadashi/) needs a separate predawn test and exceptions. The [Tamil 2027 list](https://nammatamilcalendar.com/festivals/2027/ekadashi/) shares only 23 of 25 dates. It includes January 19 and March 3 where our unmatched dates are January 18 and July 29. It lists both March 3 and 4. Do not silently combine lists. Treat [Srirangam temple events](https://srirangaminfo.com/Srirangam-Vaikunda-Ekadasi.php) separately.
 
+## Yearly festivals
+
+`packages/core/src/festivals.ts` finds ten festivals in any year. A day file matches them by id, so no festival is tied to a typed date. The lunar month is named by the rasi of the Sun at its opening new moon, and an extra month is skipped.
+
+| Festival            | Rule                                                               | Checked against                                                                                |
+| ------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Thai Poosam         | Poosam at sunrise, beside the full moon of Thai                    | Government holidays 2022 to 2027, all six                                                      |
+| Mahashivaratri      | Waning Chaturdasi at midnight, before the Maasi new moon           | ePanchang 2026 to 2050, all 25                                                                 |
+| Panguni Uthiram     | Uthiram at sunrise, beside the full moon of Panguni                | Palani 2022 and 2023, published calendars 2026 to 2028                                         |
+| Krishna Jayanthi    | Waning Ashtami at dusk, after the Aadi new moon                    | Government holidays 2022 to 2027, all six                                                      |
+| Vinayagar Chaturthi | Waxing Chaturthi at midday, after the Aavani new moon              | Government holidays 2022 to 2027, five of six, and ePanchang 2026 to 2050, all 25              |
+| Ayudha Pooja        | Waxing Navami in the afternoon, after the Purattasi new moon       | Government holidays 2022 to 2027, all six                                                      |
+| Vijayadasami        | The day after Ayudha Pooja                                         | Government holidays 2022 to 2027, all six                                                      |
+| Deepavali           | Waning Chaturdasi at sunrise, before the Aippasi new moon          | Government holidays 2022 to 2027, all six, and ePanchang 2026 to 2050, all 25                  |
+| Karthigai Deepam    | Karthigai half an hour after sunset, beside that month's full moon | The lamp at Tiruvannamalai in 2022, 2023, 2025 and 2026, published calendars for 2027 and 2028 |
+| Vaikunta Ekadasi    | The waxing Ekadasi of Margazhi                                     | Published calendars for 2027 (none) and 2028 (two)                                             |
+
+Three points need a person:
+
+- **Vinayagar Chaturthi 2023:** the government first named 17 September and then the 18th. The thithi and ePanchang give the 19th. The rule keeps the 19th.
+- **Ayudha Pooja 2028:** published calendars are split between 26 and 27 September. The rule gives the 26th. The government order for 2028 will settle it.
+- **Thai Poosam and Krishna Jayanthi:** ePanchang looks at sunrise only and differs from the government in some years (Thai Poosam 2024 and 2027, Krishna Jayanthi 2023). The government's date wins.
+
+Sources: the Tamil Nadu public holiday orders for [2024](https://www.tn.gov.in/sites/default/files/public_e_692_2023.pdf), [2025](https://cdnbbsr.s3waas.gov.in/s3b5f1e8fb36cd7fbeb7988e8639ac79e9/uploads/2025/01/2025010235.pdf) and [2026](https://www.tn.gov.in/sites/default/files/public_e_708_2025.pdf), Gazette Extraordinary 437 for 2027, and the year pages of [ePanchang](https://www.epanchang.com/deepavali-2028).
+
 ## Further calculation work
 
 The core exposes birth placements, rising longitude and [D9 divisions](https://lotusastro.com/learn/how-to-calculate-navamsa-chart) using the existing sidereal model and mean nodes. The [starting dasa balance](https://tarashastra.com/learn/birth-nakshatra-vimshottari-dasha) comes from the fraction of the birth star remaining. Each [subperiod](https://antardasha.com/calculators/vedic-dasha/) uses the next lord's weight divided by 120, starting with the major lord. Results span nine major periods from the start of the birth period. Negative years precede birth. An edition must define year length before showing civil dates. Review ascendant accuracy near polar latitudes and sign boundaries before publication.

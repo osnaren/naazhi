@@ -132,11 +132,32 @@ export function buildDailyFactGraph(
   };
 }
 
-/** Verify no accidental personal identifiers entered a Fact Graph before any Tier 1/2 prompt. */
+const PERSONAL_KEYS = new Set(
+  [
+    'birthDate',
+    'birthTime',
+    'birthPlace',
+    'personName',
+    'email',
+    'phone',
+    'latitude',
+    'longitude',
+  ].map((key) => key.toLowerCase()),
+);
+
+/**
+ * Verify no personal field entered a Fact Graph, at any depth, before any Tier 1/2 prompt.
+ * It reads field names only. It cannot tell whether the reader typed a name into the question.
+ */
 export function assertNoPii(graph: NaazhiFactGraph): void {
-  const forbidden = ['birthDate', 'birthTime', 'personName', 'email', 'phone'];
-  const keys = Object.keys(graph as unknown as Record<string, unknown>);
-  for (const key of forbidden) {
-    if (keys.includes(key)) throw new Error(`PII key "${key}" is forbidden in NaazhiFactGraph`);
-  }
+  const visit = (value: unknown): void => {
+    if (value === null || typeof value !== 'object') return;
+    for (const [key, child] of Object.entries(value)) {
+      if (!Array.isArray(value) && PERSONAL_KEYS.has(key.toLowerCase())) {
+        throw new Error(`PII key "${key}" is forbidden in NaazhiFactGraph`);
+      }
+      visit(child);
+    }
+  };
+  visit(graph);
 }

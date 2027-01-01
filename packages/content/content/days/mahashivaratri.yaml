@@ -1,6 +1,6 @@
-id: mahashivaratri-2027
+id: mahashivaratri
 match:
-  date: '2027-03-06'
+  observance: mahashivaratri
 priority: 44
 title: { en: Mahashivaratri, ta: மகாசிவராத்திரி }
 greeting: { en: 'The great night of stillness and four watches', ta: 'மகாசிவராத்திரி நல்வாழ்த்துக்கள்' }
@@ -13,4 +13,4 @@ river:
   lamps: 72
 sound: temple
 review: confirmed
-source: '2027 Maasi Chaturdasi night computed by local ephemeris.'
+source: 'Rule: waning Chaturdasi at midnight before the Maasi new moon. Checked against ePanchang to 2050.'

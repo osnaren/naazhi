@@ -68,6 +68,7 @@ ayanamsas
 Ayanāṁśa
 Ayilyam
 AYTHAM
+ayudha
 Ayush
 Ayushman
 bakthi
@@ -315,6 +316,7 @@ Kumbakonam's
 Kumbam
 Kumbha
 Kumkum
+kumkumam
 Kungumam
 Kural
 KURALS
@@ -378,6 +380,7 @@ MURUGAN
 Murugan's
 Murugen
 Muruggan
+murukku
 Muthukumaraswamy
 NAAL
 naalai
@@ -458,6 +461,7 @@ Pakshi
 pakthi
 Pakṣi
 palan
+palani
 Pambu
 PANAI
 Panbudaimai
@@ -572,6 +576,7 @@ Sangraha
 Sani
 Sankranti
 Sapthami
+saraswathi
 Sarvadhari
 Sarvajith
 Sarvari
@@ -582,6 +587,7 @@ Saumya
 Savana
 Savitar
 Saṁvatsara
+seedai
 Selva
 selvi
 Sevvai
@@ -613,6 +619,7 @@ Somniorum
 SOOLAM
 Soorasamharam
 Soram
+sorga
 Spumans
 Sravana
 Srimukha
@@ -726,6 +733,7 @@ Uttara
 Uttarayanam
 Uttarāyaṇam
 VAARAM
+vaasal
 Vaazhthu
 Vaazhthukkal
 vadyam
@@ -735,6 +743,7 @@ vaiduryam
 Vaidyanathar
 Vaigarai
 Vaikasi
+vaikunta
 Vaisakha
 Vaitheeswaran
 Vajram

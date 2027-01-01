@@ -8,7 +8,8 @@ description: Add or change a festival, fast, wedding day or any special day in N
 A special day is one YAML file in `packages/content/content/days`. The fields and an example are in that
 folder's `README.md`. Never add a condition for a day in a component.
 
-1. **Find when it falls.** Prefer a rule (a thithi, a Tamil month and day) over a list of dates. If the rule is
+1. **Find when it falls.** Prefer a rule (a thithi, a Tamil month and day, a festival id from
+   `packages/core/src/festivals.ts`) over a list of dates. If the rule is
    not certain, use dates with a source and say so in the pull request. Do not change how a date is calculated;
    that belongs to `packages/core`.
 2. **Choose what changes.** Name, one short line in Tamil and English, pigment, picture, light, sound. Leave

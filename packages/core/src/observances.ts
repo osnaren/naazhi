@@ -87,23 +87,47 @@ const KARI_NAAL_BY_MONTH: readonly (readonly number[])[] = [
   [6, 15, 19], // Panguni
 ];
 
+/**
+ * Whether a full or new moon thithi (0-based index of 30) belongs to this day.
+ *
+ * It is the first day that has the thithi at sunrise. A short thithi can begin after one sunrise
+ * and end before the next, and then it belongs to the day it ran through, so no month loses one.
+ */
+export function isMoonDay(
+  target: number,
+  yesterday: number | null,
+  today: number,
+  tomorrow: number,
+): boolean {
+  if (today === target) return yesterday !== target;
+  const before = (target + 29) % 30;
+  return today === before && tomorrow !== before && tomorrow !== target;
+}
+
 export function detectSpecialObservances(
   evening: ReturnType<typeof pradoshamEvening>,
   monthly: readonly SpecialObservance[],
-  thithiIndex: number,
+  thithiAtSunrise: {
+    readonly yesterday: () => number | null;
+    readonly today: number;
+    readonly tomorrow: number;
+  },
   starIndex: number,
   tamilMonthIndex: number,
   tamilDay: number,
 ): readonly SpecialObservance[] {
   const list: SpecialObservance[] = [];
-  if (thithiIndex === 14) {
+  const { today, tomorrow } = thithiAtSunrise;
+  const onMoonDay = (target: number) =>
+    isMoonDay(target, today === target ? thithiAtSunrise.yesterday() : null, today, tomorrow);
+  if (onMoonDay(14)) {
     list.push({
       id: 'pournami',
       name: { en: 'Pournami (Full Moon)', ta: 'பௌர்ணமி' },
       kind: 'vratham',
     });
   }
-  if (thithiIndex === 29) {
+  if (onMoonDay(29)) {
     list.push({
       id: 'amavasai',
       name: { en: 'Amavasai (New Moon)', ta: 'அமாவாசை' },

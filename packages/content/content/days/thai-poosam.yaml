@@ -1,6 +1,6 @@
-id: thai-poosam-2027
+id: thai-poosam
 match:
-  date: '2027-01-22'
+  observance: thai-poosam
 priority: 42
 title: { en: Thai Poosam, ta: தைப்பூசம் }
 greeting: { en: 'Vel Vel Muruga · Thai Poosam', ta: 'தைப்பூசத் திருநாள் நல்வாழ்த்துக்கள்!' }
@@ -14,4 +14,4 @@ river:
   lamps: 54
 sound: hamsadhwani
 review: confirmed
-source: '2027 Thai Pournami + Poosam star conjunction computed by local ephemeris.'
+source: 'Rule: the Poosam star beside the full moon of Thai. Checked against the Tamil Nadu government holidays of 2022 to 2027.'

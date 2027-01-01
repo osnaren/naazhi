@@ -1,0 +1,17 @@
+id: vaikunta-ekadasi
+match:
+  observance: vaikunta-ekadasi
+priority: 43
+title: { en: Vaikunta Ekadasi, ta: வைகுண்ட ஏகாதசி }
+greeting: { en: 'The day the Sorga Vaasal opens', ta: 'சொர்க்கவாசல் திறக்கும் நாள்' }
+note:
+  en: 'The waxing Ekadasi of Margazhi, when Vishnu temples open the gate before dawn.'
+  ta: 'மார்கழி வளர்பிறை ஏகாதசி. பெருமாள் கோயில்களில் அதிகாலையில் வாசல் திறக்கும்.'
+paper: { ground: '#1E4F8A', ink: '#EEF6FF' }
+river:
+  mist: 0.45
+  drift: lotus
+  lamps: 72
+sound: temple
+review: needs-check
+source: 'Rule: waxing Ekadasi in the Tamil month of Margazhi. Checked against published Tamil calendars for 2027 and 2028.'
