@@ -1,0 +1,16 @@
+id: sashti
+match:
+  tamil: { month: aippasi }
+  observance: sashti
+priority: 36
+title: { en: Skanda Sashti, ta: கந்த சஷ்டி }
+greeting: { en: 'Vel Vel Muruga · Skanda Sashti', ta: 'கந்த சஷ்டித் திருநாள் நல்வாழ்த்துக்கள்' }
+note:
+  en: 'The sixth waxing lunar day of Aippasi celebrates Murugan and Soorasamharam across Tamil Nadu, Tiruchendur and the diaspora.'
+  ta: 'ஐப்பசி வளர்பிறை ஆறாம் திதி திருச்செந்தூர் உள்ளிட்ட முருகன் தலங்களில் கந்த சஷ்டியாகக் கொண்டாடப்படும் திருநாள்.'
+river:
+  mist: 0.35
+  drift: petals
+sound: hamsadhwani
+review: confirmed
+source: 'Sashti observance from the local panchangam engine.'

@@ -1,0 +1,16 @@
+id: mahashivaratri-2027
+match:
+  date: '2027-03-06'
+priority: 44
+title: { en: Mahashivaratri, ta: மகாசிவராத்திரி }
+greeting: { en: 'The great night of stillness and four watches', ta: 'மகாசிவராத்திரி நல்வாழ்த்துக்கள்' }
+note:
+  en: 'The fourteenth waning night of Maasi, spent awake across four temple watches (kaalam) in song, silence and lamplight.'
+  ta: 'மாசி மாதத் தேய்பிறை சதுர்த்தசி இரவு, நான்கு கால பூஜைகளுடன் கண் விழித்து இறைவனை வணங்கும் திருநாள்.'
+paper: { ground: '#2C3172', ink: '#F2ECFF' }
+river:
+  mist: 0.65
+  lamps: 72
+sound: temple
+review: confirmed
+source: '2027 Maasi Chaturdasi night computed by local ephemeris.'

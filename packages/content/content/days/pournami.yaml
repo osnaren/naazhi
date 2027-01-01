@@ -1,0 +1,16 @@
+id: pournami
+match:
+  observance: pournami
+priority: 18
+title: { en: Pournami, ta: பௌர்ணமி }
+greeting: { en: 'The Moon stands full tonight', ta: 'இன்று முழு நிலவு · பௌர்ணமி' }
+note:
+  en: 'The full Moon sits directly opposite the Sun. Many homes light an evening lamp or walk the Girivalam hill path at Tiruvannamalai.'
+  ta: 'சூரியனுக்கு நேர் எதிரே சந்திரன் முழு ஒளியுடன் நிற்கும் நாள். மாலையில் விளக்கேற்றி வழிபடுவது தமிழர் வழக்கம்.'
+river:
+  mist: 0.4
+  drift: lotus
+  lamps: 32
+sound: kalyani
+review: confirmed
+source: 'Pournami lunar observance from the local panchangam engine.'

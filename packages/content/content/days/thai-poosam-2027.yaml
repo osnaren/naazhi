@@ -1,0 +1,17 @@
+id: thai-poosam-2027
+match:
+  date: '2027-01-22'
+priority: 42
+title: { en: Thai Poosam, ta: தைப்பூசம் }
+greeting: { en: 'Vel Vel Muruga · Thai Poosam', ta: 'தைப்பூசத் திருநாள் நல்வாழ்த்துக்கள்!' }
+note:
+  en: 'When the full Moon of Thai meets the Poosam star, pilgrims carry kavadi and pal kudam to Murugan hills across Tamil Nadu, Singapore and Malaysia.'
+  ta: 'தை மாதப் பௌர்ணமியும் பூச நட்சத்திரமும் இணையும் முருகன் திருநாள். பழனி முதல் சிங்கப்பூர், மலேசியா வரை காவடியோடு கொண்டாடப்படும் விழா.'
+paper: { ground: '#E8A522', ink: '#291200' }
+river:
+  mist: 0.4
+  drift: petals
+  lamps: 54
+sound: hamsadhwani
+review: confirmed
+source: '2027 Thai Pournami + Poosam star conjunction computed by local ephemeris.'

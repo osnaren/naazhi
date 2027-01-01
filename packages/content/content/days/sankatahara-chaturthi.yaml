@@ -1,0 +1,16 @@
+id: sankatahara-chaturthi
+match:
+  observance: sankatahara-chaturthi
+priority: 18
+title: { en: Sankatahara Chaturthi, ta: சங்கடஹர சதுர்த்தி }
+greeting:
+  { en: 'An evening kept for Vinayagar and moonrise', ta: 'விநாயகப் பெருமானுக்குரிய சங்கடஹர சதுர்த்தி' }
+note:
+  en: 'Observed on the fourth waning lunar day each month, dedicated to Pillaiyar with evening prayers around moonrise.'
+  ta: 'ஒவ்வொரு தேய்பிறை சதுர்த்தி நாளிலும் மாலை சந்திர உதயத்தில் விநாயகரை வழிபடும் விரத நாள்.'
+river:
+  mist: 0.4
+  lamps: 26
+sound: hamsadhwani
+review: confirmed
+source: 'Sankatahara Chaturthi observance from the local panchangam engine.'

@@ -1,0 +1,15 @@
+id: pradosham
+match:
+  observance: pradosham
+priority: 22
+title: { en: Pradosham, ta: பிரதோஷம் }
+greeting: { en: 'Evening twilight kept for Shiva and Nandi', ta: 'மாலைப் பொழுதில் பிரதோஷ வழிபாடு' }
+note:
+  en: 'Observed on the thirteenth lunar day during the twilight hour around sunset, marked by temple bells and Nandi worship.'
+  ta: 'திரயோதசி திதியின் மாலை சந்தியா வேளையில் நந்தி மற்றும் சிவபெருமானை வழிபடும் புனித நேரம்.'
+river:
+  mist: 0.5
+  lamps: 36
+sound: temple
+review: confirmed
+source: 'Pradosham evening overlap rule from the local panchangam engine.'

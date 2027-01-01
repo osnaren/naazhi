@@ -1,0 +1,15 @@
+id: margazhi-dawn
+match:
+  tamil: { month: margazhi, day: 1 }
+priority: 25
+title: { en: Margazhi Begins, ta: மார்கழி முதல் நாள் }
+greeting: { en: 'Dawn mist, kolam and Tiruppavai begin', ta: 'மார்கழித் திங்கள் இனிதே தொடக்கம்' }
+note:
+  en: 'The first morning of Margazhi opens the cool mist season of pre-dawn kolams, Tiruppavai and Tiruvempavai songs echoing through Tamil streets.'
+  ta: 'அதிகாலைப் பனியும் பெரிய புள்ளிக் கோலங்களும் திருப்பாவை திருவெம்பாவை இசையும் நிறைந்த மார்கழி மாதத்தின் முதல் காலை.'
+river:
+  mist: 0.65
+  lamps: 28
+sound: mohanam
+review: confirmed
+source: 'Solar month of Margazhi from the Tamil calendar.'
