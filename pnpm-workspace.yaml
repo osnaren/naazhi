@@ -2,12 +2,13 @@ packages:
   - apps/*
   - packages/*
 
-overrides:
-  '@expo/fingerprint@0.22.0>minimatch': '11.0.10'
-
 onlyBuiltDependencies:
   - '@parcel/watcher'
   - '@swc/core'
+  - esbuild
+
+overrides:
+  '@expo/fingerprint@0.22.0>minimatch': 11.0.10
 
 registries:
   default: https://registry.npmjs.org/

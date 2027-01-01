@@ -5,17 +5,15 @@
     "slug": "naazhi",
     "version": "0.0.1",
     "android": {
-      "package": "app.naazhi.offline",
+      "package": "now.naazhi.app",
       "allowBackup": false,
       "blockedPermissions": [
-        "android.permission.INTERNET",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
-        "android.permission.SYSTEM_ALERT_WINDOW",
-        "android.permission.VIBRATE"
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ]
     },
-    "ios": { "bundleIdentifier": "app.naazhi.offline" },
+    "ios": { "bundleIdentifier": "now.naazhi.app" },
     "updates": { "enabled": false },
     "plugins": ["expo-secure-store"]
   }
