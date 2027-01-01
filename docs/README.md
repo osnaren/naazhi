@@ -26,6 +26,7 @@ changes and dated observations. They do not certify the current calendar.
 | [features/](features/)         | One doc per tool or feature: what it does and how it works              |
 | [guides/](guides/)             | Step-by-step how-tos for people working on the repo                     |
 | [prompts/](prompts/)           | Prompts for the paintings, and the folder for finished pictures         |
+| [audit/](audit/)               | Technical audits: is it ready to release, and what to fix first         |
 | [decisions/](decisions/)       | The decision log: what was decided, when and why                        |
 | [\_templates/](_templates/)    | Starting points for new docs                                            |
 
@@ -38,7 +39,8 @@ changes and dated observations. They do not certify the current calendar.
 - [Product requirements (PRD)](product/prd.md)
 - [Functional requirements (FRD)](product/frd.md)
 - [Delivery plan and first coding task](product/delivery-plan.md)
-- [Strategy](product/strategy.md): positioning, audience, tone, the four pillars
+- [Strategy](product/strategy.md): how many people Naazhi can reach, the promise, and what comes first _(proposed)_
+- [Growth plan](product/growth-plan.md): gaps, ranked tasks, channels, costs, income, law and name _(proposed)_
 - [Roadmap](product/roadmap.md): the phases, as also shown on `/roadmap`
 - [Cinematic storyline](product/cinematic-storyline.md): one day told in naazhigai _(proposed)_
 
@@ -56,7 +58,8 @@ changes and dated observations. They do not certify the current calendar.
 - [Yoga clock audit across printed editions](research/yoga-audit.md)
 - [வாசன், Tamil almanac methods and the Aippasi comparison](research/vasan.md)
 - [Calendar evidence, local dates and source review](research/calendar-evidence-2026-12.md)
-- [Market, distribution and naming](research/market-and-name-2026-12.md)
+- [Audience and reach](research/audience-and-reach-2027-01.md): how many people there are, what they use and why
+- [Market, distribution and naming](research/market-and-name-2026-12.md): the December snapshot
 - [Code-rendered media, hosting and costs](research/media-and-hosting-2026-12.md)
 - [Tamil traditions](research/tamil-traditions.md): navagraha layout, naazhigai, kolam, the square chart, crafts, sound, and what needs care
 - [Reference sites](research/reference-sites.md): what the studied 3D showcase sites actually do
@@ -84,6 +87,10 @@ changes and dated observations. They do not certify the current calendar.
 
 - [Name numerology](features/numerology.md)
 - [Planets and portraits](features/planets.md)
+
+**Audit**
+
+- [Technical audit, 2027-01](audit/README.md): the verdict, the blockers and a ranked fix list, with a review of each area
 
 **Guides**
 

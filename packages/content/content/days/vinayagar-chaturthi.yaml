@@ -1,6 +1,6 @@
-id: vinayagar-chaturthi-2027
+id: vinayagar-chaturthi
 match:
-  date: '2027-09-04'
+  observance: vinayagar-chaturthi
 priority: 42
 title: { en: Vinayagar Chaturthi, ta: விநாயகர் சதுர்த்தி }
 greeting: { en: 'Pillaiyar Chaturthi Vaazhthukkal!', ta: 'விநாயகர் சதுர்த்தி நல்வாழ்த்துக்கள்!' }
@@ -14,4 +14,4 @@ river:
   lamps: 44
 sound: hamsadhwani
 review: confirmed
-source: '2027 Aavani Sukla Chaturthi computed by local ephemeris.'
+source: 'Rule: waxing Chaturthi at midday after the Aavani new moon. Checked against the Tamil Nadu government holidays of 2022 and 2024 to 2027.'

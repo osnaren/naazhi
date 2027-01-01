@@ -1,4 +1,11 @@
-import { GRAHA_BY_NUMBER, GRAHA_IDS, LOCALES, NAKSHATRA_IDS, RASI_IDS } from '@naazhi/core';
+import {
+  GRAHA_BY_NUMBER,
+  GRAHA_IDS,
+  LOCALES,
+  NAKSHATRA_IDS,
+  NAKSHATRA_NAMES,
+  RASI_IDS,
+} from '@naazhi/core';
 import { describe, expect, it } from 'vitest';
 import {
   ELEMENT_LABEL,
@@ -113,5 +120,13 @@ describe('content completeness', () => {
   it('lists the roadmap phases in order', () => {
     expect(getPhases()).toBe(PHASES);
     expect(PHASES.map((p) => p.n)).toEqual(PHASES.map((_, i) => i + 1));
+  });
+});
+
+describe('star names', () => {
+  it('are the same here and in the daily reading', () => {
+    expect(Object.fromEntries(NAKSHATRAS.map((star) => [star.id, star.name]))).toEqual(
+      NAKSHATRA_NAMES,
+    );
   });
 });

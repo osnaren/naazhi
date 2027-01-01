@@ -1,6 +1,6 @@
-id: deepavali-2027
+id: deepavali
 match:
-  date: '2027-10-29'
+  observance: deepavali
 priority: 48
 title: { en: Deepavali, ta: தீபாவளி }
 greeting: { en: 'Iniya Deepavali Vaazhthukkal!', ta: 'இனிய தீபாவளி நல்வாழ்த்துக்கள்!' }
@@ -14,4 +14,4 @@ river:
   lamps: 108
 sound: kalyani
 review: confirmed
-source: '2027 Aippasi Naraka Chaturdasi dawn rule computed by local ephemeris.'
+source: 'Rule: waning Chaturdasi at sunrise before the Aippasi new moon. Checked against the Tamil Nadu government holidays of 2022 to 2027 and ePanchang to 2050.'

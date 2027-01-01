@@ -28,7 +28,7 @@ targets, not measured results; the engine doesn't exist yet.
 
 - Test fixtures from NASA JPL Horizons for planet positions.
 - Day-by-day checks against published Tamil panchangams.
-- Both run in CI on every pull request.
+- Both run in `pnpm test`, before every merge.
 
 ## Packages it implies
 

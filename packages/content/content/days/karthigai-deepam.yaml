@@ -1,6 +1,6 @@
-id: karthigai-deepam-2027
+id: karthigai-deepam
 match:
-  date: '2027-12-13'
+  observance: karthigai-deepam
 priority: 46
 title: { en: Karthigai Deepam, ta: திருக்கார்த்திகை தீபம் }
 greeting:
@@ -15,4 +15,4 @@ river:
   lamps: 108
 sound: temple
 review: confirmed
-source: '2027 Karthigai Pournami + Karthigai star evening rule computed by local ephemeris.'
+source: 'Rule: the Karthigai star at dusk beside the full moon of Karthigai. Checked against the lamp at Tiruvannamalai in 2022, 2023, 2025 and 2026, and ePanchang to 2028.'

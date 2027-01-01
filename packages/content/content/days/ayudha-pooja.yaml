@@ -1,0 +1,17 @@
+id: ayudha-pooja
+match:
+  observance: ayudha-pooja
+priority: 43
+title: { en: Ayudha Pooja, ta: ஆயுத பூஜை }
+greeting: { en: 'Ayudha Pooja Vaazhthukkal!', ta: 'ஆயுத பூஜை நல்வாழ்த்துக்கள்!' }
+note:
+  en: 'Tools, books and vehicles are cleaned and given a day of rest. Homes honour Saraswathi too.'
+  ta: 'கருவிகள், புத்தகங்கள், வண்டிகளைச் சுத்தம் செய்து வணங்கும் நாள். சரஸ்வதி பூஜையும் இன்றே.'
+paper: { ground: '#8A3A1E', ink: '#FFF1DC' }
+river:
+  mist: 0.45
+  drift: petals
+  lamps: 54
+sound: kalyani
+review: needs-check
+source: 'Rule: the ninth day of Navaratri, with waxing Navami in the afternoon. Checked against the Tamil Nadu government holidays of 2022 to 2027. Calendars differ for 2028 (26 or 27 September).'

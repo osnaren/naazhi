@@ -26,13 +26,13 @@ pnpm dev                                  # http://localhost:3000
 | `pnpm build`                                                 | Production build of every package and the site      |
 | `pnpm --filter @naazhi/web start`                            | Serve the production build                          |
 | `pnpm lint` / `pnpm typecheck` / `pnpm test`                 | ESLint, strict TypeScript, Vitest                   |
-| `pnpm format` / `pnpm format:check`                          | Prettier (CI runs the check)                        |
+| `pnpm format` / `pnpm format:check`                          | Prettier (`pnpm check` runs the check)              |
 | `pnpm content:check`                                         | Validate content files without writing              |
 | `pnpm --filter @naazhi/web exec playwright install chromium` | Once, before the browser tests                      |
 | `pnpm build && pnpm test:e2e`                                | Playwright smoke tests against the production build |
 
-CI (`.github/workflows/ci.yml`) runs, in order: install, `format:check`, `lint`, `typecheck`, `test`,
-`build`, then the Playwright tests. Run the same before pushing.
+No tests run on GitHub, by choice, so no credits are spent on them. Before merging, run `pnpm check` and then
+`pnpm test:e2e` on your own computer. `pnpm check` alone is not enough: it skips the browser tests.
 
 ## Environment variables
 
@@ -52,7 +52,8 @@ No secrets are needed to run the site locally.
 - `main` is production; `develop` is where work lands. Branch from `develop`, open pull requests into
   `develop`, and merge with a merge commit, never a squash.
 - The Vercel project is linked to the GitHub repository. `main` deploys to production and `develop` to a
-  fixed preview address; every other push gets its own preview, which needs a Vercel sign-in to open.
+  fixed preview address; every other push gets its own preview. Anyone with the address can open one until protection is
+  turned on in the hosting project's settings.
   Production updates only once `develop` is merged into `main`.
 - `archive/html-calculator` holds the original three-file app. Pointing GitHub Pages at it is a repository
   setting that still needs to be checked.
