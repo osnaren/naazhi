@@ -26,6 +26,7 @@ changes and dated observations. They do not certify the current calendar.
 | [features/](features/)         | One doc per tool or feature: what it does and how it works              |
 | [guides/](guides/)             | Step-by-step how-tos for people working on the repo                     |
 | [prompts/](prompts/)           | Prompts for the paintings, and the folder for finished pictures         |
+| [audit/](audit/)               | Technical audits: is it ready to release, and what to fix first         |
 | [decisions/](decisions/)       | The decision log: what was decided, when and why                        |
 | [\_templates/](_templates/)    | Starting points for new docs                                            |
 
@@ -84,6 +85,10 @@ changes and dated observations. They do not certify the current calendar.
 
 - [Name numerology](features/numerology.md)
 - [Planets and portraits](features/planets.md)
+
+**Audit**
+
+- [Technical audit, 2027-01](audit/README.md): the verdict, the blockers and a ranked fix list, with a review of each area
 
 **Guides**
 
