@@ -23,25 +23,40 @@ async function keepPage(path, cache) {
 
 async function install() {
   const [kept, sheets] = await Promise.all([caches.open(FILES), caches.open(PAGES)]);
-  const wanted = [...manifest.first, ...fixed];
-  const work = [
-    ...wanted.map((path) => async () => {
-      // A file that an earlier release brought is the same file.
-      if (files.has(path) && (await kept.match(path))) return;
-      const response = await fetch(path, { credentials: 'omit' });
+  const asked = new Set();
+  /** Keeps a file, and the fonts that a style names. */
+  async function keepFile(path) {
+    if (asked.has(path)) return;
+    asked.add(path);
+    // A file that an earlier release brought is the same file.
+    let response = files.has(path) ? await kept.match(path) : undefined;
+    if (!response) {
+      response = await fetch(path, { credentials: 'omit' });
       if (!response.ok) throw new Error('File cannot be kept: ' + path);
-      await kept.put(path, response);
-    }),
-    ...manifest.home.map((path) => () => keepPage(path, sheets)),
-  ];
-  const take = async () => {
-    for (let job = work.pop(); job; job = work.pop()) await job();
-  };
-  // A few at a time, so the page being read is not slowed down.
-  const done = await Promise.allSettled(Array.from({ length: 4 }, take));
-  if (done.some((result) => result.status === 'rejected')) {
+      await kept.put(path, response.clone());
+    }
+    if (!path.endsWith('.css')) return;
+    for (const [, name] of (await response.text()).matchAll(/url\(["']?([^"')]+\.woff2)/g)) {
+      const font = new URL(name, new URL(path, self.location)).pathname;
+      if (files.has(font)) await keepFile(font);
+    }
+  }
+  try {
+    for (const path of fixed) await keepFile(path);
+    for (const path of manifest.home) {
+      await keepPage(path, sheets);
+      const html = await (await sheets.match(path)).text();
+      const found = new Set(html.match(/\/_next\/static\/[\w./~-]+/g));
+      const work = [...found].filter((file) => files.has(file));
+      const take = async () => {
+        for (let file = work.pop(); file; file = work.pop()) await keepFile(file);
+      };
+      // A few at a time, so the page being read is not slowed down.
+      await Promise.all(Array.from({ length: 4 }, take));
+    }
+  } catch (error) {
     await caches.delete(PAGES);
-    throw new Error('Incomplete offline installation');
+    throw error;
   }
 }
 self.addEventListener('install', (event) => event.waitUntil(install()));
@@ -123,7 +138,7 @@ self.addEventListener('fetch', (event) => {
     );
   } else if (/^\/(art|portraits)\/[a-z0-9-]+\.webp$/.test(path) && !url.search) {
     event.respondWith(once(request, path, PICTURES));
-  } else if ((files.has(path) || fixed.has(path)) && !url.search) {
+  } else if (files.has(path) || (fixed.has(path) && !url.search)) {
     event.respondWith(once(request, path, FILES));
   }
 });
