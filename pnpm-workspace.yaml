@@ -8,7 +8,7 @@ onlyBuiltDependencies:
   - esbuild
 
 overrides:
-  '@expo/fingerprint@0.22.0>minimatch': 11.0.10
+  '@expo/fingerprint@0.22.0>minimatch': 11.0.25
 
 registries:
   default: https://registry.npmjs.org/
