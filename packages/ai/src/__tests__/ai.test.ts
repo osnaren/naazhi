@@ -120,6 +120,18 @@ describe('@naazhi/ai answers', () => {
     if (answer.kind === 'answer') expect(answer.response.text).toContain('18 January 2027');
   });
 
+  it.each([
+    ['When is Deepavali?', '2027-10-28'],
+    ['Diwali 2028', '2028-10-17'],
+    ['good time for Vinayagar Chaturthi', '2027-09-04'],
+    ['ஆயுத பூஜை எப்போது?', '2027-10-08'],
+    ['தைப்பூசம்', '2027-01-22'],
+    ['when is vaikunta ekadasi', '2028-01-08'],
+    ['Karthigai Deepam date', '2027-12-11'],
+  ])('gives the date of a festival: %s', (question, date) => {
+    expect(ask(question)).toMatchObject({ kind: 'answer', date });
+  });
+
   it('answers only what was asked', () => {
     const answer = ask('Tomorrow Coimbatore nalla neram');
     expect(answer).toMatchObject({ kind: 'answer', date: '2027-01-06' });

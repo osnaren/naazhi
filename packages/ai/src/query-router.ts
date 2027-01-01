@@ -18,7 +18,30 @@ export type CalendarIntent =
   /** Nothing in the question is about the calendar. Say so instead of answering for today. */
   | 'unknown';
 
-export type ObservanceQueryId = 'ekadasi' | 'pradosham' | 'amavasai' | 'pournami';
+// cspell:disable
+/** Festivals kept once a year, and how people write them. Each comes before the fast it shares a name with. */
+const FESTIVALS = [
+  ['vaikunta-ekadasi', /vaikun[dt]h?a\s*ekadas[h]?i|sorga\s*vaasal|வைகுண்ட\s*ஏகாதசி|சொர்க்க\s*வாசல்/],
+  ['mahashivaratri', /shivar[ai]a?t?h?ri|sivarat?h?ri|சிவராத்திரி/],
+  ['krishna-jayanthi', /krishna\s*jaya?nth?i|gokulashtami|janmashtami|கிருஷ்ண\s*ஜெயந்தி|கோகுலாஷ்டமி/],
+  [
+    'vinayagar-chaturthi',
+    /(?:vinaya[gk]a[r]?|pillaiyar|ganesh?a?)\s*cha[tv]h?urth?i|(?:விநாயகர்|பிள்ளையார்)\s*சதுர்த்தி/,
+  ],
+  ['ayudha-pooja', /(?:ayudha|ayutha|saraswath?i)\s*p(?:oo|u)ja|(?:ஆயுத|சரஸ்வதி)\s*பூஜை/],
+  ['vijayadasami', /vijaya\s*da[s]h?ami|dussehra|விஜயதசமி/],
+  ['deepavali', /d(?:ee|i)pavali|diwali|தீபாவளி/],
+  ['thai-poosam', /thai\s*p(?:oo|u)sam|தைப்\s*பூச/],
+  ['panguni-uthiram', /panguni\s*uth?iram|பங்குனி\s*உத்திர/],
+  ['karthigai-deepam', /karth?i[gk]ai\s*deepam|maha\s*deepam|கார்த்திகை\s*தீப/],
+] as const;
+// cspell:enable
+
+export type FestivalQueryId = (typeof FESTIVALS)[number][0];
+export type ObservanceQueryId = 'ekadasi' | 'pradosham' | 'amavasai' | 'pournami' | FestivalQueryId;
+
+export const isFestivalQuery = (id: ObservanceQueryId): id is FestivalQueryId =>
+  FESTIVALS.some(([festival]) => festival === id);
 
 export interface RoutedQuery {
   readonly intent: CalendarIntent;
@@ -32,7 +55,7 @@ export interface RoutedQuery {
   readonly explicitDate: string | null;
   /** The question names a date that does not exist, such as 30 February. */
   readonly invalidDate: boolean;
-  /** Named observance if the user asked "next Ekadasi / Pradosham / Amavasai / Pournami". */
+  /** The fast, moon day or festival the question asks the date of. */
   readonly observanceId: ObservanceQueryId | null;
   /** Deep-link route on naazhi.now corresponding to this intent. */
   readonly route: string;
@@ -211,19 +234,26 @@ export function routeCalendarQuery(
   const q = input.trim().toLowerCase();
   const locale: Locale = TAMIL.test(q) ? 'ta' : defaultLocale;
 
+  const [festival, festivalWords] = FESTIVALS.find(([, pattern]) => pattern.test(q)) ?? [null, ''];
+
   const cityId = CITY_PATTERNS.find(({ at }) => at.test(q))?.id ?? null;
-  const unknownPlace = cityId ? null : findUnknownPlace(q);
+  // In "good time for Deepavali" the festival is not a place.
+  const unknownPlace = cityId ? null : findUnknownPlace(q.replace(festivalWords, ' '));
 
   const written = readDate(q, today);
-  const explicitDate = written ?? null;
+  // "Deepavali 2028" asks for the one in that year, which is searched for from its first day.
+  const year = festival && written === undefined ? /\b20\d\d\b/.exec(q)?.[0] : undefined;
+  const explicitDate = written ?? (year ? `${year}-01-01` : null);
   const invalidDate = written === null;
   let dayOffset = 0;
   if (/day after tomorrow|naalai\s*marunaal|நாளை\s*மறுநாள்|நாளை\s*மறுதினம்/.test(q)) dayOffset = 2;
   else if (/tomorrow|naalai|nalai|நாளை/.test(q)) dayOffset = 1;
   else if (/yesterday|netru|nethu|நேற்று/.test(q)) dayOffset = -1;
 
-  let observanceId: RoutedQuery['observanceId'] = null;
-  if (/ekadasi|ekadashi|ஏகாதசி/.test(q)) observanceId = 'ekadasi';
+  let observanceId: RoutedQuery['observanceId'] = festival;
+  if (festival) {
+    // A festival's own name wins over the fast or the moon day inside it.
+  } else if (/ekadasi|ekadashi|ஏகாதசி/.test(q)) observanceId = 'ekadasi';
   else if (/pradosham|pradosh|பிரதோஷ/.test(q)) observanceId = 'pradosham';
   else if (/amavasai|amavasya|new moon|அமாவாசை/.test(q)) observanceId = 'amavasai';
   else if (/pournami|purnima|full moon|பௌர்ணமி|பவுர்ணமி/.test(q)) observanceId = 'pournami';

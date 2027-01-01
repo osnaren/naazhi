@@ -5,14 +5,20 @@ import {
   addDays,
   computeDailyPanchangam,
   localDay,
+  nextFestival,
   type Locale,
   type ObservatoryCity,
 } from '@naazhi/core';
 import { buildDailyFactGraph, type DailyFactGraph } from './fact-graph';
 import { formatClock, type ExplainResponse } from './provider';
-import { routeCalendarQuery, type ObservanceQueryId, type RoutedQuery } from './query-router';
+import {
+  isFestivalQuery,
+  routeCalendarQuery,
+  type ObservanceQueryId,
+  type RoutedQuery,
+} from './query-router';
 
-/** Every observance the router knows repeats within a lunar month. */
+/** The fasts and moon days the router knows all repeat within a lunar month. */
 const SEARCH_DAYS = 45;
 
 /** The first day, from `from` onwards, that holds an observance in a city. */
@@ -21,6 +27,7 @@ export function findNextObservance(
   from: string,
   city: ObservatoryCity,
 ): string | null {
+  if (isFestivalQuery(id)) return nextFestival(id, from, city);
   for (let ahead = 0; ahead <= SEARCH_DAYS; ahead++) {
     const date = addDays(from, ahead);
     const day = computeDailyPanchangam(date, city.coords, undefined, city.timeZone);
