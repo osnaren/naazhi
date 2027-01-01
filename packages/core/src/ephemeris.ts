@@ -1044,7 +1044,14 @@ export function computeDailyPanchangam(
       coords,
       thithiIndexAt,
     ),
-    tIdx,
+    {
+      yesterday: () => {
+        const prior = solarEvents(addDays(civilDate, -1), coords, timeZone);
+        return prior ? thithiIndexAt(+prior.sunrise) : null;
+      },
+      today: tIdx,
+      tomorrow: thithiIndexAt(endMs),
+    },
     sIdx,
     sunRasiIdx,
     tamilDay,
