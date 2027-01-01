@@ -215,7 +215,7 @@
     "gulikai": "Gulikai",
     "calendarMethod": "Way of reckoning",
     "drikMethod": "Thirukanitham",
-    "vakyaMethod": "Vakya · solar",
+    "vakyaMethod": "Vakya",
     "vakyaTitle": "Vakya · Sringeri Tamil calendar",
     "vakyaScope": "This Vakya view only covers Chennai. Choose Chennai or return to Thirukanitham.",
     "referenceChanged": "This link used an earlier source. Check the current edition and date.",
@@ -233,7 +233,7 @@
     "chandrashtamam": "Chandrashtamam",
     "liveLagnam": "Lagnam at sunrise",
     "howComputed": "How this is worked out",
-    "howComputedBody": "Naazhi uses Astronomy Engine locally for Sun and Moon positions and applies the Lahiri offset. It divides local daylight into eight equal parts for Rahu Kalam, Yamagandam, Gulikai and daytime Gowri Panchangam.",
+    "howComputedBody": "The places of the Sun and Moon are worked out on your own phone. The time from sunrise to sunset in your city is cut into eight equal parts, and those parts give Rahu Kalam, Yamagandam, Gulikai and the day half of the Gowri panchangam.",
     "tabs": {
       "panchangam": "Everything",
       "sheet": "Picture",
@@ -242,7 +242,7 @@
     "prevDay": "Previous day",
     "todayBtn": "Today",
     "nextDay": "Next day",
-    "gowriMethod": "Day and night are each cut into eight equal parts using the standard Tamil Gowri weekday sequence; regional printed editions may differ.",
+    "gowriMethod": "Day and night are each cut into eight equal parts. The gold ones are good. Printed calendars may differ.",
     "gowriDay": "Day",
     "gowriNight": "Night",
     "chandraBalaTitle": "The Moon and each rasi today",
@@ -252,15 +252,15 @@
     "faqTitle": "Questions people ask",
     "faqs": {
       "q1": "Why does Rahu Kalam differ slightly between Chennai, Singapore, and London?",
-      "a1": "Traditional Tamil panchangams divide the actual daylight between local sunrise and local sunset into eight equal parts. Because sunrise and day length vary by latitude and season, Rahu Kalam shifts by several minutes between cities.",
+      "a1": "Rahu Kalam is one of eight equal parts of the time between sunrise and sunset. The sun rises and sets at a different time in each city, so the part moves with it.",
       "q2": "Is Gulikai considered inauspicious like Rahu Kalam?",
-      "a2": "No — in Tamil tradition, Gulikai is actually valued for actions you want to repeat and grow (such as saving, buying gold, or paying down debt), whereas starting new debts is avoided during Gulikai.",
+      "a2": "No. What is begun in Gulikai is held to happen again. So people save money or buy gold in it, and avoid taking a loan or holding a funeral.",
       "q3": "What is the difference between Thirukanitham and Vakya Panchangam?",
-      "a3": "Thirukanitham computes planetary and lunar longitudes directly from astronomical equations (pioneered in Madras in 1869), while Vakya uses classical memorised verse tables. Transition times can differ slightly between the two traditions.",
+      "a3": "Thirukanitham works out where the Sun and Moon really are. Vakya follows old verses that hold the numbers by heart. The two can differ by a few minutes, and now and then by a day.",
       "q4": "What is Soolam and Parigaram?",
-      "a4": "Soolam names one cardinal direction per weekday traditionally avoided when setting out on a journey. When travel is necessary, tradition pairs each weekday with a simple symbolic parigaram (such as curd, milk, jaggery, or sesame oil)."
+      "a4": "Soolam is the direction to avoid setting out in on that weekday. If you must go, parigaram is a small thing to eat first, like curd or jaggery."
     },
-    "pending": "No verified table for this location",
+    "pending": "No verified table for this city yet",
     "dateLabel": "Date",
     "invalid": "Unsupported city, date or method. Return to Chennai today.",
     "revised": "Earlier revision unavailable. Recalculated with the current method.",
@@ -271,10 +271,9 @@
     "manual": "Select and copy the preview below.",
     "copied": "Copied",
     "exportFailed": "Image unavailable. Use the text preview.",
-    "loading": "Resolving local date…",
-    "pinned": "Pinned date",
+    "loading": "Opening the day…",
     "householdBasis": "Good times from the Tamil household weekday table (IST)",
-    "householdNote": "Nalla Neram and Gowri Nalla Neram follow the standard Tamil household weekday table in Indian Standard Time. Printed almanacs can differ.",
+    "householdNote": "Nalla Neram and Gowri Nalla Neram are in Indian time. Printed calendars may differ.",
     "views": "Show",
     "times": "The day’s times",
     "dayFacts": "About the day",
@@ -286,8 +285,20 @@
     "planetsNote": "At sunrise. The corner marked twice is the rising sign.",
     "gowriTitle": "Gowri panchangam",
     "weekdayNote": "For a plain day from 6 to 6. The small word is the direction to avoid. Your own times move with the sun.",
-    "basis": "Local daylight · eighth {n}/8",
-    "sourceNote": "Rahu Kalam uses local daylight eighths (Thirukanitham). Seconds are dropped. In India, both good-time rows follow the standard Tamil household weekday table in IST; regional printed editions and Vakya calendars can differ by several minutes."
+    "sourceNote": "In India, Nalla Neram and Gowri Nalla Neram come from the weekday table that Tamil homes use. A printed calendar may differ by a few minutes.",
+    "metaTitle": "Today's Tamil panchangam: thithi, star, Rahu Kalam",
+    "metaDescription": "The whole Tamil panchangam for any day: Nalla Neram, Rahu Kalam, thithi, nakshatram, Gowri panchangam and where the planets are, for your own city.",
+    "jump": "Parts of the day",
+    "jumps": {
+      "times": "Times",
+      "limbs": "Five limbs",
+      "facts": "The day",
+      "planets": "Planets",
+      "gowri": "Gowri",
+      "rasis": "Rasis",
+      "week": "Rahu by weekday"
+    },
+    "sourcesLink": "Where this comes from"
   },
   "calendarPage": {
     "title": "Calendar",
@@ -533,42 +544,6 @@
     "rahuTag": "Rahu Kalam",
     "yamaTag": "Yamagandam",
     "gulikaiTag": "Kuligai"
-  },
-  "sourcesPage": {
-    "title": "Sources, Methods & Corrections",
-    "lead": "Every time and longitude on naazhi.now names the rule that produced it. Astronomy, regional conventions and recorded tradition are always kept distinct.",
-    "astronomyTitle": "Astronomical engine",
-    "astronomyBody": "Planetary longitudes, sunrise, sunset, lunar phases and eclipses are calculated locally in your browser using the MIT-licensed Astronomy Engine with a mean Lahiri ayanamsa offset. Zero remote servers are called.",
-    "traditionTitle": "Thirukanitham & Vakya traditions",
-    "traditionBody": "Daily Rahu Kalam, Yamagandam, Gulikai and Gowri segments divide true local daylight between sunrise and sunset into eight equal parts. Household Nalla Neram tables follow standard Tamil weekday conventions; printed regional almanacs (Pambu, Sringeri, Arcot, Kanchi) can differ by several minutes.",
-    "dasaTitle": "Vimshottari Dasa & Porutham",
-    "dasaBody": "Vimshottari Dasa computes remaining birth balance from the Moon's exact fraction within its 13°20′ nakshatra sector, with explicit year-length choice (365.25 solar, 365.2425 Gregorian or 360 Savana days). Classical Porutham cites the Kalaprakasika tradition transparently.",
-    "correctionTitle": "Spot a discrepancy?",
-    "correctionBody": "Record the city, civil date, tradition and printed edition name when reporting an issue on GitHub so we can verify against fixtures."
-  },
-  "privacyPage": {
-    "title": "Privacy & On-Device Design",
-    "lead": "Naazhi is built as a public cultural reference on naazhi.now. Your name, birth date, birth time and saved charts never leave your device.",
-    "noAccountsTitle": "No accounts, no ads, no tracking profiles",
-    "noAccountsBody": "Every daily calendar check, numerology calculation, Jathagam chart and 120-year Dasa table runs purely inside your browser or mobile app.",
-    "encryptionTitle": "Local encrypted birth vault",
-    "encryptionBody": "When you explicitly save a birth chart on this device, web browsers encrypt it with a non-extractable Web Crypto AES-256-GCM key in IndexedDB, and mobile apps store it inside iOS Keychain / Android Keystore via Expo SecureStore. Nothing is ever placed in shareable URLs without your action.",
-    "aiTitle": "Future Local-AI commitment",
-    "aiBody": "Planned bilingual AI study helpers (`@naazhi/ai`) are architected for on-device local models (WebGPU / CoreML / ExecuTorch) grounded strictly in deterministic calculations — keeping personal family data completely private."
-  },
-  "quickAsk": {
-    "title": "Ask Naazhi",
-    "placeholder": "Ask in Tamil, Tanglish or English… e.g. \"Tomorrow Coimbatore nalla neram\"",
-    "examples": "Try asking",
-    "sample1": "Tomorrow Chennai Nalla Neram",
-    "sample2": "Next Ekadasi in Madurai",
-    "sample3": "120-year Vimshottari Dasa",
-    "sample4": "Today's pulli kolam",
-    "groundedBy": "Verified locally by @naazhi/core",
-    "localAiBadge": "On-device AI",
-    "openTarget": "Open {dest}",
-    "quickRooms": "Jump directly to a room",
-    "empty": "Type a city, timing, festival or tool in Tamil or English."
   },
   "toast": {
     "copied": "Copied to clipboard",
@@ -1020,5 +995,54 @@
       "padi-border": "Steps",
       "thoranam": "Mango leaves"
     }
+  },
+  "quickAsk": {
+    "title": "Ask Naazhi",
+    "about": "Look for a day, a fast, a star or a tool",
+    "placeholder": "Tomorrow, Ekadasi, Rohini…",
+    "examples": "Try these",
+    "sample1": "Nalla Neram tomorrow in Chennai",
+    "sample2": "Next Ekadasi",
+    "sample3": "15 February",
+    "sample4": "Marriage match",
+    "next": "The next days for {name}",
+    "looking": "Looking through the days…",
+    "noDate": "No date for it in the coming year yet.",
+    "nothing": "Nothing by that name yet. Try a day, a star or a town.",
+    "kinds": {
+      "tool": "tool",
+      "graha": "graha",
+      "rasi": "rasi",
+      "star": "star",
+      "number": "number",
+      "lesson": "lesson"
+    }
+  },
+  "sourcesPage": {
+    "title": "Where it all comes from",
+    "lead": "How each time and date here is found, and who we learnt it from.",
+    "astronomyTitle": "The sky",
+    "astronomyBody": "The places of the Sun, the Moon and the planets, sunrise, sunset and eclipses are worked out on your own phone, with a free and open program called Astronomy Engine. The rasis start from the point that the Government of India calendar uses, called Lahiri.",
+    "traditionTitle": "Rahu Kalam and the good times",
+    "traditionBody": "Rahu Kalam, Yamagandam and Gulikai are each one of eight equal parts of the day, from sunrise to sunset in your city. Nalla Neram and Gowri Nalla Neram come from the weekday table that Tamil homes use, as AstroTamil lists it. The names of the eight Gowri parts follow Astruza.",
+    "printTitle": "When your printed calendar says something else",
+    "printBody": "Printed calendars often give one fixed time for the whole of Tamil Nadu, while the sun rises at a different time in each town. So a few minutes of difference is normal. Some calendars follow the old Vakya verses and others follow Thirukanitham. Go by the one your family trusts.",
+    "dasaTitle": "Dasa and porutham",
+    "dasaBody": "Dasa starts from how far the Moon had gone through the birth star. The ten poruthams follow the old book Kalaprakasika. Families and priests differ on some of them, so treat the result as the start of a talk, not the end.",
+    "correctionTitle": "Found a mistake?",
+    "correctionBody": "Tell us the city, the date and the name of the printed calendar you compared it with.",
+    "report": "Report it"
+  },
+  "privacyPage": {
+    "title": "What stays with you",
+    "lead": "The names and birth details you type here stay on this phone.",
+    "noAccountsTitle": "No account and no ads",
+    "noAccountsBody": "You never sign in. Every sum, from Rahu Kalam to a whole jathagam, is done on your own phone. We are never sent a name, a birth date or a birth place.",
+    "keptTitle": "Birth leaves you keep",
+    "keptBody": "When you choose to keep a birth leaf, it is locked with a key that stays in this browser. Nobody can open it from another phone, and we cannot either. Press the bin on the leaf to remove it. Clearing this browser removes every leaf for good, so write down what matters.",
+    "countTitle": "What we count",
+    "countBody": "We count visits with Vercel Web Analytics: which page was opened, from which country, and on what kind of phone or browser. It uses no cookies. What you type is never part of it, and visits to the name number page are not counted at all.",
+    "shareTitle": "When you share",
+    "shareBody": "A link to a day holds only the city and the date. A link to a name holds the name, because you chose to send it."
   }
 }

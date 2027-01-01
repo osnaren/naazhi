@@ -1,9 +1,11 @@
 import type { Locale } from '@naazhi/i18n';
 import { Container } from '@naazhi/ui';
+import { ArrowUpRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PageHeader } from '@/components/shared/page-header';
 import { SITE } from '@/config/site';
+import '@/features/tools/workbenches.css';
 import { breadcrumbs, JsonLd } from '@/lib/seo/json-ld';
 import { buildMetadata } from '@/lib/seo/metadata';
 
@@ -23,6 +25,7 @@ export default async function SourcesPage({ params }: Props) {
   const blocks = [
     [t('astronomyTitle'), t('astronomyBody')],
     [t('traditionTitle'), t('traditionBody')],
+    [t('printTitle'), t('printBody')],
     [t('dasaTitle'), t('dasaBody')],
     [t('correctionTitle'), t('correctionBody')],
   ] as const;
@@ -36,23 +39,17 @@ export default async function SourcesPage({ params }: Props) {
         ])}
       />
       <PageHeader title={t('title')} lead={t('lead')} locale={locale} />
-      <Container size="prose" className="space-y-10 pb-20">
+      <Container size="prose" className="space-y-9">
         {blocks.map(([title, body]) => (
-          <section key={title} className="space-y-2 border-t border-line pt-6">
+          <section key={title} className="space-y-2">
             <h2 className="font-display text-2xl text-ink">{title}</h2>
             <p className="text-lg leading-relaxed text-ink-soft">{body}</p>
           </section>
         ))}
-        <p className="text-sm text-ink-soft">
-          <a
-            href={`${SITE.repo}/issues`}
-            target="_blank"
-            rel="noreferrer"
-            className="font-semibold text-gold-bright underline underline-offset-4"
-          >
-            {SITE.repo}/issues
-          </a>
-        </p>
+        <a href={`${SITE.repo}/issues`} target="_blank" rel="noreferrer" className="tb-more">
+          {t('report')}
+          <ArrowUpRight className="size-4.5" aria-hidden />
+        </a>
       </Container>
     </>
   );

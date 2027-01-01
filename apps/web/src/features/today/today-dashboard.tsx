@@ -9,6 +9,7 @@ import {
 } from '@naazhi/core';
 import { pick, type Locale } from '@naazhi/i18n';
 import { Segmented } from '@naazhi/ui';
+import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { dayNames, getDay, quickPaper } from '@/features/paper/day';
@@ -140,7 +141,26 @@ export function TodayDashboard({
 
   const controls = (
     <div className="alm-controls">
+      <div className="alm-steps">
+        <button type="button" aria-label={t('prevDay')} onClick={() => step(-1)}>
+          <ChevronLeft className="size-7" aria-hidden />
+        </button>
+        <input
+          type="date"
+          aria-label={t('dateLabel')}
+          min="1900-01-01"
+          max="2100-12-31"
+          value={day}
+          onChange={(e) => {
+            if (e.target.value && e.target.validity.valid) update({ date: e.target.value });
+          }}
+        />
+        <button type="button" aria-label={t('nextDay')} onClick={() => step(1)}>
+          <ChevronRight className="size-7" aria-hidden />
+        </button>
+      </div>
       <label className="alm-city">
+        <MapPin className="size-5" aria-hidden />
         <span className="sr-only">{t('cityLabel')}</span>
         <select
           value={city.id}
@@ -157,35 +177,18 @@ export function TodayDashboard({
           ))}
         </select>
       </label>
-      <input
-        type="date"
-        aria-label={t('dateLabel')}
-        min="1900-01-01"
-        max="2100-12-31"
-        value={day}
-        onChange={(e) => {
-          if (e.target.value && e.target.validity.valid) update({ date: e.target.value });
-        }}
-      />
-      <div className="alm-steps">
-        <button type="button" onClick={() => step(-1)}>
-          {t('prevDay')}
+      {!isToday && (
+        <button
+          type="button"
+          className="alm-today"
+          onClick={() => {
+            feedback.play('tap');
+            update({ date: null });
+          }}
+        >
+          {t('todayBtn')}
         </button>
-        {!isToday && (
-          <button
-            type="button"
-            onClick={() => {
-              feedback.play('tap');
-              update({ date: null });
-            }}
-          >
-            {t('todayBtn')}
-          </button>
-        )}
-        <button type="button" onClick={() => step(1)}>
-          {t('nextDay')}
-        </button>
-      </div>
+      )}
     </div>
   );
   const methods = (

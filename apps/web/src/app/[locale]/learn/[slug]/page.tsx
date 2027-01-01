@@ -10,6 +10,7 @@ import { HandsOn } from '@/features/learn/hands-on';
 import { MarkRead } from '@/features/learn/lesson-reader';
 import '@/features/learn/lesson.css';
 import { Link } from '@/i18n/navigation';
+import '@/features/tools/workbenches.css';
 import { breadcrumbs, JsonLd, organization } from '@/lib/seo/json-ld';
 import { buildMetadata, localizedUrl } from '@/lib/seo/metadata';
 
@@ -125,7 +126,7 @@ export default async function LessonPage({ params }: Props) {
             <section>
               <h2 className="font-display">{t('faq')}</h2>
               {lesson.faq.map((f) => (
-                <details key={f.q.en}>
+                <details key={f.q.en} className="tb-fold tb-faq">
                   <summary>{pick(f.q, locale)}</summary>
                   <p>{pick(f.a, locale)}</p>
                 </details>

@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  DAYLIGHT_RULE,
   daylightKalams,
   VAARAM_INFO,
   WEEKDAY_SOOLAM,
@@ -9,9 +8,14 @@ import {
   type RasiId,
 } from '@naazhi/core';
 import { pick, type Locale, type Localized } from '@naazhi/i18n';
-import { SouthIndianChart, type ChartHouseData, type SouthIndianRasiId } from '@naazhi/ui';
+import {
+  Segmented,
+  SouthIndianChart,
+  type ChartHouseData,
+  type SouthIndianRasiId,
+} from '@naazhi/ui';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Day } from '@/features/paper/day';
 import { clockOf, dateWords, minutesIn, spanWords, timeWords } from '@/features/paper/words';
 import { Link } from '@/i18n/navigation';
@@ -20,16 +24,28 @@ import './almanac.css';
 /** Rahu Kalam and its two neighbours on a plain day of six to six, for the table everyone knows. */
 const PLAIN_WEEK = [0, 1, 2, 3, 4, 5, 6].map((weekday) => {
   const k = daylightKalams(new Date('2000-01-01T06:00Z'), new Date('2000-01-01T18:00Z'), weekday);
-  const span = (w: { start: Date; end: Date }) =>
-    `${clockOf(minutesIn(w.start, 'UTC'))} – ${clockOf(minutesIn(w.end, 'UTC'))}`;
+  // Whole hours drop their zeros, so three times fit beside each other on the smallest phone.
+  const clock = (at: Date) => clockOf(minutesIn(at, 'UTC')).replace(':00', '');
+  const span = (w: { start: Date; end: Date }) => `${clock(w.start)} – ${clock(w.end)}`;
   return { weekday, times: [span(k.rahuKalam), span(k.yamagandam), span(k.gulikai)] };
 });
 
+const JUMPS = ['times', 'limbs', 'facts', 'planets', 'gowri', 'rasis', 'week'] as const;
 const WEEK_COLUMNS = ['rahuKalam', 'yamagandam', 'gulikai'] as const;
 
-function Part({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+function Part({
+  id,
+  title,
+  note,
+  children,
+}: {
+  id: string;
+  title: string;
+  note?: string;
+  children: ReactNode;
+}) {
   return (
-    <section className="alm-part">
+    <section className="alm-part" id={`part-${id}`}>
       <h2>{title}</h2>
       {note && <p className="alm-note">{note}</p>}
       {children}
@@ -113,12 +129,27 @@ export function Almanac({
     ],
   ];
 
+  const sunUp = now >= +reading.kalams.sunrise && now < +reading.kalams.sunset;
+  const [half, setHalf] = useState<'day' | 'night'>(now && !sunUp ? 'night' : 'day');
+
   return (
     <div className="alm">
-      <Part title={t('times')}>
+      <nav className="alm-jump" aria-label={t('jump')}>
+        {JUMPS.map((id) => (
+          <a key={id} href={`#part-${id}`}>
+            {t(`jumps.${id}`)}
+          </a>
+        ))}
+      </nav>
+      <Part id="times" title={t('times')}>
         <dl className="alm-rows">
           {day.timings.map((x) => (
-            <div key={x.id} data-open={x.windows.some(isOpen) || undefined} data-good={x.good}>
+            <div
+              key={x.id}
+              data-open={x.windows.some(isOpen) || undefined}
+              data-good={x.good}
+              data-rahu={x.id === 'rahu' || undefined}
+            >
               <dt>{p(`names.${x.id}`)}</dt>
               <dd>
                 {x.windows.map((w) => (
@@ -131,7 +162,7 @@ export function Almanac({
         <p className="alm-note">{reading.household ? t('householdNote') : t('pending')}</p>
       </Part>
 
-      <Part title={p('limbs')}>
+      <Part id="limbs" title={p('limbs')}>
         <dl className="alm-rows">
           {limbs.map(([name, value, ends, next]) => (
             <div key={name}>
@@ -149,7 +180,7 @@ export function Almanac({
         </dl>
       </Part>
 
-      <Part title={t('dayFacts')}>
+      <Part id="facts" title={t('dayFacts')}>
         <dl className="alm-rows">
           {facts.map(([name, value]) => (
             <div key={name}>
@@ -162,7 +193,7 @@ export function Almanac({
         </dl>
       </Part>
 
-      <Part title={t('planets')} note={t('planetsNote')}>
+      <Part id="planets" title={t('planets')} note={t('planetsNote')}>
         <SouthIndianChart
           houses={houses}
           ariaLabel={t('planets')}
@@ -171,16 +202,27 @@ export function Almanac({
         />
       </Part>
 
-      <Part title={t('gowriTitle')} note={t('gowriMethod')}>
-        <div className="alm-gowri">
+      <Part id="gowri" title={t('gowriTitle')} note={t('gowriMethod')}>
+        <div className="alm-halves">
+          <Segmented<'day' | 'night'>
+            label={t('gowriTitle')}
+            value={half}
+            onChange={setHalf}
+            options={[
+              { value: 'day', label: t('gowriDay') },
+              { value: 'night', label: t('gowriNight') },
+            ]}
+          />
+        </div>
+        <div className="alm-gowri" data-half={half}>
           {[
-            { name: t('gowriDay'), slots: reading.gowri.day },
-            { name: t('gowriNight'), slots: reading.gowri.night },
-          ].map((half) => (
-            <div key={half.name}>
-              <h3>{half.name}</h3>
+            { id: 'day', name: t('gowriDay'), slots: reading.gowri.day },
+            { id: 'night', name: t('gowriNight'), slots: reading.gowri.night },
+          ].map((part) => (
+            <div key={part.id} data-half={part.id}>
+              <h3>{part.name}</h3>
               <ol>
-                {half.slots.map((slot) => (
+                {part.slots.map((slot) => (
                   <li
                     key={slot.index}
                     data-good={slot.auspicious || undefined}
@@ -196,7 +238,7 @@ export function Almanac({
         </div>
       </Part>
 
-      <Part title={t('chandraBalaTitle')}>
+      <Part id="rasis" title={t('chandraBalaTitle')}>
         <ul className="alm-rasis">
           {reading.chandraBala.map((r) => (
             <li key={r.rasi} data-quiet={r.isChandrashtamam || undefined}>
@@ -207,7 +249,7 @@ export function Almanac({
         </ul>
       </Part>
 
-      <Part title={t('weekdayTableTitle')} note={t('weekdayNote')}>
+      <Part id="week" title={t('weekdayTableTitle')} note={t('weekdayNote')}>
         <table className="alm-table">
           <thead>
             <tr>
@@ -240,13 +282,12 @@ export function Almanac({
         </table>
       </Part>
 
-      <Part title={t('howComputed')}>
+      <Part id="how" title={t('howComputed')}>
         <p className="alm-text">{t('howComputedBody')}</p>
         <p className="alm-text">{t('sourceNote')}</p>
-        <p className="alm-note">
-          {t('basis', { n: reading.kalams.rahuKalam.segment })}.{' '}
-          <a href={DAYLIGHT_RULE.source}>Drik Panchang</a>, {DAYLIGHT_RULE.reviewed}
-        </p>
+        <Link href="/sources" className="tb-more mt-3">
+          {t('sourcesLink')}
+        </Link>
       </Part>
     </div>
   );

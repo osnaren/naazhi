@@ -284,7 +284,7 @@ export const TOOLS: readonly Tool[] = [
     pillar: 'today',
     kind: 'instrument',
     status: 'live',
-    phase: 4,
+    phase: 1,
   },
   {
     id: 'rasi-palan',

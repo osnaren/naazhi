@@ -7,7 +7,7 @@ const table = Object.fromEntries(ALPHABET.map((l, i) => [l, (i % 9) + 1])) as Le
 
 export const pythagorean: NumerologySystem = {
   id: 'pythagorean',
-  name: { en: 'Pythagorean', ta: 'பித்தகோரஸ் முறை' },
+  name: { en: 'Pythagorean', ta: 'பித்தகோரஸ்' },
   description: {
     en: 'Letters by alphabet order, valued 1 to 9. Common in Western numerology, with master numbers 11, 22 and 33.',
     ta: 'அகர வரிசைப்படி எழுத்துகளுக்கு 1 முதல் 9 வரை மதிப்பு. மேற்கத்திய எண் கணிதத்தில் பரவலானது, 11, 22, 33 ஆகிய முதன்மை எண்களுடன்.',

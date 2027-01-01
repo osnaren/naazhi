@@ -5,6 +5,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PageHeader } from '@/components/shared/page-header';
 import { TodayDashboard } from '@/features/today/today-dashboard';
+import '@/features/tools/workbenches.css';
 import { breadcrumbs, JsonLd } from '@/lib/seo/json-ld';
 import { buildMetadata } from '@/lib/seo/metadata';
 
@@ -13,7 +14,12 @@ type Props = { params: Promise<{ locale: Locale }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'todayPage' });
-  return buildMetadata({ locale, path: '/today', title: t('title'), description: t('lead') });
+  return buildMetadata({
+    locale,
+    path: '/today',
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+  });
 }
 
 export default async function TodayPage({ params }: Props) {
@@ -58,7 +64,7 @@ export default async function TodayPage({ params }: Props) {
         locale={locale}
         back={{ href: '/tools', label: nav('tools') }}
       />
-      <Container size="wide" className="space-y-20 pb-24">
+      <Container size="wide" className="space-y-14">
         <TodayDashboard
           locale={locale}
           grahaNames={Object.fromEntries(GRAHAS.map((g) => [g.id, pick(g.name, locale)]))}
@@ -69,7 +75,7 @@ export default async function TodayPage({ params }: Props) {
         <section className="alm-ask">
           <h2 className="font-display">{t('faqTitle')}</h2>
           {faqs.map((f) => (
-            <details key={f.q}>
+            <details key={f.q} className="tb-fold tb-faq">
               <summary>{f.q}</summary>
               <p>{f.a}</p>
             </details>

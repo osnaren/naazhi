@@ -323,6 +323,17 @@
   margin-top: 5px;
   transform: rotate(-135deg);
 }
+.tb-faq > summary {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 6px 12px 0;
+  font-size: 1.14rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.tb-faq > summary::after {
+  flex: none;
+}
 .tb-fold > div {
   display: grid;
   gap: 20px;
@@ -401,6 +412,9 @@ html[data-letters] {
 /* Between the paragraphs of a lesson nothing rises beside a title, and the column is narrow. */
 .tb[data-lesson] {
   padding-bottom: 0;
+}
+.tb[data-lesson] .tb-acts button {
+  color: #26160a;
 }
 @media (min-width: 900px) {
   .tb[data-lesson] .tb-hero > .tb-drawn {

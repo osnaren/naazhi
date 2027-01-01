@@ -7,15 +7,13 @@ import { MapPin, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { dateWords, timeWords } from '@/features/paper/words';
+import { DateParts, dayOf, onlyDigits as digits, twoDigits as two } from './date-parts';
 import { savedCity } from '@/features/today/selection';
 import { useFeedback } from '@/lib/settings/use-feedback';
 import { checkTime, clockParts, placeOf, type Birth } from './birth';
 
 type Field = 'date' | 'time' | 'place';
 type Problem = { field: Field; key: 'date' | 'future' | 'year' | 'time' | 'place' | 'skipped' };
-
-const digits = (value: string, most: number) => value.replace(/\D/g, '').slice(0, most);
-const two = (n: number) => String(n).padStart(2, '0');
 
 /** Towns as they are typed, in Tamil or English. The list pushes the page down, never over it. */
 function PlaceField({
@@ -148,15 +146,13 @@ export function BirthForm({
   const [problem, setProblem] = useState<Problem | null>(null);
   const [twice, setTwice] = useState(false);
   const first = useRef<HTMLInputElement>(null);
-  const month = useRef<HTMLSelectElement>(null);
-  const year = useRef<HTMLInputElement>(null);
   const hour = useRef<HTMLInputElement>(null);
   const minute = useRef<HTMLInputElement>(null);
   const id = useId();
 
   useEffect(() => first.current?.focus({ preventScroll: true }), []);
 
-  const day = y.length === 4 && m && d ? `${y}-${two(Number(m))}-${two(Number(d))}` : '';
+  const day = dayOf({ d, m, y }) ?? '';
   const hours = Number(h);
   const minutes = min === '' ? 0 : Number(min);
   const time = known
@@ -164,13 +160,8 @@ export function BirthForm({
       ? `${two((hours % 12) + (half === 'pm' ? 12 : 0))}:${two(minutes)}`
       : ''
     : '12:00';
-  const real =
-    day !== '' &&
-    !Number.isNaN(Date.parse(`${day}T00:00Z`)) &&
-    new Date(`${day}T00:00Z`).toISOString().startsWith(day);
-
   const check = (): Problem | null => {
-    if (!real) return { field: 'date', key: 'date' };
+    if (!day) return { field: 'date', key: 'date' };
     if (Number(y) < 1900) return { field: 'date', key: 'year' };
     if (!time) return { field: 'time', key: 'time' };
     if (!placeId) return { field: 'place', key: 'place' };
@@ -234,61 +225,18 @@ export function BirthForm({
 
       <fieldset className="bl-date" data-wrong={wrong('date') || undefined}>
         <legend>{t('date')}</legend>
-        <label>
-          <input
-            ref={first}
-            inputMode="numeric"
-            autoComplete="bday-day"
-            placeholder="14"
-            value={d}
-            onChange={(e) => {
-              const v = digits(e.target.value, 2);
-              setD(v);
-              setProblem(null);
-              if (v.length === 2 || Number(v) > 3) month.current?.focus();
-            }}
-          />
-          <small>{t('day')}</small>
-        </label>
-        <label>
-          <select
-            ref={month}
-            autoComplete="bday-month"
-            value={m}
-            data-empty={!m || undefined}
-            onChange={(e) => {
-              setM(e.target.value);
-              setProblem(null);
-              if (!y) year.current?.focus();
-            }}
-          >
-            <option value="" disabled>
-              {t('month')}
-            </option>
-            {Array.from({ length: 12 }, (_, i) => (
-              <option key={i} value={i + 1}>
-                {dateWords(`2001-${two(i + 1)}-01`, locale, { month: 'long' })}
-              </option>
-            ))}
-          </select>
-          <small>{t('month')}</small>
-        </label>
-        <label>
-          <input
-            ref={year}
-            inputMode="numeric"
-            autoComplete="bday-year"
-            placeholder="1996"
-            value={y}
-            onChange={(e) => {
-              const v = digits(e.target.value, 4);
-              setY(v);
-              setProblem(null);
-              if (v.length === 4 && known) hour.current?.focus();
-            }}
-          />
-          <small>{t('year')}</small>
-        </label>
+        <DateParts
+          locale={locale}
+          first={first}
+          value={{ d, m, y }}
+          onChange={(next) => {
+            setD(next.d);
+            setM(next.m);
+            setY(next.y);
+            setProblem(null);
+          }}
+          onFull={() => known && hour.current?.focus()}
+        />
         {say('date')}
       </fieldset>
 
