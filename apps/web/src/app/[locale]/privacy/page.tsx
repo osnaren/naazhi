@@ -23,6 +23,7 @@ export default async function PrivacyPage({ params }: Props) {
     [t('noAccountsTitle'), t('noAccountsBody')],
     [t('keptTitle'), t('keptBody')],
     [t('countTitle'), t('countBody')],
+    [t('faultTitle'), t('faultBody')],
     [t('shareTitle'), t('shareBody')],
   ] as const;
 

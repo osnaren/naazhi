@@ -104,6 +104,14 @@ test('a question gets a day, a fast or a page, with nothing to download', async 
   await expect(ask).toContainText('Madurai');
   await words.fill('next ekadasi');
   await expect(ask).toContainText('Ekadasi', { timeout: 15_000 });
+  await words.fill('diwali 2028');
+  await expect(ask.locator('.ask-next a').first()).toHaveAttribute('href', /date=2028-10-17/, {
+    timeout: 15_000,
+  });
+  // Another town's times are never shown in place of the one that was asked for.
+  await words.fill('rahu kalam in Tirupati');
+  await expect(ask.getByRole('status')).toContainText('not in our list');
+  await expect(ask.locator('.ask-day')).toHaveCount(0);
   await words.fill('marriage');
   await expect(ask.getByRole('link', { name: /porutham/i }).first()).toBeVisible();
   expect(outside).toEqual([]);

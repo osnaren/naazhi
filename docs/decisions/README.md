@@ -6,6 +6,7 @@ trade-offs gets its own file from the [decision template](../_templates/decision
 
 | Date       | Decision                                                                                                                                                      | Status         |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| 2027-01-01 | [0008. Sacred things are never signs, and no tool gives a verdict](0008-sacred-things-are-not-signs.md)                                                       | Built          |
 | 2027-01-01 | [0007. Five pillars, 8-family kolam engine, expanded motion and local AI](0007-five-pillars-kolam-motion-and-ai.md)                                           | Decided        |
 | 2026-12-30 | [0006. Four grounds in one house](0006-four-grounds.md)                                                                                                       | Built, refined |
 | 2026-12-29 | [0005. Light through paper: the daily sheet, the wall and the river](0005-light-through-paper.md)                                                             | Decided        |

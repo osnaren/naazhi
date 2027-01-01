@@ -15,6 +15,7 @@ import { cityById } from '@/features/paper/day';
 import { dateWords, timeWords } from '@/features/paper/words';
 import { savedCity } from '@/features/today/selection';
 import { birthCovers, birthRecords } from '@/lib/birth-records';
+import { reportFault } from '@/lib/report-fault';
 
 /** One birth, as it is written on a leaf. */
 export interface Birth {
@@ -100,7 +101,7 @@ export const useLeaves = create<Leaves>()((set, get) => ({
         if (!get().birth && kept[0]) await get().take(kept[0]);
       })
       // Private windows may refuse to store anything. The tools work without kept leaves.
-      .catch(() => {})
+      .catch(reportFault)
       .finally(() => set({ ready: true }));
   },
   write: (birth) => set({ birth }),

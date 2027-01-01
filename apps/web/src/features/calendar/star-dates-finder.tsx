@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  addDays,
   computeDailyPanchangam,
   localDay,
   NAKSHATRA_IDS,
@@ -9,7 +8,9 @@ import {
   siderealSunLongitude,
   TAMIL_MONTHS,
   THITHI_NAMES,
+  yearlyDays,
   type NakshatraId,
+  type YearlyDay,
 } from '@naazhi/core';
 import { pick, type Locale } from '@naazhi/i18n';
 import { Button, Segmented } from '@naazhi/ui';
@@ -33,12 +34,6 @@ interface Mark {
   readonly month: string;
   readonly star: number;
   readonly thithi: number;
-}
-interface Found {
-  readonly date: string;
-  readonly tamilDay: number;
-  /** The star or thithi had not begun at sunrise, and is over by the next one. */
-  readonly during: boolean;
 }
 const YEARS = 40;
 
@@ -78,37 +73,17 @@ export function StarDatesFinder({
   const today = ready ? localDay(new Date(now), city.timeZone) : '';
 
   const born = byHand ? '' : birth?.day;
-  const size = kind === 'star' ? 27 : 30;
   const target = mark ? (kind === 'star' ? mark.star : mark.thithi) : 0;
 
-  const { found, looking, over, more } = useDaySearch<Found>(
+  const { found, looking, over, more } = useDaySearch(
     mark ? `${kind}${mark.month}${target}${today}${city.id}${born}` : '',
     function* () {
-      // A Tamil month begins in the middle of an English one and can run into the next year.
-      const at = TAMIL_MONTHS.findIndex((m) => m.id === mark!.month);
-      const begins = ((at + 3) % 12) + 1;
-      const first = Number(today.slice(0, 4)) - 1;
-      for (let y = first; y < first + YEARS; y++) {
-        const start = `${y}-${String(begins).padStart(2, '0')}-11`;
-        for (let i = 0; i < 38; i++) {
-          const date = addDays(start, i);
-          // The day of the birth itself is not its anniversary.
-          if (date >= today && date !== born) yield date;
-        }
-      }
+      const tamilMonth = TAMIL_MONTHS.findIndex((m) => m.id === mark!.month);
+      // The day of the birth itself is not its anniversary.
+      for (const day of yearlyDays({ kind, index: target, tamilMonth }, today, city, YEARS))
+        if (day.date !== born) yield day;
     },
-    (date) => {
-      const read = (d: string) => {
-        const r = computeDailyPanchangam(d, city.coords, undefined, city.timeZone);
-        return { r, i: kind === 'star' ? r.nakshatram.index : r.thithi.index };
-      };
-      const { r, i } = read(date);
-      if (r.tamilMonth.id !== mark!.month) return null;
-      if (i === target) return { date, tamilDay: r.tamilDay, during: false };
-      // A short one can begin and end between two sunrises: it belongs to the day it ran in.
-      const skipped = (i + 1) % size === target && read(addDays(date, 1)).i === (i + 2) % size;
-      return skipped ? { date, tamilDay: r.tamilDay, during: true } : null;
-    },
+    (day) => day,
   );
 
   if (!mark)
@@ -125,10 +100,10 @@ export function StarDatesFinder({
       paksham: t(i < 15 ? 'waxing' : 'waning'),
       thithi: pick(THITHI_NAMES[i]!, locale),
     });
-  const note = (f: Found) => (
+  const note = (f: YearlyDay) => (
     <>
       {t('tamilDate', { month: monthName, day: f.tamilDay })}
-      {f.during && ` · ${t('during')}`}
+      {f.betweenSunrises && ` · ${t('during')}`}
     </>
   );
   const [next, ...later] = found;

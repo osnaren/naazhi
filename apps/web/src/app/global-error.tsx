@@ -2,13 +2,16 @@
 
 import { useEffect } from 'react';
 import { reloadForNewRelease } from '@/lib/new-release';
+import { reportFault } from '@/lib/report-fault';
 
 /**
  * The last page standing, when even the layout could not be drawn. It leans on nothing else: no
  * fonts, no messages and no stylesheet of ours.
  */
 export default function GlobalError({ error }: { error: Error }) {
-  useEffect(() => reloadForNewRelease(error), [error]);
+  useEffect(() => {
+    if (!reloadForNewRelease(error)) reportFault(error);
+  }, [error]);
   const again = {
     minHeight: 52,
     marginTop: 28,

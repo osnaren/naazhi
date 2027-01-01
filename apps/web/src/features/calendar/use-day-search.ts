@@ -14,10 +14,10 @@ interface Search<T> {
  * Looks through many days a few at a time, so the page never freezes while the sky is worked out.
  * Answers show up as they are found; it rests after `page` of them until `more` is called.
  */
-export function useDaySearch<T>(
+export function useDaySearch<T, D = string>(
   key: string,
-  days: () => Iterator<string>,
-  test: (day: string) => T | null,
+  days: () => Iterator<D>,
+  test: (day: D) => T | null,
   page = 6,
 ) {
   const [state, setState] = useState<Search<T>>({ key: '', found: [], over: false, looking: true });

@@ -17,6 +17,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { natalOf, useLeaves, type Birth } from '@/features/birth/birth';
 import { BirthForm } from '@/features/birth/birth-form';
+import { reportFault } from '@/lib/report-fault';
 import { useFeedback } from '@/lib/settings/use-feedback';
 import { PairSky } from './pair-sky';
 import { Reason, whoAgrees } from './reason';
@@ -95,7 +96,10 @@ function Person({
               feedback.play('tick');
               const leaf = kept.find((k) => k.id === e.target.value);
               if (!leaf) return onChange({ star: e.target.value as NakshatraId, pada: side.pada });
-              const birth = await open(leaf).catch(() => null);
+              const birth = await open(leaf).catch((error: unknown) => {
+                reportFault(error);
+                return null;
+              });
               const found = birth && moonOf(birth);
               if (found) onChange(found);
             }}

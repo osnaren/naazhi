@@ -18,7 +18,10 @@ const config: NextConfig = {
   reactStrictMode: true,
   productionBrowserSourceMaps: false,
   // Previews can be opened at another moment of the day with ?at=, production never.
-  env: { NEXT_PUBLIC_VERCEL_ENV: process.env.VERCEL_ENV ?? '' },
+  env: {
+    NEXT_PUBLIC_VERCEL_ENV: process.env.VERCEL_ENV ?? '',
+    NEXT_PUBLIC_RELEASE: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) ?? 'dev',
+  },
   // Workspace packages ship TypeScript source; Next compiles them with the app.
   transpilePackages: [
     '@naazhi/ai',
@@ -30,6 +33,7 @@ const config: NextConfig = {
     '@naazhi/kolam',
     '@naazhi/motion',
     '@naazhi/numerology',
+    '@naazhi/reporting',
     '@naazhi/three',
     '@naazhi/ui',
   ],
@@ -44,7 +48,7 @@ const config: NextConfig = {
       { source: '/:path*', headers: securityHeaders },
       // A picture keeps its name when it is painted again, so it is kept for a month and then asked for.
       {
-        source: '/:kind(art|portraits|textures)/:file*',
+        source: '/:kind(art|cards|portraits|textures)/:file*',
         headers: [
           {
             key: 'Cache-Control',

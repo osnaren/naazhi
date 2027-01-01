@@ -6,6 +6,7 @@ import { Lock, PenLine, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { showToast } from '@/components/ui/olai-toast';
+import { reportFault } from '@/lib/report-fault';
 import { useFeedback } from '@/lib/settings/use-feedback';
 import { birthWords, useBirth, useLeaves, type Birth, type KeptLeaf } from './birth';
 import { BirthForm } from './birth-form';
@@ -59,7 +60,8 @@ export function BirthLeaf({
       setBundle(false);
       feedback.play('reveal');
       onWritten?.(next);
-    } catch {
+    } catch (error) {
+      reportFault(error);
       feedback.play('error');
       showToast(t('keepFailed'));
     }
@@ -69,7 +71,8 @@ export function BirthLeaf({
       await keep();
       feedback.play('success');
       showToast(t('kept'), { detail: name(birth.name) });
-    } catch {
+    } catch (error) {
+      reportFault(error);
       feedback.play('error');
       showToast(t('keepFailed'));
     }

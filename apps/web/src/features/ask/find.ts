@@ -1,4 +1,4 @@
-import { routeCalendarQuery } from '@naazhi/ai';
+import { isFestivalQuery, routeCalendarQuery, type RoutedQuery } from '@naazhi/ai';
 import { DAYS, GRAHAS, LESSONS, NAKSHATRAS, NUMBERS, RASIS } from '@naazhi/content';
 import { addDays } from '@naazhi/core';
 import type { Localized } from '@naazhi/i18n';
@@ -9,8 +9,18 @@ export interface Found {
   /** A day to show, and in which city. */
   readonly day: { readonly date: string; readonly cityId: string | null } | null;
   /** A day with a name, like Ekadasi or Thai Poosam, whose next dates are to be looked up. */
-  readonly named: { readonly name: Localized; readonly cityId: string | null } | null;
+  readonly named: Named | null;
+  /** A town that was asked for and is not in the list. Another town's times are never shown for it. */
+  readonly unknownPlace: string | null;
   readonly pages: readonly Page[];
+}
+export interface Named {
+  readonly name: Localized;
+  readonly cityId: string | null;
+  /** Set for a festival that the calendar can find in any year. */
+  readonly festival: string | null;
+  /** The day to start looking from, when a year was asked for. */
+  readonly from: string | null;
 }
 export interface Page {
   readonly href: string;
@@ -114,8 +124,7 @@ export function plain(text: string) {
 }
 
 /** A date said in words, such as "15 January", "Friday" or "நாளை". */
-function dateIn(q: string, raw: string, today: string): string | null {
-  const routed = routeCalendarQuery(raw);
+function dateIn(q: string, routed: RoutedQuery, today: string): string | null {
   if (routed.explicitDate && !Number.isNaN(Date.parse(routed.explicitDate)))
     return routed.explicitDate;
   if (/day after tomorrow|naalai marunaal|நாளை மறுநாள்/.test(q)) return addDays(today, 2);
@@ -144,8 +153,14 @@ function dateIn(q: string, raw: string, today: string): string | null {
 
 export function find(raw: string, today: string): Found {
   const q = plain(raw);
-  if (!q) return { day: null, named: null, pages: [] };
-  const { cityId, intent } = routeCalendarQuery(raw);
+  if (!q) return { day: null, named: null, unknownPlace: null, pages: [] };
+  const routed = routeCalendarQuery(raw, 'ta', today);
+  const { cityId, intent, unknownPlace, invalidDate } = routed;
+
+  // Diwali and Deepavali are one day, however it is written.
+  const festival =
+    routed.observanceId && isFestivalQuery(routed.observanceId) ? routed.observanceId : null;
+  const kept = festival && DAYS.find((d) => d.match.observance === festival);
 
   const fast = FASTS.find(([is]) => is.test(q));
   const special = DAYS.find((d) =>
@@ -154,11 +169,12 @@ export function find(raw: string, today: string): Found {
       return n.length > 3 && (q.includes(n) || (q.length > 3 && n.startsWith(q)));
     }),
   );
-  const named = special?.title ?? fast?.[1] ?? null;
+  const named = (kept || special)?.title ?? fast?.[1] ?? null;
 
-  const date = dateIn(q, raw, today);
+  const date = dateIn(q, routed, today);
   const timing = /rahu ?kal|ராகு ?கால|nalla ?ner|good time|நல்ல ?நேர/.test(q);
-  const wantsDay = !named && (date !== null || cityId !== null || timing);
+  const wantsDay =
+    !named && !unknownPlace && !invalidDate && (date !== null || cityId !== null || timing);
 
   const words = q.split(' ').filter((w) => w.length > 1 || /\d/.test(w));
   const pages = PAGES.map((p) => {
@@ -181,7 +197,11 @@ export function find(raw: string, today: string): Found {
   }
   return {
     day: wantsDay ? { date: date ?? today, cityId } : null,
-    named: named && { name: named, cityId },
+    named:
+      named && !unknownPlace
+        ? { name: named, cityId, festival: kept ? festival : null, from: routed.explicitDate }
+        : null,
+    unknownPlace,
     pages,
   };
 }

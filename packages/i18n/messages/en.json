@@ -1019,7 +1019,8 @@
       "star": "star",
       "number": "number",
       "lesson": "lesson"
-    }
+    },
+    "noPlace": "{place} is not in our list of towns yet. Try the nearest big town."
   },
   "sourcesPage": {
     "title": "Where it all comes from",
@@ -1046,6 +1047,8 @@
     "countTitle": "What we count",
     "countBody": "We count visits with Vercel Web Analytics: which page was opened, from which country, and on what kind of phone or browser. It uses no cookies. What you type is never part of it, and visits to the name number page are not counted at all.",
     "shareTitle": "When you share",
-    "shareBody": "A link to a day holds only the city and the date. A link to a name holds the name, because you chose to send it."
+    "shareBody": "A link to a day holds only the city and the date. A link to a name holds the name, because you chose to send it.",
+    "faultTitle": "When a page breaks",
+    "faultBody": "We are told which page it was and what kind of error, so we can mend it. Nothing you typed is ever in that note."
   }
 }

@@ -1,7 +1,7 @@
 'use client';
 
-import { addDays, localDay } from '@naazhi/core';
-import { pick, type Locale, type Localized } from '@naazhi/i18n';
+import { addDays, localDay, nextFestival } from '@naazhi/core';
+import { pick, type Locale } from '@naazhi/i18n';
 import * as Dialog from '@radix-ui/react-dialog';
 import { ArrowRight, Search, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -14,7 +14,7 @@ import { spanWords } from '@/features/paper/words';
 import { savedCity } from '@/features/today/selection';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useFeedback } from '@/lib/settings/use-feedback';
-import { carries, find } from './find';
+import { carries, find, type Named } from './find';
 import './ask.css';
 
 const cityName = (id: string, locale: Locale) =>
@@ -36,6 +36,11 @@ export function AskPanel({ onClose }: { onClose: () => void }) {
   const found = useMemo(() => find(asked, today), [asked, today]);
   const city = (found.day ?? found.named)?.cityId ?? home;
   const nothing = asked.trim() && !found.day && !found.named && !found.pages.length;
+  const sorry = found.unknownPlace
+    ? t('noPlace', { place: found.unknownPlace })
+    : nothing
+      ? t('nothing')
+      : '';
 
   const go = () => {
     const href = found.day
@@ -104,10 +109,10 @@ export function AskPanel({ onClose }: { onClose: () => void }) {
         )}
         {found.named && (
           <NextDays
-            key={`${found.named.name.en}${city}`}
-            name={found.named.name}
+            key={`${found.named.name.en}${city}${found.named.from}`}
+            named={found.named}
             city={city}
-            today={today}
+            from={found.named.from ?? today}
           />
         )}
         {found.pages.length > 0 && (
@@ -123,8 +128,8 @@ export function AskPanel({ onClose }: { onClose: () => void }) {
             ))}
           </ul>
         )}
-        <p role="status" className={nothing ? 'ask-none' : 'sr-only'}>
-          {nothing ? t('nothing') : ''}
+        <p role="status" className={sorry ? 'ask-none' : 'sr-only'}>
+          {sorry}
         </p>
       </div>
     </Dialog.Content>
@@ -170,17 +175,26 @@ function DayAnswer({ date, city }: { date: string; city: string }) {
 }
 
 /** The next dates a named day falls on, found a few days at a time. */
-function NextDays({ name, city, today }: { name: Localized; city: string; today: string }) {
+function NextDays({ named, city, from }: { named: Named; city: string; from: string }) {
   const t = useTranslations('quickAsk');
   const locale = useLocale() as Locale;
+  const { name, festival } = named;
   const { found, looking } = useDaySearch(
-    `${name.en}/${city}/${today}`,
+    `${name.en}/${city}/${from}`,
     function* () {
-      for (let i = 0; i < 400; i++) yield addDays(today, i);
+      if (!festival) {
+        for (let i = 0; i < 400; i++) yield addDays(from, i);
+        return;
+      }
+      for (let at: string | null = from; at; at = addDays(at, 1)) {
+        at = nextFestival(festival, at, cityById(city));
+        if (!at) return;
+        yield at;
+      }
     },
     (date) => {
-      const day = getDay(date, city);
-      return carries(dayNames(day), name) ? { date, names: dayNames(day) } : null;
+      const names = dayNames(getDay(date, city));
+      return festival || carries(names, name) ? { date, names } : null;
     },
     3,
   );
