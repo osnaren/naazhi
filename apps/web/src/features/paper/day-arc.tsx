@@ -19,7 +19,6 @@ export function DayArc({
   locale,
   children,
   onPreviewTime,
-  onStretch,
 }: {
   day: Day;
   /** 0 for any day but today. */
@@ -27,7 +26,6 @@ export function DayArc({
   locale: Locale;
   children: ReactNode;
   onPreviewTime?: (ms: number | null) => void;
-  onStretch?: () => void;
 }) {
   const t = useTranslations('paper');
   const track = useRef<HTMLDivElement>(null);
@@ -82,9 +80,8 @@ export function DayArc({
           updateScrub(e);
         }}
         onPointerLeave={clearScrub}
-        onPointerUp={() => {
-          if (scrubMs !== null && onStretch) clearScrub();
-        }}
+        onPointerUp={clearScrub}
+        onPointerCancel={clearScrub}
         aria-hidden
       >
         {/* Eight subtle solar yaamam divisions */}
@@ -144,11 +141,6 @@ export function DayArc({
           <small aria-hidden>{locale === 'ta' ? ' கா' : ' AM'}</small>
           <span className="sr-only">{locale === 'ta' ? ' காலை' : ' AM'}</span>
         </span>
-        {onStretch && (
-          <button type="button" className="pp-ribbon-stretch" onClick={onStretch}>
-            {t('verandah.stretchDaylight')}
-          </button>
-        )}
         <span>
           <span className="sr-only">{t('sunset')} </span>
           {clockOf(minutesIn(sunset, zone))}

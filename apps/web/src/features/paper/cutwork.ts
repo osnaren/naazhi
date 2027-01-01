@@ -1,5 +1,5 @@
 import { hashText, kolamForContext, seeded, strandPath } from '@naazhi/kolam';
-import { DIGITS } from './digits';
+import { BROAD_DIGITS, DIGITS } from './digits';
 
 export interface CutDigits {
   readonly x: number;
@@ -18,7 +18,9 @@ export function layDigits(
   box: { x: number; y: number; w: number; h: number },
   centred = false,
 ): CutDigits {
-  const chosen = [...String(value)].map((c) => DIGITS[Number(c)]!);
+  const figures = [...String(value)];
+  const set = figures.length === 1 ? BROAD_DIGITS : DIGITS;
+  const chosen = figures.map((c) => set[Number(c)]!);
   const wide = chosen.reduce((sum, g) => sum + g.w, 0) + GAP * (chosen.length - 1);
   const scale = Math.min(box.h / 1000, box.w / wide);
   const w = wide * scale;
@@ -41,13 +43,19 @@ export interface Cut {
 
 const n = (v: number) => Math.round(v * 10) / 10;
 
-/** The date's own kolam, pricked through the paper. The same one is drawn on the landing outside. */
-export function prickedKolam(date: string, special: boolean, w: number, h: number): Cut {
+/**
+ * The date's own kolam, pricked through the paper round the number. The same one is drawn on the
+ * landing outside. `round` is the box it stands about.
+ */
+export function prickedKolam(
+  date: string,
+  special: boolean,
+  round: { readonly x: number; readonly y: number; readonly w: number; readonly h: number },
+): Cut {
   const k = kolamForContext('daily', date, { special });
-  // Larger than the sheet, as if the paper was laid over a kolam and only part of it was traced.
-  const s = (Math.max(w, h * 1.2) * 0.54) / k.reach;
-  const x = w / 2;
-  const y = h / 2;
+  const s = (Math.max(round.w, round.h) * 0.66) / k.reach;
+  const x = round.x + round.w / 2;
+  const y = round.y + round.h / 2;
   return {
     pricks: k.strands.map((t) => strandPath(t, s, x, y)),
     dots: k.dots.map((p) => ({ x: n(p.x * s + x), y: n(p.y * s + y), r: special ? 3 : 2.1 })),

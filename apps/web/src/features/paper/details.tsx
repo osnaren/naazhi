@@ -16,6 +16,8 @@ interface SectionProps {
   locale: Locale;
   onExplain: (id: LeafId) => void;
   onDay: (date: string) => void;
+  /** Opens the play with the length of the day. */
+  onLab: () => void;
 }
 
 function Row({
@@ -122,7 +124,7 @@ function untilWords(at: Date, day: Day, timeZone: string, locale: Locale) {
 
 const TURN: Record<string, number> = { East: 90, West: 270, North: 0, South: 180 };
 
-function Travel({ day, locale, onExplain }: SectionProps) {
+function Travel({ day, locale, onExplain, onLab }: SectionProps) {
   const t = useTranslations('paper');
   const { soolam, kalams } = day.reading;
   const turn = TURN[soolam.direction.en.split(/[^A-Za-z]/)[0]!] ?? 0;
@@ -166,6 +168,9 @@ function Travel({ day, locale, onExplain }: SectionProps) {
             {timeWords(kalams.sunset, zone, locale)}
           </span>
         </div>
+        <button type="button" className="pp-term justify-self-start" onClick={onLab}>
+          {t('verandah.stretchDaylight')}
+        </button>
       </section>
     </div>
   );

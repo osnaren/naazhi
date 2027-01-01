@@ -41,7 +41,7 @@ const QUICK_ROOMS = [
  * Understands Tamil, Tanglish and English queries completely offline and grounds every answer
  * in deterministic astronomy before optionally calling an on-device browser model.
  */
-export function QuickAsk() {
+export function QuickAsk({ hotkey = true }: { hotkey?: boolean }) {
   const t = useTranslations('quickAsk');
   const controls = useTranslations('controls');
   const nav = useTranslations('nav');
@@ -59,6 +59,7 @@ export function QuickAsk() {
   }, [locale, query]);
 
   useEffect(() => {
+    if (!hotkey) return;
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -67,7 +68,7 @@ export function QuickAsk() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [hotkey]);
 
   useEffect(() => {
     const trimmed = query.trim();

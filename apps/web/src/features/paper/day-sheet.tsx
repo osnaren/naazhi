@@ -71,7 +71,6 @@ export function DaySheet({
   onNumber,
   onExplain,
   onPreviewTime,
-  onStretch,
   innerRef,
   live,
   letters,
@@ -87,7 +86,6 @@ export function DaySheet({
   children?: ReactNode;
   onExplain?: (id: 'nalla' | 'rahu' | 'abhijit' | 'thithi' | 'star' | 'karinaal') => void;
   onPreviewTime?: (ms: number | null) => void;
-  onStretch?: () => void;
   innerRef?: Ref<HTMLElement>;
   live: boolean;
   /** Set when a person's letters are large for this sheet: words then leave the number's side. */
@@ -179,6 +177,7 @@ export function DaySheet({
           '--pp-slab': tones.slab,
           '--pp-grain': `url("${GRAIN}")`,
           '--pp-tomorrow': quickPaper(shiftDay(day.date, 1)).ground,
+          '--pp-area': plate.area ? `${plate.area}px` : undefined,
         } as React.CSSProperties
       }
     >
@@ -208,7 +207,10 @@ export function DaySheet({
           </div>
           <div className="pp-window" style={{ height: plate.h }}>
             {!letters && (
-              <div className="pp-rail" style={{ left: layout.rail }}>
+              <div
+                className="pp-rail"
+                style={{ left: layout.rail, width: (plate.area ?? plate.w) - layout.rail - 10 }}
+              >
                 <button
                   type="button"
                   className="pp-rail-item"
@@ -220,7 +222,7 @@ export function DaySheet({
                 <button
                   type="button"
                   className="pp-rail-item pp-rail-star"
-                  style={{ top: layout.stars.y + layout.stars.s * 74 }}
+                  style={{ top: layout.starWords }}
                   onClick={() => onExplain?.('star')}
                 >
                   {starWords}
@@ -279,13 +281,7 @@ export function DaySheet({
             )}
           </div>
 
-          <DayArc
-            day={day}
-            now={isToday ? now : 0}
-            locale={locale}
-            onPreviewTime={onPreviewTime}
-            onStretch={onStretch}
-          >
+          <DayArc day={day} now={isToday ? now : 0} locale={locale} onPreviewTime={onPreviewTime}>
             <p className="pp-now-lead" role={live ? 'status' : undefined} aria-live="off">
               {line.lead}
             </p>
