@@ -32,6 +32,7 @@ test('a birth written once is kept, read by every tool, and can be removed', asy
   await page.getByRole('button', { name: 'Change', exact: true }).click();
   await writeBirth(page, 'Malar', '12');
   await page.getByRole('button', { name: /Keep this leaf/ }).click();
+  await expect(page.getByRole('button', { name: /Keep this leaf/ })).toHaveCount(0);
   await page.reload();
   await expect(page.locator('.bl-words')).toContainText('Malar');
   await page.getByText(/Other leaves/).click();
@@ -80,6 +81,36 @@ test('no muhurtham falls inside Rahu Kalam', async ({ page }) => {
   const rahu = spans(await row.innerText())[0]!;
   for (const [from, to] of times)
     expect(to! <= rahu[0]! || from! >= rahu[1]!, `${from}-${to} against ${rahu}`).toBe(true);
+});
+
+test('weddings keep out of three months by custom, until asked', async ({ page }) => {
+  // In Aadi, which ends on 16 August 2027.
+  await page.clock.setFixedTime(new Date('2027-07-20T04:30:00Z'));
+  await page.goto('/en/muhurtham');
+  const slips = page.locator('.ds-slips > li');
+  const custom = page.getByText('By custom, wedding days in Aadi, Purattasi and Margazhi');
+  const everyMonth = page.getByRole('switch', { name: /Aadi, Purattasi and Margazhi/ });
+  await expect(slips).toHaveCount(6, { timeout: 20_000 });
+  await expect(custom).toContainText(/Aadi runs until 1[67] August/);
+  await page.getByRole('button', { name: 'Show later days' }).click();
+  await expect(slips).toHaveCount(12, { timeout: 20_000 });
+  await page.getByRole('button', { name: 'Show later days' }).click();
+  await expect(slips).toHaveCount(18, { timeout: 20_000 });
+  expect((await slips.allInnerTexts()).join(' ')).not.toMatch(/Aadi|Purattasi|Margazhi/);
+
+  await everyMonth.click();
+  await expect(custom).toBeHidden();
+  await expect(slips.first()).toContainText('Aadi: a month many families keep free', {
+    timeout: 20_000,
+  });
+
+  // The house ceremonies are as they were: every month shown, and the avoided ones marked.
+  await page.getByLabel('For').selectOption('new-house-entry');
+  await expect(everyMonth).toBeHidden();
+  await expect(custom).toBeHidden();
+  await expect(slips.first()).toContainText('Aadi: a month many families keep free', {
+    timeout: 20_000,
+  });
 });
 
 test('star birthdays are found for this year and after', async ({ page }) => {

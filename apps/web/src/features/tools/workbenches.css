@@ -396,6 +396,29 @@ html[data-letters] {
 .tb-form > [role='switch'] {
   min-height: 52px;
 }
+/* Switches that go together: under each other on a phone, in one row below the questions beyond it. */
+.tb-switches {
+  display: grid;
+  grid-column: 1 / -1;
+}
+.tb-switches > [role='switch'] {
+  min-height: 48px;
+}
+@media (min-width: 640px) {
+  .tb-switches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 44px;
+  }
+  .tb-switches > [role='switch'] {
+    width: auto;
+  }
+}
+@media (min-width: 900px) {
+  .tb-form:has(.tb-switches) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 /* A word of care on a coloured slip. */
 .ds-slip-in .tb-mind {
   margin-top: 4px;

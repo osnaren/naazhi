@@ -54,7 +54,8 @@ reports.
 
 ## Decisions only Naren can make
 
-- **Wedding months:** published Tamil lists leave out Aadi, Purattasi and Margazhi. Confirm, and Muhurtham follows.
+- **Wedding months:** settled on 1 January 2027. Aadi, Purattasi and Margazhi are left out by custom, and a switch brings
+  them back. The two house ceremonies still show every month and mark Aadi and Margazhi.
 - **Going live:** the DNS for `naazhi.now`, and merging `develop` into `main`.
 - **Hosting plan:** Vercel Hobby is for personal, non-commercial use and has hard monthly limits.
 - **Public or private:** see [what a private repository changes](release-2027-01.md).
