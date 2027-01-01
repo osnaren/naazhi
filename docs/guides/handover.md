@@ -26,17 +26,13 @@ pnpm dev                                  # http://localhost:3000
 | `pnpm build`                                                 | Production build of every package and the site      |
 | `pnpm --filter @naazhi/web start`                            | Serve the production build                          |
 | `pnpm lint` / `pnpm typecheck` / `pnpm test`                 | ESLint, strict TypeScript, Vitest                   |
-| `pnpm format` / `pnpm format:check`                          | Prettier (CI runs the check)                        |
+| `pnpm format` / `pnpm format:check`                          | Prettier (`pnpm check` runs the check)              |
 | `pnpm content:check`                                         | Validate content files without writing              |
 | `pnpm --filter @naazhi/web exec playwright install chromium` | Once, before the browser tests                      |
 | `pnpm build && pnpm test:e2e`                                | Playwright smoke tests against the production build |
 
-CI (`.github/workflows/ci.yml`) runs `pnpm check` on every pull request and on `develop` and `main`. Then it runs the
-Playwright tests against that same build, in four parallel parts. When one fails, its traces are on the run's page for a
-week. Run the same before pushing.
-
-The runs cost nothing while the repository is public. A private repository on GitHub's free plan has 2,000 minutes a
-month, shared by every private repository in the account.
+Nothing runs on GitHub, by choice, so no credits are spent there. Before merging, run `pnpm check` and then
+`pnpm test:e2e` on your own computer. `pnpm check` alone is not enough: it skips the browser tests.
 
 ## Environment variables
 
