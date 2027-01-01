@@ -1,4 +1,5 @@
-import type { Locale } from '@naazhi/i18n';
+import { RASIS } from '@naazhi/content';
+import { pick, type Locale } from '@naazhi/i18n';
 import { Container } from '@naazhi/ui';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
@@ -22,7 +23,7 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
         <div className="-mr-2 flex shrink-0 items-center">
           <QuickAsk />
           <SoundToggle />
-          <SettingsPanel />
+          <SettingsPanel rasis={RASIS.map((r) => ({ id: r.id, name: pick(r.name, locale) }))} />
           <LocaleSwitch />
         </div>
       </Container>

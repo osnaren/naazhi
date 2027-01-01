@@ -238,8 +238,8 @@ export const TOOLS: readonly Tool[] = [
     href: '/porutham',
     title: { en: 'Marriage porutham', ta: 'திருமணப் பொருத்தம்' },
     description: {
-      en: 'Ten ties between two stars, with reasons.',
-      ta: 'இரு நட்சத்திரங்களின் பத்துப் பொருத்தம்.',
+      en: 'Ten things families compare, with reasons.',
+      ta: 'இரு நட்சத்திரங்களுக்கு இடையே பத்தும் காரணத்தோடு.',
     },
     icon: 'rings',
     pillar: 'calculate',

@@ -52,7 +52,7 @@
     "language": "Language",
     "theme": "Light",
     "themes": {
-      "system": "Same as phone",
+      "system": "As phone",
       "light": "Day",
       "dark": "Lamp light"
     },
@@ -63,21 +63,19 @@
     "volume": "Volume",
     "haptics": "Vibration",
     "hapticsHint": "Gentle taps on Android phones",
-    "motion": "Motion",
+    "motion": "Movement",
     "motionOptions": {
-      "system": "System",
-      "full": "Full",
-      "reduced": "Reduced"
+      "system": "As phone",
+      "full": "All of it",
+      "reduced": "Less"
     },
-    "numerals": "Numerals",
-    "numeralOptions": {
-      "latin": "1 2 3",
-      "tamil": "௧ ௨ ௩"
-    },
-    "myRasi": "My Rasi (optional, stays on device)",
-    "myRasiNone": "Not set",
-    "dasaYear": "Dasa year convention",
-    "askButton": "Ask Naazhi (⌘K)"
+    "myRasi": "Your rasi",
+    "myRasiNone": "Not chosen",
+    "askButton": "Ask Naazhi (⌘K)",
+    "myRasiHint": "The day sheet then tells you what the Moon is for you. It stays on this phone.",
+    "hear": "What you hear",
+    "withPage": "Goes with the page",
+    "withPageHint": "Changes as you move about"
   },
   "home": {
     "eyebrow": "The Tamil daily calendar",
@@ -521,7 +519,9 @@
       "chandrashtamam": "The Moon is in the eighth rasi from this one. People of this rasi often keep big decisions for another day.",
       "karinaal": "A calendar day noted in Tamil almanacs as quieter for launching big new ventures such as weddings or house-openings. Everyday life and joyful festivals like Thai Pongal are celebrated as usual."
     },
-    "nameFrom": "{name} from {time}"
+    "nameFrom": "{name} from {time}",
+    "mine": "For {rasi} today: {theme}",
+    "mineQuiet": "Today is a quiet day for you, {rasi}. Put off what can wait."
   },
   "daylightLab": {
     "title": "Stretch the daylight",
@@ -711,7 +711,7 @@
   },
   "poruthamPage": {
     "title": "Marriage porutham",
-    "lead": "The ten ties a Tamil family reads between two birth stars, each with its reason.",
+    "lead": "Two birth stars, and the ten things Tamil families compare between them, each with its reason.",
     "metaTitle": "Porutham: ten marriage matches by birth star",
     "metaDescription": "Check the ten Tamil marriage poruthams from two birth stars and padams, and see in plain words why each one agrees or not. Rajju, dinam, ganam, yoni and the rest.",
     "bride": "Bride",
@@ -725,13 +725,7 @@
     "allStars": "All stars",
     "summary": "{n} of 10 agree",
     "rajjuYes": "Rajju, the one families ask about first, agrees.",
-    "rajjuNo": "Rajju, the one families ask about first, does not agree.",
-    "outcomes": {
-      "meets": "Agrees",
-      "does-not-meet": "Does not",
-      "mixed": "Middling",
-      "review": "Ask an elder"
-    },
+    "rajjuNo": "Families ask about rajju first. Here the two stars share one, so elders usually look at both charts before saying anything.",
     "names": {
       "dina": "Dinam",
       "gana": "Ganam",
@@ -753,7 +747,7 @@
       "rasi": "the family line",
       "rasiLord": "goodwill between two homes",
       "vasya": "attraction",
-      "rajju": "a long life together",
+      "rajju": "steadiness together",
       "vedha": "nothing standing in the way"
     },
     "gana": {
@@ -792,26 +786,34 @@
       "gana": "Bride {a}, groom {b}.",
       "ganaSame": "Both are {a}.",
       "yoniSame": "Both are {a}.",
-      "yoniFoe": "Bride {a}, groom {b}: natural enemies.",
-      "yoniOther": "Bride {a}, groom {b}: neither friends nor enemies.",
+      "yoniFoe": "Bride {a}, groom {b}, set opposite each other.",
+      "yoniOther": "Bride {a}, groom {b}, neither near nor opposite.",
       "rasi": "The groom’s rasi is number {n} from the bride’s.",
       "rasiSame": "Both are of {a} rasi.",
       "lordSame": "{a} rules both rasis.",
       "lords": "{a} and {b} rule the two rasis.",
       "vasyaYes": "{a} and {b} draw each other.",
-      "vasyaNo": "{a} and {b} do not draw each other.",
-      "rajjuSame": "Both stars sit at the {a}. They should differ.",
+      "vasyaNo": "{a} and {b} are not listed as drawing each other.",
+      "rajjuSame": "Both stars belong to the {a}. This rule looks for two that differ.",
       "rajjuOther": "One sits at the {a}, the other at the {b}.",
-      "vedhaYes": "The two stars do not pierce each other.",
-      "vedhaNo": "These two stars pierce each other."
+      "vedhaYes": "Neither star stands in the other’s way.",
+      "vedhaNo": "The texts set these two stars across from each other."
     },
     "waiver": "These two rasis have a tie of their own, so many elders set aside rajju, vedhai, ganam and rasi.",
-    "note": "Ten ties are one tradition’s way of looking. The two people, their charts and their own wish come before any count.",
+    "note": "This is one tradition’s way of looking, not a verdict on two people. Their wish, their character and their full charts come first.",
     "rules": "Follow another family rule",
     "streeRule": "Stree dheergam agrees when the groom’s star is",
     "beyond13": "past the 13th",
     "beyond7": "past the 7th",
-    "source": "The tables follow the Kalaprakasika."
+    "source": "The tables follow the Kalaprakasika.",
+    "starsOn": "stars on, counting both",
+    "oneStar": "the same star",
+    "groups": {
+      "agree": "These agree",
+      "between": "In between",
+      "talk": "To talk over with an elder"
+    },
+    "key": "In each small picture the bright ones go well with the bride’s star."
   },
   "muhurthamPage": {
     "title": "Muhurtham days",

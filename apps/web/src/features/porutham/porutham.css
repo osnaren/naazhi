@@ -1,4 +1,4 @@
-/* Two people on two halves of a leaf, and the turmeric thread that ties them. */
+/* Two people on two halves of a leaf, and their stars in one sky. */
 .pt {
   display: grid;
   gap: 26px;
@@ -103,109 +103,183 @@
   line-height: 1.45;
 }
 
-/* The thread runs unbroken past every tie that holds, slackens at the middling ones and parts
-   where two stars do not agree. */
-.pt-thread > li {
+/* A window on the night over the two leaves: their stars, and the way from one to the other. */
+.pt-sky {
   position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(#070b22, #152252 74%, #2b3a78);
+  color: #fff3dc;
+}
+.pt-sky svg {
+  display: block;
+  width: 100%;
+  fill: #fff3dc;
+}
+.pt-sky polyline {
+  fill: none;
+  stroke: #ffe3a0;
+  stroke-linejoin: round;
+  stroke-opacity: 0.42;
+  stroke-width: 1;
+}
+.pt-glow {
+  opacity: 0.13;
+}
+.pt-field {
+  opacity: 0.45;
+}
+.pt-step {
+  fill: #a9b6e8;
+}
+.pt-from {
+  fill: #ffc94d;
+}
+.pt-to {
+  fill: #152252;
+  stroke: #fff3dc;
+  stroke-width: 2.4;
+}
+.pt-sky :is(.pt-step, .pt-to) {
+  animation: pt-step 420ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+@keyframes pt-step {
+  from {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+}
+.pt-number {
+  position: absolute;
+  top: 14%;
+  right: 34%;
+  left: 34%;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.pt-number b {
+  color: #ffc94d;
+  font-size: clamp(2.9rem, 13vw, 4rem);
+  font-stretch: 72%;
+  font-variant-numeric: lining-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+.pt-number span {
+  max-width: 7.5em;
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.pt-under {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 14px 12px;
+  margin-top: -34px;
+  font-size: 1.16rem;
+  font-stretch: 84%;
+  font-weight: 700;
+}
+
+/* The ten, each with a small drawing of its own reason. */
+.pt-ten > section + section {
+  margin-top: 26px;
+}
+.pt-ten li {
   display: grid;
   align-items: center;
-  padding: 10px 0;
+  padding: 9px 0;
   gap: 0 14px;
-  grid-template-columns: 40px minmax(0, 1fr) minmax(min-content, auto);
-  --thread: #f2b32c;
+  grid-template-columns: 62px minmax(0, 1fr);
+  animation: tb-in 420ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
 }
-.pt-thread > li::before {
-  position: absolute;
-  inset: 0 auto 0 18px;
-  width: 4px;
-  background: repeating-linear-gradient(28deg, #ffcb4f 0 3px, #cf8a13 3px 5px);
-  content: '';
-  /* The knot itself is drawn, so the plain thread leaves room for it. */
-  mask: linear-gradient(#000 calc(50% - 20px), transparent 0 calc(50% + 20px), #000 0);
+.pt-ten li:nth-child(2) {
+  animation-delay: 60ms;
 }
-.pt-knot {
-  position: relative;
-  width: 40px;
-  height: 40px;
-  fill: none;
-  stroke: var(--thread);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 3.6;
+.pt-ten li:nth-child(n + 3) {
+  animation-delay: 120ms;
 }
-.pt-thread h3 {
+.pt-ten h3 {
   font-size: 1.32rem;
   font-stretch: 80%;
   font-weight: 700;
   line-height: 1.25;
 }
-.pt-thread h3 small {
+.pt-ten h3 small {
   margin-left: 4px;
   color: var(--nz-ink-soft);
   font-size: 1rem;
   font-stretch: 90%;
   font-weight: 500;
 }
-.pt-thread p {
+.pt-ten li p {
   color: var(--nz-ink-soft);
   font-size: 1.04rem;
   line-height: 1.4;
 }
-.pt-thread > li > b {
-  max-width: 7.4rem;
-  font-size: 1.06rem;
-  overflow-wrap: normal;
-  font-weight: 700;
-  line-height: 1.25;
-  text-align: right;
+.rs {
+  width: 62px;
+  height: 62px;
 }
-.pt-thread [data-tie='meets'] > b {
-  color: var(--nz-gold-bright);
+.rs-bride,
+.rs-disc {
+  fill: #ffc94d;
 }
-.pt-thread [data-tie='does-not-meet'] {
-  --thread: #ffd9cf;
+.rs-groom,
+.rs-hoop {
+  fill: none;
+  stroke: #fff3dc;
+  stroke-width: 2.4;
 }
-.pt-thread [data-tie='does-not-meet'] > b {
-  color: #ffd9cf;
+.rs-yes {
+  fill: #fff3dc;
 }
-.pt-thread :is([data-tie='mixed'], [data-tie='review']) > b {
-  color: var(--nz-ink-soft);
-  font-weight: 600;
+.rs-no {
+  fill: #fff3dc;
+  opacity: 0.5;
 }
-.pt-tied {
-  stroke-dasharray: 120;
-  animation: pt-tie 560ms cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
+.rs-line {
+  fill: none;
+  stroke: #fff3dc;
+  stroke-opacity: 0.4;
+  stroke-width: 1.4;
 }
-@keyframes pt-tie {
-  from {
-    stroke-dashoffset: 120;
-  }
+.rs-cell {
+  fill: #fff3dc;
+  fill-opacity: 0.12;
 }
-.pt-thread > li {
-  animation: tb-in 420ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+.rs-cell-yes {
+  fill: #fff3dc;
+  fill-opacity: 0.36;
 }
-.pt-thread > li:nth-child(2),
-.pt-thread > li:nth-child(2) .pt-tied {
-  animation-delay: 60ms;
+.pt-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0 0 18px;
+  gap: 0 6px;
 }
-.pt-thread > li:nth-child(3),
-.pt-thread > li:nth-child(3) .pt-tied {
-  animation-delay: 120ms;
+.pt-key svg {
+  width: 15px;
+  height: 15px;
 }
-.pt-thread > li:nth-child(n + 4),
-.pt-thread > li:nth-child(n + 4) .pt-tied {
-  animation-delay: 180ms;
+.pt-key svg + svg {
+  margin-left: 10px;
+}
+.pt-key span {
+  flex-basis: 100%;
 }
 @media (min-width: 900px) {
   .pt {
     align-items: start;
     gap: 34px clamp(40px, 6vw, 96px);
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
   }
-  .pt-thread {
+  .pt-ten {
     grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 3;
     margin-top: -196px;
   }
   main:has(.pt) .nz-opening .nz-mark-floor {
@@ -219,15 +293,10 @@ html[data-letters] {
   .pt-two {
     grid-template-columns: minmax(0, 1fr);
   }
-  .pt-thread > li {
-    grid-template-columns: 40px minmax(0, 1fr);
-  }
-  .pt-thread > li > b {
-    max-width: none;
-    grid-column: 2;
-    text-align: left;
-  }
 }
-html[data-motion='reduced'] :is(.pt-thread > li, .pt-tied) {
+html[data-letters='huge'] .pt-ten li {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-motion='reduced'] :is(.pt-ten li, .pt-step, .pt-to) {
   animation: none;
 }

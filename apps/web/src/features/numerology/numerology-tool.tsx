@@ -25,7 +25,6 @@ import { Counting } from './counting';
 import { LetterTable } from './letter-table';
 import { NameHistory } from './name-history';
 import { Reading } from './reading';
-import { useFormatNumber } from './use-format-number';
 import { useNameHistory } from './use-history';
 import './name.css';
 
@@ -63,7 +62,6 @@ export function NumerologyTool({
   const t = useTranslations('numerology');
   const locale = useLocale();
   const feedback = useFeedback();
-  const fmt = useFormatNumber();
   const addHistory = useNameHistory((s) => s.add);
   useAmbientScene('focus');
 
@@ -282,7 +280,7 @@ export function NumerologyTool({
                 className="nz-name-planet"
               />
             ) : (
-              live && <b aria-hidden>{fmt(live.root!)}</b>
+              live && <b aria-hidden>{live.root!}</b>
             )}
           </div>
           {revealed && (

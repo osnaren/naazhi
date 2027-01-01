@@ -3,7 +3,6 @@
 import { pick } from '@naazhi/i18n';
 import type { Letter, NumerologySystem } from '@naazhi/numerology';
 import { useLocale } from 'next-intl';
-import { useFormatNumber } from './use-format-number';
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('') as Letter[];
 
@@ -16,7 +15,6 @@ export function LetterTable({
   used: ReadonlySet<string>;
 }) {
   const locale = useLocale();
-  const fmt = useFormatNumber();
   const values = Array.from(new Set(Object.values(system.table))).sort((a, b) => a - b);
   return (
     <div className="nz-letters">
@@ -25,7 +23,7 @@ export function LetterTable({
       <dl>
         {values.map((v) => (
           <div key={v}>
-            <dt>{fmt(v)}</dt>
+            <dt>{v}</dt>
             {ALPHABET.filter((l) => system.table[l] === v).map((l) => (
               <dd key={l} data-used={used.has(l) || undefined}>
                 {l}

@@ -3,7 +3,7 @@ export * from './tokens';
 export * from './haptics';
 export * from './split';
 export * from './reduced-motion';
-export { SmoothScroll, getLenis } from './smooth-scroll';
+// Smooth scrolling has an entry of its own, so a page can fetch it only where there is a wheel.
 export { Reveal, type RevealProps } from './reveal';
 export { SplitText, type SplitTextProps } from './split-text';
 export { Magnetic } from './magnetic';

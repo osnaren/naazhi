@@ -26,7 +26,7 @@ function OlaiBundle() {
   );
 }
 
-/** A brass lamp, a water clock and a slate on a shelf. Opens the tools. */
+/** A brass water pot, a water clock and a slate on a shelf. Opens the tools. */
 function Shelf() {
   return (
     <svg viewBox="0 0 230 140" aria-hidden>
@@ -45,14 +45,12 @@ function Shelf() {
         </linearGradient>
       </defs>
       <g fill="url(#pp-brass)">
-        <path d="M22 116h36l-5-7h-9V62h-8v47h-9z" />
-        <path d="M34 92h12v4H34zM33 78h14v5H33z" />
-        <path d="M14 56q26 14 52 0-5 12-26 12T14 56z" />
-        <path d="M37 54l3-26 3 26z" />
+        <path d="M26 116h28l-4-5H30z" />
+        <path d="M31 64h18v9q17 6 17 22 0 17-26 17T14 95q0-16 17-22z" />
+        <path d="M25 59q15-6 30 0l-5 7H30z" />
       </g>
-      <g className="pp-flame">
-        <path d="M14 55q-5-8 0-15 5 7 0 15zM66 55q-5-8 0-15 5 7 0 15z" fill="#ffd27a" />
-        <path d="M14 55q-2.4-4 0-8 2.4 4 0 8zM66 55q-2.4-4 0-8 2.4 4 0 8z" fill="#fff8dc" />
+      <g fill="none" stroke="#5f3a13" strokeWidth="1.3" opacity=".62">
+        <path d="M31 73q9 3.4 18 0M15.4 90q24.6 9 49.2 0M16 99q24 9 48 0" />
       </g>
       <path d="M88 82q0 34 28 34t28-34z" fill="url(#pp-copper)" />
       <ellipse cx="116" cy="82" rx="28" ry="6" fill="#3a1a0c" />

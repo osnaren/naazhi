@@ -2,6 +2,7 @@
 
 import {
   classicalPorutham,
+  NAKSHATRA_IDS,
   poruthamTraits,
   RASI_IDS,
   rasiOfPada,
@@ -17,6 +18,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { natalOf, useLeaves, type Birth } from '@/features/birth/birth';
 import { BirthForm } from '@/features/birth/birth-form';
 import { useFeedback } from '@/lib/settings/use-feedback';
+import { PairSky } from './pair-sky';
+import { Reason, whoAgrees } from './reason';
 import '@/features/birth/birth.css';
 import '@/features/tools/workbenches.css';
 import './porutham.css';
@@ -152,8 +155,16 @@ const LORDS: readonly GrahaId[] = [
   'sani',
   'guru',
 ];
+const lordOf = (rasi: RasiId) => LORDS[RASI_IDS.indexOf(rasi)]!;
 
-/** Ten ties between two stars, drawn as ten knots on one turmeric thread. */
+/** The three ways a porutham can come out, in the order a family would want to hear them. */
+const GROUPS = [
+  { id: 'agree', outcomes: ['meets'] },
+  { id: 'between', outcomes: ['mixed', 'review'] },
+  { id: 'talk', outcomes: ['does-not-meet'] },
+] as const;
+
+/** Two birth stars in one sky, and the ten things Tamil families compare between them. */
 export function PoruthamWorkbench({
   locale,
   stars,
@@ -171,7 +182,7 @@ export function PoruthamWorkbench({
   useEffect(() => start(), [start]);
 
   const [bride, setBride] = useState<Side>({ star: 'rohini', pada: 2 });
-  const [groom, setGroom] = useState<Side>({ star: 'hastham', pada: 1 });
+  const [groom, setGroom] = useState<Side>({ star: 'uthirattathi', pada: 1 });
   const [stree, setStree] = useState<'beyond-thirteenth' | 'beyond-seventh'>('beyond-thirteenth');
 
   const reading = useMemo(
@@ -190,11 +201,13 @@ export function PoruthamWorkbench({
   const b = poruthamTraits(groom.star);
   const rasiA = rasiOfPada(bride.star, bride.pada);
   const rasiB = rasiOfPada(groom.star, groom.pada);
-  const lordA = grahaNames[LORDS[RASI_IDS.indexOf(rasiA)]!];
-  const lordB = grahaNames[LORDS[RASI_IDS.indexOf(rasiB)]!];
+  const lordA = grahaNames[lordOf(rasiA)];
+  const lordB = grahaNames[lordOf(rasiB)];
+  const starName = (id: NakshatraId) => stars.find((s) => s.id === id)?.name ?? '';
+  const agreeing = useMemo(() => whoAgrees(bride, { streeDeergha: stree }), [bride, stree]);
   const two = { a: rasiNames[rasiA], b: rasiNames[rasiB] };
 
-  /** Why a tie came out as it did, in the words a grandmother would use. */
+  /** Why one came out as it did, in the words a grandmother would use. */
   const why = ({ id, outcome, reason }: Factor): string => {
     switch (id) {
       case 'dina':
@@ -248,42 +261,70 @@ export function PoruthamWorkbench({
           <Person role="groom" side={groom} onChange={setGroom} {...side} />
         </div>
 
+        <PairSky
+          bride={NAKSHATRA_IDS.indexOf(bride.star)}
+          groom={NAKSHATRA_IDS.indexOf(groom.star)}
+          count={reading.count}
+          words={{
+            bride: starName(bride.star),
+            groom: starName(groom.star),
+            count: bride.star === groom.star ? t('oneStar') : t('starsOn', { n: reading.count }),
+          }}
+        />
+
         <div className="pt-sum" aria-live="polite">
           <p className="pt-count">{t('summary', { n: agree })}</p>
           <p>{t(rajju.outcome === 'meets' ? 'rajjuYes' : 'rajjuNo')}</p>
         </div>
 
-        <ol
+        <div
+          className="pt-ten"
           key={`${bride.star}${bride.pada}${groom.star}${groom.pada}${stree}`}
-          className="pt-thread"
         >
-          {reading.factors.map((f) => (
-            <li key={f.id} data-tie={f.outcome}>
-              <svg aria-hidden viewBox="0 0 40 40" className="pt-knot">
-                {f.outcome === 'does-not-meet' ? (
-                  <path d="M20 0C20 6 16 8 19 13M21 27C25 32 20 34 20 40M19 13l-5 3M19 13l3 4M21 27l5-3M21 27l-3-4" />
-                ) : f.outcome === 'meets' ? (
-                  <>
-                    <path d="M20 0V40" />
-                    <path
-                      className="pt-tied"
-                      d="M20 20C10 9 5 17 12 21S31 12 28 20 12 30 12 21 24 8 28 20 30 31 20 20"
-                    />
-                  </>
-                ) : (
-                  <path d="M20 0C20 8 9 12 11 21S29 27 27 17 14 15 15 24 20 33 20 40" />
-                )}
-              </svg>
-              <div>
-                <h3>
-                  {t(`names.${f.id}`)} <small>{t(`about.${f.id}`)}</small>
-                </h3>
-                <p>{why(f)}</p>
-              </div>
-              <b>{t(`outcomes.${f.outcome}`)}</b>
-            </li>
-          ))}
-        </ol>
+          <p className="tb-note pt-key">
+            <svg viewBox="0 0 12 12" aria-hidden>
+              <circle cx="6" cy="6" r="4.4" className="rs-bride" />
+            </svg>
+            {t('bride')}
+            <svg viewBox="0 0 12 12" aria-hidden>
+              <circle cx="6" cy="6" r="4.4" className="rs-groom" />
+            </svg>
+            {t('groom')}
+            <span>{t('key')}</span>
+          </p>
+          {GROUPS.map((group) => {
+            const factors = reading.factors.filter((f) =>
+              (group.outcomes as readonly string[]).includes(f.outcome),
+            );
+            if (!factors.length) return null;
+            return (
+              <section key={group.id} data-group={group.id}>
+                <h2 className="tb-h">{t(`groups.${group.id}`)}</h2>
+                <ul>
+                  {factors.map((f) => (
+                    <li key={f.id}>
+                      <Reason
+                        id={f.id}
+                        bride={bride}
+                        groom={groom}
+                        traits={[a, b]}
+                        outcome={f.outcome}
+                        lords={[lordOf(rasiA), lordOf(rasiB)]}
+                        agree={agreeing}
+                      />
+                      <div>
+                        <h3>
+                          {t(`names.${f.id}`)} <small>{t(`about.${f.id}`)}</small>
+                        </h3>
+                        <p>{why(f)}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
       </div>
 
       <div>

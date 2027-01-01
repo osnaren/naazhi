@@ -1,12 +1,12 @@
 'use client';
 
-import { SmoothScroll } from '@naazhi/motion';
 import { LIGHT_VALUES } from '@naazhi/ui';
 import { ThemeProvider } from 'next-themes';
 import type { ReactNode } from 'react';
 import { OlaiToastRegion } from '@/components/ui/olai-toast';
 import { Letters } from './letters';
 import { SettingsSync } from './settings-sync';
+import { Wheel } from './wheel';
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
@@ -20,7 +20,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     >
       <SettingsSync />
       <Letters />
-      <SmoothScroll />
+      <Wheel />
       {children}
       <OlaiToastRegion />
     </ThemeProvider>

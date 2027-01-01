@@ -111,20 +111,18 @@
   height: 76px;
   filter: drop-shadow(0 0 16px rgb(255 180 60 / 0.6));
 }
-.fo-tie {
-  width: 150px;
-  height: 110px;
-  filter: drop-shadow(0 9px 8px rgb(30 8 0 / 0.5));
+.fo-pair {
+  display: flex;
+  width: min(100%, 190px);
+  height: 96px;
+  align-items: center;
+  border-radius: 8px;
+  background: linear-gradient(#070b22, #1b2a62);
+  box-shadow: 0 12px 16px -6px rgb(30 8 0 / 0.6);
+  color: #ffd069;
 }
-.fo-tie rect {
-  fill: #efdcae;
-  stroke: #c9a566;
-}
-.fo-tie path {
-  fill: none;
-  stroke: #f2a91c;
-  stroke-linecap: round;
-  stroke-width: 4.4;
+.fo-pair svg {
+  width: 50%;
 }
 .fo-flour {
   color: var(--nz-kolam);

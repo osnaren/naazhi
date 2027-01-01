@@ -2112,3 +2112,32 @@ html[data-letters] .pp-leaf-hole {
 html[data-motion='reduced'] .pp-root * {
   animation: none !important;
 }
+/* The day for the reader's own rasi. */
+.pp-mine {
+  margin-top: 8px;
+  font-weight: 700;
+}
+.pp-mine[data-quiet] {
+  padding: 8px 12px;
+  background: #170d08;
+  color: #fff3dc;
+}
+/* The painting of a special day, whole, over its own evening. */
+.pp-picture {
+  padding: 22px 18px 20px;
+  margin: 0 0 26px;
+  border-radius: 8px;
+  background: linear-gradient(#232a5e, #7d5a86 62%, #e9a06a);
+}
+.pp-picture img {
+  display: block;
+  width: 100%;
+  max-width: 30rem;
+  height: auto;
+  margin: 0 auto;
+}
+@media (min-width: 1024px) {
+  .pp-picture {
+    display: none;
+  }
+}

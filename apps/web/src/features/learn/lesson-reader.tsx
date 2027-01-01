@@ -15,7 +15,7 @@ export function MarkRead({ slug }: { slug: string }) {
     <button
       type="button"
       aria-pressed={done}
-      onClick={() => feedback.play(toggleLessonCompleted(slug) ? 'chime' : 'tap')}
+      onClick={() => feedback.play(toggleLessonCompleted(slug) ? 'success' : 'tap')}
       className={buttonClasses({ size: 'lg', variant: done ? 'outline' : 'primary' })}
     >
       {done && <Check className="size-5" aria-hidden />}

@@ -19,6 +19,7 @@ import { useState, type ReactNode } from 'react';
 import type { Day } from '@/features/paper/day';
 import { clockOf, dateWords, minutesIn, spanWords, timeWords } from '@/features/paper/words';
 import { Link } from '@/i18n/navigation';
+import { useSettings } from '@/lib/settings/store';
 import './almanac.css';
 
 /** Rahu Kalam and its two neighbours on a plain day of six to six, for the table everyone knows. */
@@ -130,6 +131,7 @@ export function Almanac({
   ];
 
   const sunUp = now >= +reading.kalams.sunrise && now < +reading.kalams.sunset;
+  const mine = useSettings((s) => s.myRasi);
   const [half, setHalf] = useState<'day' | 'night'>(now && !sunUp ? 'night' : 'day');
 
   return (
@@ -241,7 +243,11 @@ export function Almanac({
       <Part id="rasis" title={t('chandraBalaTitle')}>
         <ul className="alm-rasis">
           {reading.chandraBala.map((r) => (
-            <li key={r.rasi} data-quiet={r.isChandrashtamam || undefined}>
+            <li
+              key={r.rasi}
+              data-quiet={r.isChandrashtamam || undefined}
+              data-mine={r.rasi === mine || undefined}
+            >
               <Link href={`/rasis/${r.rasi}`}>{rasiNames[r.rasi]}</Link>
               <span>{pick(r.theme, locale)}</span>
             </li>

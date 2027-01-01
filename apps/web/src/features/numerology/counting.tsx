@@ -5,7 +5,6 @@ import type { NameReading } from '@naazhi/numerology';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import { useFeedback } from '@/lib/settings/use-feedback';
-import { useFormatNumber } from './use-format-number';
 
 /** Notes of a pentatonic scale in semitones, so counting letters plays a gentle melody. */
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31];
@@ -27,7 +26,6 @@ export function Counting({
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const feedback = useFeedback();
-  const fmt = useFormatNumber();
   const counted = reading.letters.filter((l) => l.value !== null);
   const flipAt = (i: number) => 0.3 + i * Math.max(0.06, Math.min(0.12, 1.4 / counted.length));
 
@@ -71,7 +69,7 @@ export function Counting({
                 <i>{l.char}</i>
                 <i data-back>
                   <small>{l.char}</small>
-                  {fmt(l.value)}
+                  {l.value}
                 </i>
               </span>
               <span className="sr-only">
@@ -86,12 +84,11 @@ export function Counting({
           {t('total')}{' '}
           <b>
             {reduced ? (
-              fmt(reading.total)
+              reading.total
             ) : (
               <CountUp
                 key={runId}
                 value={reading.total}
-                format={fmt}
                 duration={0.9}
                 delay={flipAt(counted.length) + 0.4}
               />
@@ -100,7 +97,7 @@ export function Counting({
         </span>
         {reading.steps.slice(1).map((step, i) => (
           <span key={`${runId}-${i}`} data-step>
-            → <b data-root={i === reading.steps.length - 2 || undefined}>{fmt(step)}</b>
+            → <b data-root={i === reading.steps.length - 2 || undefined}>{step}</b>
           </span>
         ))}
       </p>

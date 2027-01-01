@@ -258,6 +258,10 @@
   font-size: 1.14rem;
   font-weight: 700;
 }
+.alm-rasis li[data-mine] {
+  padding: 9px 10px;
+  background: #ffd069;
+}
 .alm-rasis li[data-quiet] {
   padding: 9px 10px;
   background: #21150c;

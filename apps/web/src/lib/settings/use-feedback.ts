@@ -4,13 +4,15 @@ import { getAudioEngine, type SoundCue } from '@naazhi/audio';
 import { haptic, type HapticPattern } from '@naazhi/motion';
 import { useMemo } from 'react';
 
-const PAIRS: Record<string, [SoundCue, HapticPattern | null]> = {
+// A bell belongs to worship, so no control rings one. Good news is a high string, quiet a low one.
+type Pair = readonly [cue: SoundCue, pattern: HapticPattern | null, pitch?: number];
+const PAIRS = {
   tap: ['tap', 'tap'],
   hover: ['hover', null],
   toggle: ['toggle', 'toggle'],
   tick: ['tick', 'tick'],
   reveal: ['reveal', 'reveal'],
-  success: ['chime', 'success'],
+  success: ['veenaPluck', 'success', 12],
   whoosh: ['whoosh', null],
   error: ['error', 'error'],
   waterDrop: ['waterDrop', 'tick'],
@@ -19,8 +21,8 @@ const PAIRS: Record<string, [SoundCue, HapticPattern | null]> = {
   veenaPluck: ['veenaPluck', 'tap'],
   paperTear: ['paperTear', 'tear'],
   paperFall: ['paperFall', 'free'],
-  hush: ['chime', 'hush'],
-};
+  hush: ['veenaPluck', 'hush', -12],
+} as const satisfies Record<string, Pair>;
 
 export type Feedback = keyof typeof PAIRS;
 
@@ -32,8 +34,8 @@ export function useFeedback() {
   return useMemo(
     () => ({
       play(kind: Feedback, opts?: { pitch?: number }) {
-        const [cue, pattern] = PAIRS[kind]!;
-        getAudioEngine().play(cue, opts);
+        const [cue, pattern, pitch] = PAIRS[kind] as Pair;
+        getAudioEngine().play(cue, pitch === undefined ? opts : { pitch, ...opts });
         if (pattern) haptic(pattern);
       },
     }),

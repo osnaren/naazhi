@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useMemo } from 'react';
-import { ASTERISMS } from '@/components/illustrations/nakshatra-asterism';
+import { ASTERISMS } from '@/components/illustrations/star-figures';
 import { prickedKolam, layDigits, tornEdge, type CutDigits } from './cutwork';
 import type { Day } from './day';
 import { GRAIN } from '@/components/layout/textures';
@@ -206,6 +206,13 @@ export function Plate({
           transform={`translate(${stars.x} ${stars.y}) scale(${stars.s})`}
           className="pp-star-light"
         >
+          {asterism.length === 1 && (
+            <path
+              fill="#fff0c2"
+              opacity="0.6"
+              d="M60 8Q61.8 38.2 92 40 61.8 41.8 60 72 58.2 41.8 28 40 58.2 38.2 60 8Z"
+            />
+          )}
           <polyline points={asterism.map(([x, y]) => `${x},${y}`).join(' ')} />
           {asterism.map(([x, y, r], i) => (
             <circle key={i} cx={x} cy={y} r={r * 1.7} style={{ animationDelay: `${i * -1.3}s` }} />

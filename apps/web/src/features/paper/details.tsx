@@ -7,6 +7,9 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
 import { dayNames, getDay, quickPaper, shiftDay, type Day } from './day';
 import type { LeafId } from './leaf';
+import { ART } from './river/art';
+import { getRasi } from '@naazhi/content';
+import { useSettings } from '@/lib/settings/store';
 import { dateWords, spanWords, timeWords } from './words';
 
 interface SectionProps {
@@ -157,6 +160,7 @@ function Travel({ day, locale, onExplain, onLab }: SectionProps) {
             {t('chandrashtamam')}
           </button>
           <p>{t('chandrashtamamBody', { rasi: pick(day.chandrashtamam, locale) })}</p>
+          <MyRasi day={day} locale={locale} />
         </div>
         <div className="pp-sun">
           <span>
@@ -173,6 +177,42 @@ function Travel({ day, locale, onExplain, onLab }: SectionProps) {
         </button>
       </section>
     </div>
+  );
+}
+
+/** The day's own painting, whole, on a phone. A wide screen has it in the window beside the sheet. */
+function DayPictures({ day, locale }: Pick<SectionProps, 'day' | 'locale'>) {
+  return day.look.art.map((art) => {
+    const cut = ART.cutouts[art.file];
+    if (!cut) return null;
+    return (
+      <figure key={art.file} className="pp-picture">
+        {/* eslint-disable-next-line @next/next/no-img-element -- a small file, already the right size */}
+        <img
+          src={cut.src}
+          width={cut.width}
+          height={cut.height}
+          alt={pick(art.alt, locale)}
+          loading="lazy"
+        />
+      </figure>
+    );
+  });
+}
+
+/** The day for the rasi someone has chosen as their own, in the settings. */
+function MyRasi({ day, locale }: Pick<SectionProps, 'day' | 'locale'>) {
+  const t = useTranslations('paper');
+  const mine = useSettings((s) => s.myRasi);
+  const today = mine && day.reading.chandraBala.find((r) => r.rasi === mine);
+  if (!today) return null;
+  const rasi = pick(getRasi(mine).name, locale);
+  return (
+    <p className="pp-mine" data-quiet={today.isChandrashtamam || undefined}>
+      {today.isChandrashtamam
+        ? t('mineQuiet', { rasi })
+        : t('mine', { rasi, theme: pick(today.theme, locale) })}
+    </p>
   );
 }
 
@@ -323,6 +363,7 @@ export function Details(props: SectionProps & { children?: ReactNode }) {
           ))}
         </section>
       )}
+      <DayPictures day={day} locale={locale} />
       {sections.map(({ id, Section }) => (
         <Section key={id} {...props} />
       ))}

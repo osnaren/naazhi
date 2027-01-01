@@ -20,6 +20,7 @@ import { DASA_YEARS, runningAt } from '@/features/dasa/periods';
 import { quickPaper } from '@/features/paper/day';
 import { lookForCeremony } from '@/features/muhurtham/look';
 import { savedCity } from '@/features/today/selection';
+import { NakshatraAsterism } from '@/components/illustrations/nakshatra-asterism';
 import { Link } from '@/i18n/navigation';
 import { useSettings } from '@/lib/settings/store';
 import './objects.css';
@@ -164,13 +165,10 @@ function ObjectFor({
       );
     case 'porutham':
       return (
-        <svg viewBox="0 0 150 110" className="fo-tie">
-          <rect x="6" y="20" width="56" height="74" rx="5" transform="rotate(-5 34 57)" />
-          <rect x="88" y="20" width="56" height="74" rx="5" transform="rotate(5 116 57)" />
-          <path d="M34 42C52 30 60 66 75 56S98 30 116 42" />
-          <path d="M75 56C58 40 52 54 64 62S96 46 90 60 62 74 64 60 86 38 90 54 88 74 75 56" />
-          <path d="M70 66C66 82 62 84 58 92M80 66C84 82 88 84 92 92" />
-        </svg>
+        <span className="fo-pair">
+          <NakshatraAsterism index={3} />
+          <NakshatraAsterism index={8} />
+        </span>
       );
     case 'baby-names':
       return (

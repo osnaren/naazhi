@@ -376,10 +376,11 @@ export class River {
       const texture = this.painting(cut?.src);
       if (!cut || !texture) continue;
       if (art.place === 'sky') {
+        if (frame.sky <= 0) continue;
         const box = skyBox(frame, f, cut);
         const x = box.x - frame.tilt[0] * box.w * 0.006;
         const y = box.y + Math.sin(frame.time * 0.2) * box.h * 0.012;
-        this.quad(0, { ...box, x, y }, 1, tint(0.72), 0, texture);
+        this.quad(0, { ...box, x, y }, frame.sky, tint(0.72), 0, texture);
         continue;
       }
       const box = peopleBox(frame, f, art, cut);

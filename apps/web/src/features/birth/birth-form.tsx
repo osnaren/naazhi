@@ -6,7 +6,7 @@ import { Button, Segmented, Switch } from '@naazhi/ui';
 import { MapPin, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { dateWords, timeWords } from '@/features/paper/words';
+import { timeWords } from '@/features/paper/words';
 import { DateParts, dayOf, onlyDigits as digits, twoDigits as two } from './date-parts';
 import { savedCity } from '@/features/today/selection';
 import { useFeedback } from '@/lib/settings/use-feedback';

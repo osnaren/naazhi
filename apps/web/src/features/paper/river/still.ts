@@ -134,8 +134,11 @@ export class StillRiver {
     for (const art of frame.art) {
       const cut = ART.cutouts[art.file];
       if (!cut) continue;
-      if (art.place === 'sky') this.stand(skyBox(frame, f, cut), cut.src, tint(0.72));
-      else this.stand(peopleBox(frame, f, art, cut), cut.src, tint(0.42), true);
+      if (art.place === 'sky') {
+        this.g.globalAlpha = frame.sky;
+        this.stand(skyBox(frame, f, cut), cut.src, tint(0.72));
+        this.g.globalAlpha = 1;
+      } else this.stand(peopleBox(frame, f, art, cut), cut.src, tint(0.42), true);
     }
     const woman = ART.cutouts['kolam-woman'];
     if (woman && frame.kolam)

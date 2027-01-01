@@ -42,6 +42,11 @@ export interface RiverFrame {
   readonly kolam: { readonly of: Kolam; readonly drawn: number } | null;
   /** Paintings of the day. */
   readonly art: readonly DayArt[];
+  /**
+   * 0..1, how far a figure in the sky has come. The Lord resting on the clouds is shown whole or not
+   * at all, so never through the cut-out of a number.
+   */
+  readonly sky: number;
   /** The tall picture on an upright phone, the wide one elsewhere. */
   readonly shape: PictureShape;
   /** Where the scene sits. The picture is drawn only inside `clip`. */
