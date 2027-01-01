@@ -22,6 +22,7 @@ Naazhi is a pnpm workspace orchestrated by Turborepo. Every package is TypeScrip
 | `@naazhi/i18n`       | Interface messages as next-intl JSON (`messages/en.json`, `ta.json`), Tamil numerals            |
 | `@naazhi/ui`         | Theme variables, Tailwind v4 tokens, accessible components, kolam ornaments                     |
 | `@naazhi/motion`     | GSAP setup, Lenis smooth scroll, `SplitText` (grapheme-safe for Tamil), haptics, reduced motion |
+| `@naazhi/reporting`  | Fault reports that hold no reader's words: what may be sent, and the check at the receiver      |
 | `@naazhi/three`      | One shared R3F canvas and `PlanetView` windows into it: textured planets, Sun, eclipse, rings   |
 | `@naazhi/audio`      | Procedural Web Audio: tanpura drone, pads, temple bells, interface cues                         |
 | `@naazhi/config`     | Shared `tsconfig` presets and ESLint configs                                                    |

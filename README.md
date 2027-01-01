@@ -47,6 +47,7 @@ packages/
   i18n/             interface messages (next-intl JSON), Tamil numerals
   ui/               design system: themes, tokens, components
   motion/           GSAP, Lenis, split text, haptics, reduced motion
+  reporting/        fault reports that never hold what a reader typed
   three/            shared WebGL canvas, planets, shaders
   audio/            Web Audio engine: drone, bells, UI sounds
   config/           shared tsconfig and ESLint
