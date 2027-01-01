@@ -1,45 +1,21 @@
-import {
-  createRegistry,
-  type GrahaId,
-  type NakshatraId,
-  type RasiId,
-  type RootNumber,
-} from '@naazhi/core';
-// Content lives in ../content as YAML and Markdown. `scripts/generate.mjs` validates it and
-// writes ./generated, which runs on install and before every build, dev, typecheck and test.
-import { DAYS } from './generated/days';
-import { GRAHAS } from './generated/grahas';
-import { ELEMENT_LABEL, GANA_LABEL, MODALITY_LABEL } from './generated/labels';
-import { LESSONS } from './generated/lessons';
-import { NAKSHATRAS } from './generated/nakshatras';
-import { NUMBERS } from './generated/numbers';
-import { RASIS } from './generated/rasis';
-import { PHASES } from './generated/roadmap';
-import type {
-  GrahaContent,
-  Lesson,
-  NakshatraContent,
-  NumberContent,
-  Phase,
-  RasiContent,
-} from './types';
-
+/**
+ * Only passes things on, and does nothing itself. A bundler can then follow a page to the one file it
+ * reads, so the day sheet doesn't bring every lesson to the phone with it.
+ */
 export * from './types';
-export { DAYS, GRAHAS, NAKSHATRAS, NUMBERS, RASIS, LESSONS, PHASES };
-export * from './days';
-export { ELEMENT_LABEL, MODALITY_LABEL, GANA_LABEL };
-
-const grahaRegistry = createRegistry(GRAHAS);
-const rasiRegistry = createRegistry(RASIS);
-const nakshatraRegistry = createRegistry(NAKSHATRAS);
-const lessonRegistry = createRegistry(LESSONS.map((l) => ({ ...l, id: l.slug })));
-
-export const getGraha = (id: GrahaId): GrahaContent => grahaRegistry.get(id);
-export const findGraha = (id: string): GrahaContent | undefined => grahaRegistry.find(id);
-export const getRasi = (id: RasiId): RasiContent => rasiRegistry.get(id);
-export const getNakshatra = (id: NakshatraId): NakshatraContent => nakshatraRegistry.get(id);
-export const getNumber = (n: RootNumber): NumberContent => NUMBERS[n - 1]!;
-export const findLesson = (slug: string): Lesson | undefined => lessonRegistry.find(slug);
-
-/** Roadmap phases in order. */
-export const getPhases = (): readonly Phase[] => PHASES;
+export { DAYS } from './generated/days';
+export { GRAHAS } from './generated/grahas';
+export { ELEMENT_LABEL, GANA_LABEL, MODALITY_LABEL } from './generated/labels';
+export { LESSONS } from './generated/lessons';
+export { NAKSHATRAS } from './generated/nakshatras';
+export { NUMBERS } from './generated/numbers';
+export { RASIS } from './generated/rasis';
+export { PHASES } from './generated/roadmap';
+export { TITLES } from './generated/titles';
+export { dayLook, matchesDay, type DayFacts, type DayLook } from './days';
+export { findGraha, getGraha } from './find/graha';
+export { findLesson } from './find/lesson';
+export { getNakshatra } from './find/nakshatra';
+export { getNumber } from './find/number';
+export { getPhases } from './find/phases';
+export { getRasi } from './find/rasi';

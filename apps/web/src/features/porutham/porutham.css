@@ -1,0 +1,315 @@
+/* Two people on two halves of a leaf, and their stars in one sky. */
+.pt {
+  display: grid;
+  gap: 26px;
+}
+.pt-two {
+  display: grid;
+  align-items: start;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.pt-two > .bl {
+  grid-column: 1 / -1;
+}
+.pt-leaf {
+  position: relative;
+  padding: 12px 13px 12px;
+  border-radius: 12px 4px 4px 12px;
+  background-color: var(--nz-olai-surface);
+  box-shadow:
+    0 1.5px 0 #c9a566,
+    0 16px 26px -14px rgb(30 12 0 / 0.7);
+  color: var(--nz-olai-ink);
+}
+.pt-side[data-role='groom'] .pt-leaf {
+  border-radius: 4px 12px 12px 4px;
+}
+.pt-leaf h2 {
+  font-size: 1.35rem;
+  font-stretch: 80%;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.pt-leaf h2 small {
+  margin-left: 8px;
+  color: var(--nz-olai-soft);
+  font-size: 1rem;
+  font-weight: 550;
+}
+.pt-leaf label {
+  display: block;
+  margin-top: 8px;
+}
+.pt-leaf label span {
+  display: block;
+  color: var(--nz-olai-soft);
+  font-size: 0.98rem;
+  font-weight: 550;
+}
+.pt-leaf select {
+  width: 100%;
+  min-height: 48px;
+  padding: 3px 24px 1px 8px;
+  border: 0;
+  border-bottom: 2.5px solid rgb(74 45 15 / 0.62);
+  border-radius: 4px 4px 0 0;
+  appearance: none;
+  background:
+    linear-gradient(45deg, transparent 50%, #4a2d0f 50%) right 14px center / 6px 6px no-repeat,
+    linear-gradient(-45deg, transparent 50%, #4a2d0f 50%) right 8px center / 6px 6px no-repeat,
+    rgb(255 251 238 / 0.72);
+  cursor: pointer;
+  font-size: 1.2rem;
+  font-stretch: 80%;
+  font-variant-numeric: lining-nums;
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+.pt-leaf select:focus {
+  outline: 3px solid #8a2c1c;
+}
+.pt-leaf :is(option, optgroup) {
+  background: #fffaf0;
+  color: #26160a;
+}
+.pt-leaf p {
+  margin-top: 9px;
+  color: var(--nz-olai-soft);
+  font-weight: 600;
+}
+.pt-find {
+  min-height: 48px;
+  padding: 8px 2px 0;
+  color: var(--nz-ink-soft);
+  cursor: pointer;
+  font-size: 1.02rem;
+  line-height: 1.35;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--nz-line-strong);
+  text-underline-offset: 5px;
+}
+.pt-count {
+  font-size: clamp(2rem, 9vw, 3.4rem);
+  font-stretch: 76%;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.pt-sum p:last-child {
+  margin-top: 6px;
+  color: var(--nz-ink-soft);
+  font-size: 1.14rem;
+  line-height: 1.45;
+}
+
+/* A window on the night over the two leaves: their stars, and the way from one to the other. */
+.pt-sky {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(#070b22, #152252 74%, #2b3a78);
+  color: #fff3dc;
+}
+.pt-sky svg {
+  display: block;
+  width: 100%;
+  fill: #fff3dc;
+}
+.pt-sky polyline {
+  fill: none;
+  stroke: #ffe3a0;
+  stroke-linejoin: round;
+  stroke-opacity: 0.42;
+  stroke-width: 1;
+}
+.pt-glow {
+  opacity: 0.13;
+}
+.pt-field {
+  opacity: 0.45;
+}
+.pt-step {
+  fill: #a9b6e8;
+}
+.pt-from {
+  fill: #ffc94d;
+}
+.pt-to {
+  fill: #152252;
+  stroke: #fff3dc;
+  stroke-width: 2.4;
+}
+.pt-sky :is(.pt-step, .pt-to) {
+  animation: pt-step 420ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+@keyframes pt-step {
+  from {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+}
+.pt-number {
+  position: absolute;
+  top: 14%;
+  right: 34%;
+  left: 34%;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.pt-number b {
+  color: #ffc94d;
+  font-size: clamp(2.9rem, 13vw, 4rem);
+  font-stretch: 72%;
+  font-variant-numeric: lining-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+.pt-number span {
+  max-width: 7.5em;
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.pt-under {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 14px 12px;
+  margin-top: -34px;
+  font-size: 1.16rem;
+  font-stretch: 84%;
+  font-weight: 700;
+}
+
+/* The ten, each with a small drawing of its own reason. */
+.pt-ten > section + section {
+  margin-top: 26px;
+}
+.pt-ten li {
+  display: grid;
+  align-items: center;
+  padding: 9px 0;
+  gap: 0 14px;
+  grid-template-columns: 62px minmax(0, 1fr);
+  animation: tb-in 420ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+.pt-ten li:nth-child(2) {
+  animation-delay: 60ms;
+}
+.pt-ten li:nth-child(n + 3) {
+  animation-delay: 120ms;
+}
+.pt-ten h3 {
+  font-size: 1.32rem;
+  font-stretch: 80%;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.pt-ten h3 small {
+  margin-left: 4px;
+  color: var(--nz-ink-soft);
+  font-size: 1rem;
+  font-stretch: 90%;
+  font-weight: 500;
+}
+.pt-ten li p {
+  color: var(--nz-ink-soft);
+  font-size: 1.04rem;
+  line-height: 1.4;
+}
+.rs {
+  width: 62px;
+  height: 62px;
+}
+.rs-bride,
+.rs-disc {
+  fill: #ffc94d;
+}
+.rs-groom,
+.rs-hoop {
+  fill: none;
+  stroke: #fff3dc;
+  stroke-width: 2.4;
+}
+.rs-yes {
+  fill: #fff3dc;
+}
+.rs-no {
+  fill: #fff3dc;
+  opacity: 0.5;
+}
+.rs-line {
+  fill: none;
+  stroke: #fff3dc;
+  stroke-opacity: 0.4;
+  stroke-width: 1.4;
+}
+.rs-cell {
+  fill: #fff3dc;
+  fill-opacity: 0.12;
+}
+.rs-cell-yes {
+  fill: #fff3dc;
+  fill-opacity: 0.36;
+}
+.pt-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0 0 18px;
+  gap: 0 6px;
+}
+.pt-key svg {
+  width: 15px;
+  height: 15px;
+}
+.pt-key svg + svg {
+  margin-left: 10px;
+}
+.pt-key span {
+  flex-basis: 100%;
+}
+@media (min-width: 900px) {
+  .pt {
+    align-items: start;
+    gap: 34px clamp(40px, 6vw, 96px);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: auto auto 1fr;
+  }
+  .pt-ten {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    margin-top: -196px;
+  }
+  main:has(.pt) .nz-opening .nz-mark-floor {
+    display: none;
+  }
+  main:has(.pt) .nz-opening-in > :is(h1, p) {
+    max-width: min(42%, 34rem);
+  }
+}
+html[data-letters] {
+  .pt-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+html[data-letters] .pt-number {
+  position: static;
+}
+html[data-letters] .pt-number span {
+  max-width: none;
+  padding: 0 14px;
+}
+html[data-letters] .pt-under {
+  flex-wrap: wrap;
+  padding-top: 12px;
+  margin-top: 0;
+  gap: 0 16px;
+}
+html[data-letters='huge'] .pt-ten li {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-motion='reduced'] :is(.pt-ten li, .pt-step, .pt-to) {
+  animation: none;
+}

@@ -17,6 +17,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { usePathname, useRouter } from '@/i18n/navigation';
+import { QuickAsk } from '@/components/layout/quick-ask';
 import { showToast } from '@/components/ui/olai-toast';
 import { rememberCity, savedCity } from '@/features/today/selection';
 import { useSettings } from '@/lib/settings/store';
@@ -39,11 +40,22 @@ import { Wall } from './wall';
 import { dateWords, minutesIn, spanWords, timeWords } from './words';
 
 type View = 'sheet' | 'wall' | 'river';
-/** The folded edge of the pad: the four places and the sheets under them. */
+/** The folded edge of the pad: the five places and the sheets under them. Lower on its side. */
 const NAV = 66;
+const NAV_SIDE = 52;
 const WIDE = 900;
 /** Yesterday, the river, tomorrow. */
 const TURN = 52;
+/** Paper above the number on a short phone, and on one held sideways. */
+const HEAD_SHORT = 98;
+
+interface Viewport {
+  readonly w: number;
+  readonly h: number;
+}
+/** A phone held sideways: the number stands on the left and the answers beside it. */
+const isSide = ({ w, h }: Viewport) => w > h && h < 520;
+const isWide = (v: Viewport) => v.w >= WIDE && !isSide(v);
 
 const readUrl = () => {
   const q = new URLSearchParams(window.location.search);
@@ -84,14 +96,18 @@ function pose(el: HTMLElement, q: number, width: number, height: number) {
  * Where the pad hangs. It fills a phone; on a wide screen it hangs cleanly inside the left column
  * of the Wall & Verandah Spread (zero awkward left river sliver).
  */
-const padOf = ({ w }: { w: number }) =>
-  w < WIDE ? { x: 0, w } : { x: 0, w: Math.round(Math.min(444, Math.max(388, w * 0.33))) };
+const padOf = (v: Viewport) => ({
+  x: 0,
+  w: isWide(v) ? Math.round(Math.min(444, Math.max(388, v.w * 0.33))) : v.w,
+});
 
 function useViewport() {
-  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const [size, setSize] = useState<Viewport | null>(null);
   useLayoutEffect(() => {
     let width = 0;
     const read = () => {
+      // A keyboard makes the window shorter; the sheet behind it stays as it was.
+      if (width && document.activeElement?.matches('input, textarea')) return;
       const w = document.documentElement.clientWidth;
       const h = window.innerHeight;
       // Phone address bars change the height while scrolling; only a new width is a new layout.
@@ -179,14 +195,18 @@ export function PaperHome({ locale }: { locale: Locale }) {
   );
   const live = date !== null && date === today;
 
-  const wide = viewport !== null && viewport.w >= WIDE;
+  const wide = viewport !== null && isWide(viewport);
+  const side = viewport !== null && isSide(viewport);
+  const short = viewport !== null && !wide && viewport.h < 700;
   // The number gets what the words leave, so larger letters or longer names never push a time off
   // the first screen.
   const [wordsHeight, setWordsHeight] = useState(284);
   const rem = useSyncExternalStore(onRem, remNow, () => 16);
-  const letters = viewport ? lettersFor(padOf(viewport).w, rem) : undefined;
+  const area = viewport && side ? Math.round(viewport.w * 0.47) : undefined;
+  const letters = viewport ? lettersFor(area ?? padOf(viewport).w, rem) : undefined;
   const [crown, setCrown] = useState(HEAD);
-  const head = letters ? Math.max(HEAD, crown) : HEAD;
+  const least = short ? HEAD_SHORT : HEAD;
+  const head = letters ? Math.max(least, crown) : least;
   useLayoutEffect(() => {
     const sheet = date && sheets.current.get(date);
     const words = sheet && sheet.querySelector<HTMLElement>('.pp-body');
@@ -202,18 +222,18 @@ export function PaperHome({ locale }: { locale: Locale }) {
   }, [date, viewport]);
   const plate = useMemo<PlateSize>(() => {
     if (!viewport) return { w: 390, h: 300 };
-    const topChrome = wide ? 86 : 0;
-    const bottomChrome = wide ? 24 : NAV;
-    return {
-      w: padOf(viewport).w,
-      h: Math.round(
-        Math.min(
-          wide ? 356 : 400,
-          Math.max(158, viewport.h - topChrome - bottomChrome - head - TURN - wordsHeight),
-        ),
-      ),
-    };
-  }, [viewport, wide, wordsHeight, head]);
+    const w = padOf(viewport).w;
+    // On its side the words stand beside the number, so the paper is as tall as the taller of them.
+    if (side)
+      return {
+        w,
+        area,
+        h: Math.max(130, Math.max(viewport.h - NAV_SIDE, wordsHeight + 46) - head),
+      };
+    const chrome = wide ? 86 + 24 : NAV;
+    const room = viewport.h - chrome - head - TURN - wordsHeight;
+    return { w, h: Math.round(Math.min(w * 0.94, Math.max(short ? 138 : 158, room))) };
+  }, [viewport, wide, side, short, area, wordsHeight, head]);
 
   const { ready: riverReady, flat } = useRiver(
     canvas,
@@ -292,7 +312,7 @@ export function PaperHome({ locale }: { locale: Locale }) {
   const lastRip = useRef(0);
 
   const bounds = useCallback(
-    () => ({ w: padOf({ w: window.innerWidth }).w, h: window.innerHeight }),
+    () => ({ w: padOf({ w: window.innerWidth, h: window.innerHeight }).w, h: window.innerHeight }),
     [],
   );
 
@@ -367,7 +387,7 @@ export function PaperHome({ locale }: { locale: Locale }) {
   const onDown = (e: ReactPointerEvent) => {
     swallow.current = false;
     if (view !== 'sheet' || turning || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    if ((e.target as Element).closest('.pp-minis, select, input')) return;
+    if ((e.target as Element).closest('.pp-minis, .pp-ribbon-track, select, input')) return;
     tearing.current = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, from: 0 };
   };
   const onMove = (e: ReactPointerEvent) => {
@@ -660,6 +680,7 @@ export function PaperHome({ locale }: { locale: Locale }) {
         </select>
       </label>
       <span className="pp-tools-end">
+        {!wide && <QuickAsk hotkey={false} />}
         <button type="button" onClick={() => open('wall')} aria-label={t('wall')} title={t('wall')}>
           <svg
             viewBox="0 0 24 24"
@@ -746,6 +767,10 @@ export function PaperHome({ locale }: { locale: Locale }) {
         goTo(d);
         window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
       }}
+      onLab={() => {
+        feedback.play('reveal');
+        setLabOpen(true);
+      }}
     >
       <button type="button" className="pp-share" onClick={share}>
         <Share2 className="size-5" aria-hidden />
@@ -762,6 +787,7 @@ export function PaperHome({ locale }: { locale: Locale }) {
       data-turning={turning ?? undefined}
       data-good={goodNow || undefined}
       data-wide={wide || undefined}
+      data-side={side || undefined}
       data-letters={letters}
     >
       <div className="pp-sky" style={{ background: skyGradient(hour) }} aria-hidden />
@@ -839,14 +865,6 @@ export function PaperHome({ locale }: { locale: Locale }) {
                   top={isTop ? top : <div className="pp-tools" />}
                   onNumber={isTop ? () => open('river') : undefined}
                   onPreviewTime={isTop && wide ? setPreviewTime : undefined}
-                  onStretch={
-                    isTop
-                      ? () => {
-                          feedback.play('reveal');
-                          setLabOpen(true);
-                        }
-                      : undefined
-                  }
                   onExplain={(id) => {
                     feedback.play('kolamDraw');
                     setLeaf(id);

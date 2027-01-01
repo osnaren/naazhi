@@ -20,16 +20,19 @@ pnpm dev                                  # http://localhost:3000
 
 ## Commands
 
-| Command                                                      | What it does                                        |
-| ------------------------------------------------------------ | --------------------------------------------------- |
-| `pnpm dev`                                                   | Run the site                                        |
-| `pnpm build`                                                 | Production build of every package and the site      |
-| `pnpm --filter @naazhi/web start`                            | Serve the production build                          |
-| `pnpm lint` / `pnpm typecheck` / `pnpm test`                 | ESLint, strict TypeScript, Vitest                   |
-| `pnpm format` / `pnpm format:check`                          | Prettier (`pnpm check` runs the check)              |
-| `pnpm content:check`                                         | Validate content files without writing              |
-| `pnpm --filter @naazhi/web exec playwright install chromium` | Once, before the browser tests                      |
-| `pnpm build && pnpm test:e2e`                                | Playwright smoke tests against the production build |
+| Command                                                      | What it does                                       |
+| ------------------------------------------------------------ | -------------------------------------------------- |
+| `pnpm dev`                                                   | Run the site                                       |
+| `pnpm build`                                                 | Production build of every package and the site     |
+| `pnpm --filter @naazhi/web start`                            | Serve the production build                         |
+| `pnpm lint` / `pnpm typecheck` / `pnpm test`                 | ESLint, strict TypeScript, Vitest                  |
+| `pnpm format` / `pnpm format:check`                          | Prettier (`pnpm check` runs the check)             |
+| `pnpm content:check`                                         | Validate content files without writing             |
+| `pnpm --filter @naazhi/web exec playwright install chromium` | Once, before the browser tests                     |
+| `pnpm build && pnpm test:e2e`                                | Playwright tests against the production build      |
+| `pnpm --filter @naazhi/web weight`                           | After a build: each page's scripts against a limit |
+| `pnpm --filter @naazhi/web cards`                            | Print the pictures shown when a page is shared     |
+| `pnpm --filter @naazhi/web art`                              | Bring finished paintings into the app              |
 
 No tests run on GitHub, by choice, so no credits are spent on them. Before merging, run `pnpm check` and then
 `pnpm test:e2e` on your own computer. `pnpm check` alone is not enough: it skips the browser tests.
@@ -41,7 +44,8 @@ No tests run on GitHub, by choice, so no credits are spent on them. Before mergi
 | `NEXT_PUBLIC_SITE_URL` | Build and runtime    | Production origin for canonical URLs, sitemap and Open Graph images |
 | `NAAZHI_PORTRAITS`     | Dev or start server  | Set to `1` to serve `/[locale]/portrait/[id]` for portrait capture  |
 | `PORTRAIT_URL`         | Portrait script      | Base URL of the running site (default `http://localhost:3000`)      |
-| `PW_CHROMIUM_PATH`     | Portrait script, e2e | Use a specific Chromium build                                       |
+| `CARDS_URL`            | Cards script         | Base URL of the running site (default `http://localhost:3000`)      |
+| `PW_CHROMIUM_PATH`     | Portrait, cards, e2e | Use a specific Chromium build                                       |
 | `PORT`                 | Playwright config    | Port for the test server                                            |
 | `CI`                   | Playwright config    | Stricter behaviour in CI                                            |
 

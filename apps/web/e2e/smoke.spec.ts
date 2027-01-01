@@ -107,7 +107,9 @@ test('Q09 preview and cancellation exclude birth data', async ({ page }) => {
   await page.goto('/en/numerology');
   await page.getByRole('textbox', { name: 'Name', exact: true }).fill('முருகன்');
   await page.locator('input[lang="en"]').fill('MuruganTest');
-  await page.locator('input[type=date]').fill('1991-03-17');
+  await page.getByRole('textbox', { name: 'Day', exact: true }).fill('17');
+  await page.getByRole('combobox', { name: 'Month', exact: true }).selectOption('3');
+  await page.getByRole('textbox', { name: 'Year', exact: true }).fill('1991');
   await page.getByRole('button', { name: 'Reveal' }).click();
   const share = page.getByRole('button', { name: 'Share', exact: true }).last();
   await expect(share).toBeVisible({ timeout: 15000 });
@@ -129,5 +131,24 @@ test('Q09 preview and cancellation exclude birth data', async ({ page }) => {
       expect(value).toContain('as=MuruganTest');
       expect(value).not.toContain('1991');
     } else expect(value).toBeNull();
+  }
+});
+
+test('every kind of page brings its own picture when shared', async ({ request, isMobile }) => {
+  test.skip(isMobile, 'the same for both');
+  for (const path of [
+    '/ta',
+    '/ta/porutham',
+    '/en/learn/what-is-josiyam',
+    '/ta/rasis/mesham',
+    '/en/grahas/guru',
+    '/ta/numbers/3',
+  ]) {
+    const html = await (await request.get(path)).text();
+    const image = /property="og:image" content="([^"]+)"/.exec(html)?.[1];
+    expect(image, path).toBeTruthy();
+    const picture = await request.get(new URL(image!).pathname);
+    expect(picture.status(), image).toBe(200);
+    expect(picture.headers()['content-type']).toMatch(/^image\/(jpeg|png)/);
   }
 });

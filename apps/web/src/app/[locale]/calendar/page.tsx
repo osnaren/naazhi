@@ -1,3 +1,4 @@
+import { LessonDoor } from '@/features/learn/lesson-door';
 import { TAMIL_MONTHS } from '@naazhi/core';
 import { pick, type Locale } from '@naazhi/i18n';
 import { AdhishthanaRule, Container } from '@naazhi/ui';
@@ -51,6 +52,7 @@ export default async function CalendarPage({ params }: Props) {
           </ol>
         </section>
       </Container>
+      <LessonDoor slug="sixty-tamil-years-and-seasons" locale={locale} />
     </>
   );
 }

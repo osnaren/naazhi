@@ -224,7 +224,7 @@ export function monthlyFasts(
         kind: 'vratham',
         anchor: 'midday',
         overlap,
-        name: { en: 'Vinayaka Chaturthi', ta: 'விநாயக சதுர்த்தி' },
+        name: { en: 'Chaturthi fast', ta: 'சதுர்த்தி விரதம்' },
       });
   }
   if (
@@ -236,7 +236,7 @@ export function monthlyFasts(
       id: 'sashti',
       kind: 'vratham',
       anchor: 'daylight',
-      name: { en: 'Skanda Sashti', ta: 'கந்த சஷ்டி' },
+      name: { en: 'Sashti fast', ta: 'சஷ்டி விரதம்' },
     });
   // First published household date. A skipped Dvadashi moves the candidate one day earlier.
   const tomorrowIndex = at(+tomorrow.sunrise) % 15;

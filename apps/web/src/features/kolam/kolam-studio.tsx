@@ -5,7 +5,6 @@ import { pick, type Locale } from '@naazhi/i18n';
 import {
   KOLAM_FAMILY_INFO,
   ORAM_VARIANTS,
-  drawingAt,
   hashText,
   kolamForContext,
   makeKolamByFamily,
@@ -14,331 +13,304 @@ import {
   type RichKolam,
 } from '@naazhi/kolam';
 import { useReducedMotion } from '@naazhi/motion';
-import { AdhishthanaRule, Button, DateKolam, OramKolam, Switch } from '@naazhi/ui';
-import { Download, Pause, Play, RotateCcw } from 'lucide-react';
+import { Button, DateKolam, OramKolam } from '@naazhi/ui';
+import { ChevronLeft, ChevronRight, Hand, Share2, Wind } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { showToast } from '@/components/ui/olai-toast';
+import { useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNow } from '@/features/paper/use-now';
+import { dateWords } from '@/features/paper/words';
+import { drawKolamCard, saveBlob, shareBlob } from '@/lib/export/card';
 import { useFeedback } from '@/lib/settings/use-feedback';
+import { FlourFloor, pourOf } from './flour';
+import '@/features/tools/workbenches.css';
 import './kolam.css';
 
-const f = (v: number) => String(Math.round(v * 100) / 100);
+const DAY = 86_400_000;
+const shift = (date: string, days: number) =>
+  new Date(Date.parse(date) + days * DAY).toISOString().slice(0, 10);
 
-function partialStrandPath(
-  points: readonly { readonly x: number; readonly y: number }[],
-  share: number,
-  scale: number,
-) {
-  if (share <= 0) return '';
-  if (share >= 0.999) {
-    return `M${points.map((p) => `${f(p.x * scale)} ${f(p.y * scale)}`).join('L')}Z`;
-  }
-  const count = Math.max(2, Math.ceil(points.length * share));
-  return `M${points
-    .slice(0, count)
-    .map((p) => `${f(p.x * scale)} ${f(p.y * scale)}`)
-    .join('L')}`;
-}
-
-/** Interactive 8-family Tamil Kolam Studio & Daily Pulli Drawing Guide. */
-export function KolamStudio({ locale, initialDate }: { locale: Locale; initialDate?: string }) {
+/** Today's kolam on the floor in front of the door, to draw with your own finger. */
+export function KolamStudio({ locale }: { locale: Locale }) {
   const t = useTranslations('kolamPage');
-  const toastT = useTranslations('toast');
-  const reduced = useReducedMotion();
+  const now = useNow();
+  const asked = useSearchParams().get('date');
+  const today = now ? localDay(new Date(now), 'Asia/Kolkata') : null;
+  const first = asked && /^\d{4}-\d{2}-\d{2}$/.test(asked) && Date.parse(asked) ? asked : today;
+  const [turned, setTurned] = useState<string | null>(null);
+  const [family, setFamily] = useState<KolamFamily | null>(null);
   const feedback = useFeedback();
+  const date = turned ?? first;
 
-  const [seedText, setSeedText] = useState(() => {
-    if (initialDate) return initialDate;
-    if (typeof window !== 'undefined') {
-      const fromUrl = new URLSearchParams(window.location.search).get('date');
-      if (fromUrl && /^\d{4}-\d{2}-\d{2}$/.test(fromUrl)) return fromUrl;
-    }
-    return localDay(new Date(), 'Asia/Kolkata');
-  });
-  const [selectedFamily, setSelectedFamily] = useState<KolamFamily | 'auto'>('auto');
-  const [showDots, setShowDots] = useState(true);
-  const [kaavi, setKaavi] = useState(true);
-  const [progress, setProgress] = useState(reduced ? 1 : 0);
-  const [playing, setPlaying] = useState(!reduced);
-  const svgRef = useRef<SVGSVGElement>(null);
+  const kolam = useMemo<RichKolam | null>(() => {
+    if (!date) return null;
+    return family
+      ? makeKolamByFamily(family, hashText(`${family}:${date}`))
+      : kolamForContext('daily', date);
+  }, [date, family]);
 
-  const kolam: RichKolam = useMemo(() => {
-    const key = seedText.trim() || 'naazhi';
-    if (selectedFamily === 'auto') return kolamForContext('daily', key);
-    return makeKolamByFamily(selectedFamily, hashText(`${selectedFamily}:${key}`));
-  }, [seedText, selectedFamily]);
-
-  const familyMeta =
-    KOLAM_FAMILY_INFO.find((item) => item.id === kolam.family) ?? KOLAM_FAMILY_INFO[0]!;
-
-  useEffect(() => {
-    if (!playing || reduced) return;
-    let raf = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      const dt = Math.min(50, now - last);
-      last = now;
-      setProgress((prev) => {
-        const next = prev + dt / 7500;
-        if (next >= 1) {
-          setPlaying(false);
-          return 1;
-        }
-        return next;
-      });
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [playing, reduced]);
-
-  const drawn = useMemo(() => drawingAt(kolam, progress), [kolam, progress]);
-  const scale = 22;
-  const half = (kolam.reach + 0.35) * scale;
-
-  const replay = () => {
-    feedback.play('kolamDraw');
-    setProgress(0);
-    setPlaying(true);
-  };
-
-  const downloadSvg = () => {
-    const el = svgRef.current;
-    if (!el) return;
-    const blob = new Blob([el.outerHTML], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `naazhi-kolam-${kolam.family}-${seedText.replace(/[^a-z0-9-]/gi, '') || 'guide'}.svg`;
-    a.click();
-    URL.revokeObjectURL(url);
-    feedback.play('tap');
-    showToast(toastT('downloaded'));
-  };
-
-  const downloadPng = () => {
-    const el = svgRef.current;
-    if (!el) return;
-    const xml = new XMLSerializer().serializeToString(el);
-    const img = new Image();
-    img.onload = () => {
-      const size = 1080;
-      const c = document.createElement('canvas');
-      c.width = size;
-      c.height = size;
-      const g = c.getContext('2d')!;
-      g.fillStyle = '#6e2014';
-      g.fillRect(0, 0, size, size);
-      g.drawImage(img, 90, 90, size - 180, size - 180);
-      g.fillStyle = '#fff3dc';
-      g.font = '600 28px system-ui, sans-serif';
-      g.textAlign = 'center';
-      g.fillText(
-        `${pick(familyMeta.name, locale)} · ${kolam.formula} · naazhi.now`,
-        size / 2,
-        size - 36,
-      );
-      c.toBlob((blob) => {
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `naazhi-kolam-${seedText.replace(/[^a-z0-9-]/gi, '') || 'guide'}.png`;
-        a.click();
-        URL.revokeObjectURL(url);
-      }, 'image/png');
-    };
-    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
-    feedback.play('tap');
-    showToast(toastT('downloaded'));
+  if (!date || !kolam) return <div className="min-h-[150svh]" aria-busy />;
+  const info = KOLAM_FAMILY_INFO.find((f) => f.id === kolam.family)!;
+  const turn = (by: number) => {
+    feedback.play('tick');
+    setFamily(null);
+    setTurned(shift(date, by));
   };
 
   return (
-    <div className="space-y-16">
-      {/* Main interactive stage */}
-      <section className="ks-stage">
-        <div className="ks-canvas-card">
-          <svg
-            ref={svgRef}
-            viewBox={`${-half} ${-half} ${half * 2} ${half * 2}`}
-            fill="none"
-            className="ks-svg"
-            role="img"
-            aria-label={pick(familyMeta.name, locale)}
-          >
-            {kaavi && kolam.kaavi && drawn.done && (
-              <g
-                stroke="#d25233"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                opacity="0.86"
-              >
-                {kolam.kaavi.map((s, i) => (
-                  <path key={`k-${i}`} d={strandPath(s, scale)} />
-                ))}
-              </g>
-            )}
-            {showDots && (
-              <g fill="#fff3dc">
-                {kolam.dots.slice(0, drawn.dots).map((d, i) => (
-                  <circle key={i} cx={f(d.x * scale)} cy={f(d.y * scale)} r="2.2" />
-                ))}
-              </g>
-            )}
-            <g stroke="#fff8ea" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-              {kolam.strands.map((s, i) => {
-                const d = partialStrandPath(s.points, drawn.strands[i] ?? 0, scale);
-                return d ? <path key={i} d={d} /> : null;
-              })}
-            </g>
-            {kolam.accents && drawn.done && (
-              <g fill="#ffcf6b">
-                {kolam.accents.map((p, i) => (
-                  <circle key={`a-${i}`} cx={f(p.x * scale)} cy={f(p.y * scale)} r="3.2" />
-                ))}
-              </g>
-            )}
-            {!drawn.done && progress > 0 && (
-              <g transform={`translate(${f(drawn.hand.x * scale)} ${f(drawn.hand.y * scale)})`}>
-                <circle r="6" fill="#ffcf6b" opacity="0.34" />
-                <circle r="2.8" fill="#fff8ea" />
-              </g>
-            )}
-          </svg>
-        </div>
-
-        <div className="ks-controls">
-          <div className="space-y-2">
-            <h2 className="font-display text-3xl text-ink">{pick(familyMeta.name, locale)}</h2>
-            <p className="text-ink-soft">{pick(familyMeta.note, locale)}</p>
-            <p className="ks-meta">
-              <span>{kolam.formula}</span> · <span>{t('dots', { n: kolam.dots.length })}</span> ·{' '}
-              <span>{t('strands', { n: kolam.strands.length })}</span>
+    <div className="tb">
+      <div className="ks">
+        <Floor
+          key={`${kolam.family}-${date}`}
+          kolam={kolam}
+          name={pick(info.name, locale)}
+          day={dateWords(date, locale, { day: 'numeric', month: 'long', year: 'numeric' })}
+        />
+        <div className="ks-side">
+          <div className="ks-day">
+            <button type="button" aria-label={t('dayBefore')} onClick={() => turn(-1)}>
+              <ChevronLeft className="size-7" aria-hidden />
+            </button>
+            <p aria-live="polite">
+              <b>{dateWords(date, locale, { weekday: 'long' })}</b>
+              <small>{dateWords(date, locale, { day: 'numeric', month: 'long' })}</small>
             </p>
+            <button type="button" aria-label={t('dayAfter')} onClick={() => turn(1)}>
+              <ChevronRight className="size-7" aria-hidden />
+            </button>
           </div>
-
-          <div className="ks-player">
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="primary"
-                onClick={() => {
-                  if (progress >= 1) replay();
-                  else setPlaying((p) => !p);
-                }}
-              >
-                {playing ? (
-                  <>
-                    <Pause className="size-4" aria-hidden /> {t('pause')}
-                  </>
-                ) : (
-                  <>
-                    <Play className="size-4" aria-hidden /> {t('resume')}
-                  </>
-                )}
-              </Button>
-              <Button type="button" variant="outline" onClick={replay}>
-                <RotateCcw className="size-4" aria-hidden /> {t('replay')}
-              </Button>
+          <div>
+            <h2 className="tb-h">{pick(info.name, locale)}</h2>
+            <p>{pick(info.note, locale)}</p>
+          </div>
+          <div>
+            <h3 className="ks-pick">{t('kinds')}</h3>
+            <div className="ks-kinds" role="group" aria-label={t('kinds')}>
+              {KOLAM_FAMILY_INFO.filter((f) => f.id !== 'oram-frieze').map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  aria-pressed={f.id === kolam.family}
+                  onClick={() => {
+                    feedback.play('tap');
+                    setFamily(f.id);
+                  }}
+                >
+                  <DateKolam family={f.id} date={date} weight={0.12} className="text-kolam" />
+                  <span>{pick(f.name, locale)}</span>
+                </button>
+              ))}
             </div>
-
-            <label className="block space-y-1">
-              <span className="text-sm text-ink-soft">{t('scrubLabel')}</span>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                value={Math.round(progress * 100)}
-                onChange={(e) => {
-                  setPlaying(false);
-                  setProgress(Number(e.target.value) / 100);
-                }}
-                className="w-full accent-[var(--nz-gold)]"
-              />
-            </label>
-          </div>
-
-          <div className="space-y-3 border-t border-line pt-4">
-            <label className="block space-y-1.5">
-              <span className="text-sm font-semibold text-ink">{t('seedLabel')}</span>
-              <input
-                type="text"
-                value={seedText}
-                onChange={(e) => {
-                  setSeedText(e.target.value);
-                  setProgress(1);
-                  setPlaying(false);
-                }}
-                placeholder="2027-01-15"
-                className="ks-input"
-              />
-            </label>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Switch label={t('showDots')} checked={showDots} onCheckedChange={setShowDots} />
-              <Switch label={t('kaavi')} checked={kaavi} onCheckedChange={setKaavi} />
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-3 border-t border-line pt-4">
-            <Button type="button" variant="outline" onClick={downloadPng}>
-              <Download className="size-4" aria-hidden /> {t('downloadPng')}
-            </Button>
-            <Button type="button" variant="outline" onClick={downloadSvg}>
-              <Download className="size-4" aria-hidden /> {t('downloadSvg')}
-            </Button>
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* Gallery of all 8 Tamil kolam families */}
-      <section className="space-y-6">
-        <AdhishthanaRule label={t('allFamilies')} />
-        <div className="ks-gallery">
-          {KOLAM_FAMILY_INFO.filter((x) => x.id !== 'oram-frieze').map((item) => {
-            const active =
-              selectedFamily === item.id || (selectedFamily === 'auto' && kolam.family === item.id);
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className="ks-card nz-panel"
-                data-active={active || undefined}
-                onClick={() => {
-                  feedback.play('kolamDraw');
-                  setSelectedFamily(item.id);
-                  setProgress(reduced ? 1 : 0);
-                  setPlaying(!reduced);
-                }}
-              >
-                <DateKolam
-                  family={item.id}
-                  date={seedText || '2027-01-01'}
-                  kaavi={kaavi}
-                  accents
-                  className="size-36 text-kolam"
-                />
-                <b>{pick(item.name, locale)}</b>
-                <small>{pick(item.note, locale)}</small>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Six threshold Oram & Thoranam border friezes */}
-      <section className="space-y-6">
-        <AdhishthanaRule label={t('bordersTitle')} />
-        <p className="max-w-2xl text-ink-soft">{t('bordersLead')}</p>
-        <div className="space-y-4">
-          {ORAM_VARIANTS.map((variant) => (
-            <div key={variant} className="ks-border-row nz-panel">
-              <span className="text-sm font-semibold text-gold-bright">{variant}</span>
-              <OramKolam variant={variant} repeats={12} className="h-10 w-full text-kolam" />
-            </div>
+      <section>
+        <h2 className="tb-h">{t('borders')}</h2>
+        <p className="tb-note">{t('bordersLead')}</p>
+        <ol className="ks-steps">
+          {ORAM_VARIANTS.map((v, i) => (
+            <li key={v} style={{ '--i': i } as React.CSSProperties}>
+              <OramKolam variant={v} repeats={11} className="text-kolam" />
+              <span>{t(`border.${v}`)}</span>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
+    </div>
+  );
+}
+
+type Mode = 'laying' | 'yours' | 'watching' | 'done';
+
+/** The floor itself. The flour follows your finger, or pours by itself if you would rather watch. */
+function Floor({ kolam, name, day }: { kolam: RichKolam; name: string; day: string }) {
+  const t = useTranslations('kolamPage');
+  const reduced = useReducedMotion();
+  const feedback = useFeedback();
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const hand = useRef<HTMLButtonElement>(null);
+  const floor = useRef<FlourFloor | null>(null);
+  const pour = useMemo(() => pourOf(kolam), [kolam]);
+  // The dots are laid and the first loop begun, so it is plain what to do next.
+  const begun = Math.round(pour.length * 0.05);
+  const at = useRef({ dots: 0, grains: 0 });
+  const [mode, setMode] = useState<Mode>('laying');
+
+  const show = useCallback(() => {
+    const { dots, grains } = at.current;
+    const done = grains >= pour.length;
+    floor.current?.draw(dots, grains, done);
+    const next = pour[Math.min(grains, pour.length - 1)]!;
+    const place = (v: number) => `${50 + (v / (kolam.reach + 0.45)) * 50}%`;
+    hand.current?.style.setProperty('left', place(next.x));
+    hand.current?.style.setProperty('top', place(next.y));
+    return done;
+  }, [kolam, pour]);
+
+  const finish = useCallback(() => {
+    setMode('done');
+    feedback.play('success');
+  }, [feedback]);
+
+  // The canvas is as sharp as the screen, and is poured again if its size changes.
+  useEffect(() => {
+    const el = canvas.current!;
+    const watch = new ResizeObserver(() => {
+      const size = Math.round(el.clientWidth * Math.min(2, devicePixelRatio));
+      if (!size || el.width === size) return;
+      el.width = el.height = size;
+      floor.current = new FlourFloor(el.getContext('2d')!, size, kolam, pour, true);
+      show();
+    });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [kolam, pour, show]);
+
+  // Laying the dots, and pouring by itself.
+  useEffect(() => {
+    if (mode !== 'laying' && mode !== 'watching') return;
+    if (reduced) {
+      at.current = { dots: kolam.dots.length, grains: mode === 'laying' ? begun : pour.length };
+      const timer = setTimeout(() => {
+        show();
+        setMode(mode === 'laying' ? 'yours' : 'done');
+      });
+      return () => clearTimeout(timer);
+    }
+    let frame = 0;
+    let last = performance.now();
+    let dots = at.current.dots;
+    let grains = at.current.grains;
+    const speed = pour.length / 7000;
+    const step = (time: number) => {
+      const gone = Math.min(50, time - last);
+      last = time;
+      if (dots < kolam.dots.length) {
+        const before = Math.floor(dots);
+        dots = Math.min(kolam.dots.length, dots + (gone * kolam.dots.length) / 900);
+        if (Math.floor(dots) > before && before % 3 === 0) feedback.play('tick');
+      } else grains = Math.min(pour.length, grains + gone * speed);
+      at.current = { dots: Math.floor(dots), grains: Math.floor(grains) };
+      const done = show();
+      if (done) finish();
+      else if (mode === 'laying' && grains >= begun) setMode('yours');
+      else frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [begun, feedback, finish, kolam, mode, pour, reduced, show]);
+
+  /** Flour goes on as far as the finger has followed the line, and never jumps to another loop. */
+  const follow = (clientX: number, clientY: number) => {
+    const box = canvas.current!.getBoundingClientRect();
+    const scale = (kolam.reach + 0.45) / (box.width / 2);
+    const x = (clientX - box.left - box.width / 2) * scale;
+    const y = (clientY - box.top - box.height / 2) * scale;
+    const from = at.current.grains;
+    const strand = pour[Math.min(from, pour.length - 1)]!.strand;
+    let best = from;
+    let near = 0.62;
+    for (let i = from; i < Math.min(pour.length, from + 42) && pour[i]!.strand === strand; i++) {
+      const far = Math.hypot(pour[i]!.x - x, pour[i]!.y - y);
+      if (far < near) {
+        near = far;
+        best = i + 1;
+      }
+    }
+    if (best === from) return;
+    // A loop that is all but closed closes itself, and the hand goes to where the next one starts.
+    const end = pour.findLastIndex((g) => g.strand === strand) + 1;
+    if (end - best < 10) best = end;
+    at.current.grains = best;
+    if (Math.floor(best / 60) > Math.floor(from / 60)) feedback.play('tick');
+    if (show()) finish();
+  };
+  const onward = (grains: number) => {
+    at.current.grains = Math.min(pour.length, at.current.grains + grains);
+    if (show()) finish();
+  };
+  const wipe = () => {
+    feedback.play('whoosh');
+    at.current = { dots: 0, grains: 0 };
+    show();
+    setMode('laying');
+  };
+  const share = async () => {
+    const title = t('ofDay', { day });
+    const blob = await drawKolamCard(canvas.current!, title, name);
+    const file = 'naazhi-kolam.png';
+    if (!(await shareBlob(blob, file, title))) saveBlob(blob, file);
+  };
+
+  const loops = kolam.strands.length;
+  const half = kolam.reach + 0.45;
+  return (
+    <div className="ks-floor" data-mode={mode}>
+      <div className="ks-canvas">
+        <svg
+          className="ks-guide"
+          viewBox={`${-half} ${-half} ${half * 2} ${half * 2}`}
+          fill="none"
+          aria-hidden
+        >
+          {kolam.strands.map((s, i) => (
+            <path key={i} d={strandPath(s, 1)} />
+          ))}
+        </svg>
+        <canvas ref={canvas} role="img" aria-label={`${t('ofDay', { day })}. ${name}`} />
+        <button
+          ref={hand}
+          type="button"
+          className="ks-hand"
+          aria-label={t('onward')}
+          hidden={mode === 'done'}
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            setMode('yours');
+          }}
+          onPointerMove={(e) => {
+            if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+            // Every place the finger passed, not only where it is at the next frame.
+            for (const p of e.nativeEvent.getCoalescedEvents?.() ?? [e])
+              follow(p.clientX, p.clientY);
+            follow(e.clientX, e.clientY);
+          }}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'ArrowRight') return;
+            e.preventDefault();
+            setMode('yours');
+            onward(24);
+          }}
+        >
+          <Hand className="size-5" aria-hidden />
+        </button>
+      </div>
+      <p className="ks-say" aria-live="polite">
+        {mode === 'done'
+          ? t('finished', { dots: kolam.dots.length, lines: loops })
+          : t(mode === 'watching' ? 'watching' : 'yours')}
+      </p>
+      <div className="tb-acts justify-center">
+        {mode !== 'done' && (
+          <Button
+            variant={mode === 'watching' ? 'ghost' : 'primary'}
+            onClick={() => setMode(mode === 'watching' ? 'yours' : 'watching')}
+          >
+            {t(mode === 'watching' ? 'myself' : 'watch')}
+          </Button>
+        )}
+        {mode === 'done' && (
+          <Button onClick={share}>
+            <Share2 className="size-5" aria-hidden />
+            {t('share')}
+          </Button>
+        )}
+        <Button variant="ghost" onClick={wipe}>
+          <Wind className="size-5" aria-hidden />
+          {t('wipe')}
+        </Button>
+      </div>
     </div>
   );
 }

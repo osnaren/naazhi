@@ -1,3 +1,4 @@
+import { LessonDoor } from '@/features/learn/lesson-door';
 import type { Locale } from '@naazhi/i18n';
 import { Container } from '@naazhi/ui';
 import type { Metadata } from 'next';
@@ -46,6 +47,7 @@ export default async function NumerologyPage({ params }: Props) {
       <Container size="wide" className="pt-24 sm:pt-28">
         <NumerologyTool grahas={grahaCards(locale)} numbers={numberCards(locale)} />
       </Container>
+      <LessonDoor slug="how-name-numerology-works" locale={locale} />
     </>
   );
 }

@@ -1,5 +1,5 @@
 ---
-title: The five limbs of a Tamil panchangam and Rahu Kalam
+title: The five limbs of a panchangam
 description: 'Learn the five limbs and how local daylight determines Rahu Kalam.'
 faq:
   - q: Why does Rahu Kalam shift slightly between Chennai and London?

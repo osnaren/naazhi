@@ -1,8 +1,8 @@
 'use client';
 
-import { localDay } from '@naazhi/core';
 import type { KolamContext, KolamFamily } from '@naazhi/kolam';
 import { cn, DateKolam } from '@naazhi/ui';
+import { dayInIndia } from '@/lib/day-in-india';
 import { useEffect, useRef, useState } from 'react';
 
 /** Today's kolam (or a contextual floor/sky kolam), drawn when it comes into view. */
@@ -22,7 +22,7 @@ export function TodayKolam({
     if (!el) return;
     const seen = new IntersectionObserver(([entry]) => {
       if (!entry?.isIntersecting) return;
-      setDate(localDay(new Date(), 'Asia/Kolkata'));
+      setDate(dayInIndia());
       seen.disconnect();
     });
     seen.observe(el);

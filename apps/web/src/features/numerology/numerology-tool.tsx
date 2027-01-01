@@ -20,11 +20,11 @@ import { Planet } from '@/components/stage/planet';
 import type { GrahaCard } from '@/lib/content/graha-cards';
 import type { NumberCard } from '@/lib/content/number-cards';
 import { useFeedback } from '@/lib/settings/use-feedback';
+import { DateParts, dayOf, type Parts } from '@/features/birth/date-parts';
 import { Counting } from './counting';
 import { LetterTable } from './letter-table';
 import { NameHistory } from './name-history';
 import { Reading } from './reading';
-import { useFormatNumber } from './use-format-number';
 import { useNameHistory } from './use-history';
 import './name.css';
 
@@ -62,13 +62,14 @@ export function NumerologyTool({
   const t = useTranslations('numerology');
   const locale = useLocale();
   const feedback = useFeedback();
-  const fmt = useFormatNumber();
   const addHistory = useNameHistory((s) => s.add);
   useAmbientScene('focus');
 
   const [name, setName] = useState('');
   const [spelling, setSpelling] = useState('');
-  const [date, setDate] = useState('');
+  const [born, setBorn] = useState<Parts>({ d: '', m: '', y: '' });
+  // Half a date is a mistake to point out; no date at all is fine.
+  const date = dayOf(born) ?? (born.d || born.m || born.y ? 'unfinished' : '');
   const [systemId, setSystemId] = useState<string>(numerologySystems.defaultItem.id);
   const [error, setError] = useState<string | null>(null);
   const [revealed, setRevealed] = useState<Revealed | null>(null);
@@ -221,10 +222,10 @@ export function NumerologyTool({
                     <small>{t('readAsHint')}</small>
                   </label>
                 )}
-                <label className="nz-field">
-                  <span>{t('dateLabel')}</span>
-                  <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-                </label>
+                <fieldset className="bl-date nz-name-born">
+                  <legend>{t('dateLabel')}</legend>
+                  <DateParts locale={locale} value={born} onChange={setBorn} />
+                </fieldset>
                 <div className="nz-field">
                   <span>{t('systemLabel')}</span>
                   <Segmented
@@ -279,7 +280,7 @@ export function NumerologyTool({
                 className="nz-name-planet"
               />
             ) : (
-              live && <b aria-hidden>{fmt(live.root!)}</b>
+              live && <b aria-hidden>{live.root!}</b>
             )}
           </div>
           {revealed && (

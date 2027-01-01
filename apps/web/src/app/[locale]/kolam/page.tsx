@@ -2,6 +2,7 @@ import type { Locale } from '@naazhi/i18n';
 import { Container } from '@naazhi/ui';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { Suspense } from 'react';
 import { PageHeader } from '@/components/shared/page-header';
 import { KolamStudio } from '@/features/kolam/kolam-studio';
 import { breadcrumbs, JsonLd } from '@/lib/seo/json-ld';
@@ -14,7 +15,12 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'kolamPage' });
-  return buildMetadata({ locale, path: '/kolam', title: t('title'), description: t('lead') });
+  return buildMetadata({
+    locale,
+    path: '/kolam',
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+  });
 }
 
 export default async function KolamPage({ params }: Props) {
@@ -32,9 +38,17 @@ export default async function KolamPage({ params }: Props) {
           { name: nav('kolam'), path: '/kolam' },
         ])}
       />
-      <PageHeader title={t('title')} lead={t('lead')} locale={locale} />
-      <Container size="wide" className="pb-20">
-        <KolamStudio locale={locale} />
+      <PageHeader
+        plain
+        title={t('title')}
+        lead={t('lead')}
+        locale={locale}
+        back={{ href: '/tools', label: nav('tools') }}
+      />
+      <Container size="wide">
+        <Suspense fallback={<div className="min-h-[150svh]" aria-busy />}>
+          <KolamStudio locale={locale} />
+        </Suspense>
       </Container>
     </>
   );

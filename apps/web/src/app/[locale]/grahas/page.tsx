@@ -1,3 +1,4 @@
+import { LessonDoor } from '@/features/learn/lesson-door';
 import type { Locale } from '@naazhi/i18n';
 import { AdhishthanaRule, Container } from '@naazhi/ui';
 import type { Metadata } from 'next';
@@ -45,6 +46,7 @@ export default async function GrahasPage({ params }: Props) {
           <GrahaIndex grahas={grahas} shadowLabel={home('shadow')} readMore={t('readMore')} />
         </section>
       </Container>
+      <LessonDoor slug="graha-friendships" locale={locale} />
     </>
   );
 }

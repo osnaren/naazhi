@@ -6,7 +6,9 @@ A report holds the kind of error, the page, the build, the place in our own scri
 holds the error's message, the page's query, a cookie or anything typed. The receiver checks every field again, because
 anyone can post to it.
 
-## Connecting it to the web app
+## How the web app uses it
+
+This is in place: the route is `app/api/fault`, the reporter is `lib/report-fault.ts`, and the privacy page says so.
 
 1. Add `@naazhi/reporting` to the app's dependencies and to `transpilePackages`.
 2. Receive reports in a route handler, such as `app/api/fault/route.ts`:

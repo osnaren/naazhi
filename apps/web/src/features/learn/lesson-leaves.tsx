@@ -4,13 +4,22 @@ import type { Lesson } from '@naazhi/content';
 import { pick, type Locale } from '@naazhi/i18n';
 import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
 import { useFeedback } from '@/lib/settings/use-feedback';
 import { useCompletedLessons } from './completed';
 import { HANDS_ON } from './hands-on-slugs';
 
+export interface LeafOf extends Pick<
+  Lesson,
+  'slug' | 'order' | 'minutes' | 'title' | 'description'
+> {
+  /** The lesson's own palm-leaf drawing. */
+  readonly plate: ReactNode;
+}
+
 /** The lessons as one manuscript: a leaf each, held together by the cord through their holes. */
-export function LessonLeaves({ lessons, locale }: { lessons: readonly Lesson[]; locale: Locale }) {
+export function LessonLeaves({ lessons, locale }: { lessons: readonly LeafOf[]; locale: Locale }) {
   const t = useTranslations('learn');
   const feedback = useFeedback();
   const read = useCompletedLessons();
@@ -41,6 +50,9 @@ export function LessonLeaves({ lessons, locale }: { lessons: readonly Lesson[]; 
                     {t('minutes', { n: lesson.minutes })}
                     {HANDS_ON[lesson.slug] && `, ${t('tryIt')}`}
                   </small>
+                </span>
+                <span aria-hidden className="nz-chuvadi-plate">
+                  {lesson.plate}
                 </span>
                 {done && <Check className="size-5 shrink-0" aria-hidden />}
               </Link>

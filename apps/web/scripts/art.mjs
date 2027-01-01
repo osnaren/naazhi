@@ -42,6 +42,8 @@ for (const name of readdirSync(FROM)) {
   if (/^\.(png|jpe?g|webp)$/i.test(ext)) files.set(base.toLowerCase(), join(FROM, name));
 }
 const placeFile = join(FROM, 'place.json');
+// A rasi's drawing or a special day's painting needs no line here: its name says what it is for.
+for (const name of files.keys()) if (/^(rasi|day)-[a-z-]+$/.test(name)) CUTOUTS.push(name);
 const place = existsSync(placeFile) ? JSON.parse(readFileSync(placeFile, 'utf8')) : {};
 mkdirSync(TO, { recursive: true });
 

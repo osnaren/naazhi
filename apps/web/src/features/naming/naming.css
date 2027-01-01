@@ -1,0 +1,107 @@
+/* Four letters drawn on the red floor in rice flour. */
+.nm {
+  display: grid;
+  gap: 30px;
+}
+.nm-letters ul {
+  display: grid;
+  margin-top: 10px;
+  gap: 6px 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.nm-letters li button {
+  display: grid;
+  width: 100%;
+  min-height: 176px;
+  align-content: start;
+  padding: 12px 6px 10px;
+  color: var(--nz-ink-soft);
+  cursor: pointer;
+  justify-items: center;
+}
+.nm-letters b {
+  color: var(--nz-kolam);
+  font-size: clamp(4.6rem, 23vw, 7.4rem);
+  font-stretch: 88%;
+  font-weight: 650;
+  line-height: 1.28;
+  /* Flour never lies in a clean edge: a few grains fall beside the line. */
+  text-shadow:
+    0 0 1px var(--nz-kolam),
+    1.5px 1.5px 0 rgb(255 255 255 / 0.16),
+    -2px 2px 3px rgb(255 255 255 / 0.13);
+  animation: nm-pour 900ms cubic-bezier(0.3, 0.6, 0.2, 1) backwards;
+}
+@keyframes nm-pour {
+  from {
+    clip-path: inset(-10% 100% -10% 0);
+  }
+  to {
+    clip-path: inset(-10% -10% -10% -10%);
+  }
+}
+html[data-letters] .nm-letters b {
+  font-size: 21vw;
+}
+.nm-letters li:nth-child(2) b {
+  animation-delay: 140ms;
+}
+.nm-letters li:nth-child(3) b {
+  animation-delay: 280ms;
+}
+.nm-letters li:nth-child(4) b {
+  animation-delay: 420ms;
+}
+.nm-letters li[data-mine] b {
+  color: var(--nz-gold-bright);
+  text-shadow: 0 0 26px rgb(255 190 70 / 0.5);
+}
+.nm-letters span {
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+.nm-letters em {
+  color: var(--nz-gold-bright);
+  font-size: 1.04rem;
+  font-style: normal;
+  font-weight: 700;
+}
+.nm-letters small {
+  font-size: 1rem;
+  line-height: 1.35;
+}
+@media (hover: hover) {
+  .nm-letters li button:hover b {
+    color: var(--nz-gold-bright);
+  }
+}
+.nm-name {
+  display: grid;
+  align-items: end;
+  margin: 22px 0 10px;
+  gap: 14px;
+}
+@media (min-width: 560px) {
+  .nm-name {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+@media (min-width: 900px) {
+  .nm {
+    align-items: start;
+    gap: clamp(40px, 6vw, 96px);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+  .nm-letters {
+    margin-top: -150px;
+  }
+  main:has(.nm) .nz-opening .nz-mark-floor {
+    display: none;
+  }
+  main:has(.nm) .nz-opening-in > :is(h1, p) {
+    max-width: min(42%, 34rem);
+  }
+}
+html[data-motion='reduced'] .nm-letters b {
+  animation: none;
+}

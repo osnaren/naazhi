@@ -3,11 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "sideEffects": [
-    "./src/gsap.ts"
-  ],
+  "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./smooth-scroll": "./src/smooth-scroll.tsx"
   },
   "scripts": {
     "lint": "eslint .",

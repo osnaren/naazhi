@@ -1,40 +1,40 @@
-import { Container, HEADING_SIZES, Lead, cn } from '@naazhi/ui';
+import { Container, cn } from '@naazhi/ui';
 import type { ReactNode } from 'react';
+import { Crumb } from './atlas-parts';
 import { TodayKolam } from './today-kolam';
 
-/** How a page opens. The ground it stands on puts its own mark beside the title. */
+/**
+ * How a page opens: what it is, one line about it, and then the thing itself. On a phone the page's
+ * own work has to begin on the first screen, so the title stays small enough to leave it room.
+ */
 export function PageHeader({
   title,
   lead,
   locale,
+  back,
+  plain = false,
   children,
-  aside,
 }: {
   title: string;
   lead?: string;
   locale: string;
+  /** The way back to the list this page belongs to. */
+  back?: { href: string; label: string };
+  /** For a page whose own work is a kolam, so there are never two at once. */
+  plain?: boolean;
   children?: ReactNode;
-  aside?: ReactNode;
 }) {
   return (
     <header className="nz-opening">
-      <TodayKolam className="nz-mark-floor" />
+      {!plain && <TodayKolam className="nz-mark-floor" />}
       <i className="nz-mark-leaf" aria-hidden />
-      <Container
-        size="wide"
-        className="relative grid gap-8 pt-28 pb-10 sm:pt-36 sm:pb-14 lg:grid-cols-12 lg:items-end"
-      >
-        <div className="space-y-5 lg:col-span-8">
-          <h1
-            lang={locale}
-            className={cn('nz-title font-display text-balance text-ink', HEADING_SIZES.hero)}
-          >
-            {title}
-          </h1>
-          {lead && <Lead>{lead}</Lead>}
-          {children}
-        </div>
-        {aside && <div className="lg:col-span-4">{aside}</div>}
+      <Container size="wide" className="nz-opening-in">
+        {back && <Crumb href={back.href}>{back.label}</Crumb>}
+        <h1 lang={locale} className={cn('nz-title font-display text-balance text-ink')}>
+          {title}
+        </h1>
+        {lead && <p className="nz-opening-lead">{lead}</p>}
+        {children}
       </Container>
     </header>
   );

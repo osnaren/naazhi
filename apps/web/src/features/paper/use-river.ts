@@ -280,6 +280,7 @@ export function useRiver(
         river.draw(
           {
             ...shared,
+            sky: 0,
             shape: 'tall',
             view: holeView,
             clip: primaryVisible ? holeClip : { x: 0, y: 0, w: 0, h: 0 },
@@ -290,6 +291,7 @@ export function useRiver(
           river.draw(
             {
               ...shared,
+              sky: 1,
               shape: 'wide',
               view: s.verandah,
               clip: s.verandah,
@@ -303,6 +305,7 @@ export function useRiver(
         river.draw(
           {
             ...shared,
+            sky: s.beside && !s.verandah ? 1 : Math.max(s.open, s.wall),
             shape: H > W * 1.05 ? 'tall' : 'wide',
             view,
             clip,

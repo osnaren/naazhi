@@ -1,4 +1,5 @@
-import type { Locale, Messages } from '@naazhi/i18n';
+import type { Locale } from '@naazhi/i18n';
+import type { Messages } from '@naazhi/i18n/messages';
 import type { routing } from './routing';
 
 declare module 'next-intl' {

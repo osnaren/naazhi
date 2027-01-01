@@ -18,6 +18,8 @@ export interface GrahaWorld {
   readonly accent: string;
   /** Warm/cool rim tone for text and dividers inside the world. */
   readonly rim: string;
+  /** The same hue as ink, dark enough to be read on palm leaf or paper. */
+  readonly ink: string;
 }
 
 export const GRAHA_WORLDS: Readonly<Record<GrahaWorldId, GrahaWorld>> = {
@@ -27,6 +29,7 @@ export const GRAHA_WORLDS: Readonly<Record<GrahaWorldId, GrahaWorld>> = {
     glow: 'rgb(255 138 42 / 0.34)',
     accent: '#ff9b38',
     rim: '#ffd59a',
+    ink: '#9c3d06',
   },
   chandran: {
     id: 'chandran',
@@ -34,6 +37,7 @@ export const GRAHA_WORLDS: Readonly<Record<GrahaWorldId, GrahaWorld>> = {
     glow: 'rgb(196 212 238 / 0.26)',
     accent: '#d8e0ef',
     rim: '#f1f5fc',
+    ink: '#3d5270',
   },
   sevvai: {
     id: 'sevvai',
@@ -41,6 +45,7 @@ export const GRAHA_WORLDS: Readonly<Record<GrahaWorldId, GrahaWorld>> = {
     glow: 'rgb(218 72 44 / 0.34)',
     accent: '#e25838',
     rim: '#ffb99f',
+    ink: '#a3200f',
   },
   budhan: {
     id: 'budhan',
@@ -48,6 +53,7 @@ export const GRAHA_WORLDS: Readonly<Record<GrahaWorldId, GrahaWorld>> = {
     glow: 'rgb(69 154 128 / 0.32)',
     accent: '#55a88d',
     rim: '#b6e6d6',
+    ink: '#1c6247',
   },
   guru: {
     id: 'guru',
@@ -55,6 +61,7 @@ export const GRAHA_WORLDS: Readonly<Record<GrahaWorldId, GrahaWorld>> = {
     glow: 'rgb(235 190 88 / 0.34)',
     accent: '#efc563',
     rim: '#faecc2',
+    ink: '#754c00',
   },
   sukran: {
     id: 'sukran',
@@ -62,6 +69,7 @@ export const GRAHA_WORLDS: Readonly<Record<GrahaWorldId, GrahaWorld>> = {
     glow: 'rgb(240 194 184 / 0.28)',
     accent: '#f0c8c0',
     rim: '#fcebe6',
+    ink: '#8a2f5c',
   },
   sani: {
     id: 'sani',
@@ -69,6 +77,7 @@ export const GRAHA_WORLDS: Readonly<Record<GrahaWorldId, GrahaWorld>> = {
     glow: 'rgb(108 124 212 / 0.32)',
     accent: '#7b8bd8',
     rim: '#cad3f7',
+    ink: '#2c3580',
   },
   rahu: {
     id: 'rahu',
@@ -76,6 +85,7 @@ export const GRAHA_WORLDS: Readonly<Record<GrahaWorldId, GrahaWorld>> = {
     glow: 'rgb(155 140 236 / 0.32)',
     accent: '#a594f0',
     rim: '#ddd6fc',
+    ink: '#4a3a94',
   },
   kethu: {
     id: 'kethu',
@@ -83,6 +93,7 @@ export const GRAHA_WORLDS: Readonly<Record<GrahaWorldId, GrahaWorld>> = {
     glow: 'rgb(202 54 54 / 0.34)',
     accent: '#d64545',
     rim: '#f5b0b0',
+    ink: '#6b3a1c',
   },
 };
 

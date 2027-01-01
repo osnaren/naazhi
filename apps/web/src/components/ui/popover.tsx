@@ -1,37 +1,36 @@
 'use client';
 
-import * as PopoverPrimitive from '@radix-ui/react-popover';
-import { cn, KuduFrame } from '@naazhi/ui';
-import type { ComponentPropsWithoutRef } from 'react';
+import * as Radix from '@radix-ui/react-popover';
+import { X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
+import './popover.css';
 
-export const Popover = PopoverPrimitive.Root;
-export const PopoverTrigger = PopoverPrimitive.Trigger;
-export const PopoverClose = PopoverPrimitive.Close;
+export const Popover = Radix.Root;
+export const PopoverTrigger = Radix.Trigger;
 
-export function PopoverContent({
-  className,
-  align = 'end',
-  sideOffset = 10,
-  children,
-  ...props
-}: ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>) {
+/** A small leaf let down under the button that opened it. */
+export function LeafPanel({ title, children }: { title: string; children: ReactNode }) {
+  const nav = useTranslations('nav');
   return (
-    <PopoverPrimitive.Portal>
-      <PopoverPrimitive.Content
-        align={align}
-        sideOffset={sideOffset}
-        // The bottom bar stays free, and a long panel scrolls inside itself.
-        collisionPadding={{ top: 12, right: 12, bottom: 88, left: 12 }}
-        className={cn('nz-popover-content z-[75] w-[min(92vw,21.5rem)] outline-none', className)}
-        {...props}
+    <Radix.Portal>
+      <Radix.Content
+        align="end"
+        sideOffset={8}
+        aria-label={title}
+        // The bar at the bottom stays free, and a long panel scrolls inside itself.
+        collisionPadding={{ top: 12, right: 12, bottom: 84, left: 12 }}
+        className="leaf-panel"
+        data-lenis-prevent
       >
-        <KuduFrame
-          data-lenis-prevent
-          className="max-h-(--radix-popover-content-available-height) space-y-5 overflow-y-auto overscroll-contain bg-surface-strong/98 p-5 shadow-[0_24px_64px_rgb(0_0_0_/_0.68)] backdrop-blur-xl"
-        >
-          {children}
-        </KuduFrame>
-      </PopoverPrimitive.Content>
-    </PopoverPrimitive.Portal>
+        <div className="leaf-panel-head">
+          <h2>{title}</h2>
+          <Radix.Close aria-label={nav('close')}>
+            <X className="size-5.5" aria-hidden />
+          </Radix.Close>
+        </div>
+        {children}
+      </Radix.Content>
+    </Radix.Portal>
   );
 }

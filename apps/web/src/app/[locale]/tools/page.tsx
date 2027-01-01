@@ -1,68 +1,54 @@
-import { VIMSHOTTARI_DASA } from '@naazhi/core';
+import { NAKSHATRAS, RASIS } from '@naazhi/content';
+import type { NakshatraId, RasiId } from '@naazhi/core';
 import { pick, type Locale } from '@naazhi/i18n';
-import { AdhishthanaRule, Container, GRAHA_WORLDS } from '@naazhi/ui';
+import { Container } from '@naazhi/ui';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import type { ReactNode } from 'react';
 import { PageHeader } from '@/components/shared/page-header';
-import {
-  ChartBoard,
-  CountingSlate,
-  DasaRod,
-  JathagamPreview,
-  KolamPreview,
-  MuhurthamPreview,
-  NamingPreview,
-  PoruthamPreview,
-  StarDatesPreview,
-  WaterClock,
-} from '@/features/tools/objects';
+import { BirthLeaf } from '@/features/birth/birth-leaf';
+import { ToolsOnTheFloor } from '@/features/tools/objects';
 import { ToolsHashRedirect } from '@/features/tools/tools-hash-redirect';
-import { Link } from '@/i18n/navigation';
 import { breadcrumbs, JsonLd } from '@/lib/seo/json-ld';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { instrumentTools } from '@/registry/tools';
+import '@/features/tools/workbenches.css';
 
 type Props = { params: Promise<{ locale: Locale }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'toolsPage' });
-  return buildMetadata({ locale, path: '/tools', title: t('title'), description: t('lead') });
+  return buildMetadata({
+    locale,
+    path: '/tools',
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+  });
 }
 
-/** Miniature live instrument preview for each live workspace on the Tools floor. */
-const objectFor = (id: string, locale: Locale): ReactNode => {
-  if (id === 'today') return <WaterClock />;
-  if (id === 'numerology') return <CountingSlate letter={locale === 'ta' ? 'மு' : 'M'} />;
-  if (id === 'lagnam') return <ChartBoard />;
-  if (id === 'kolam') return <KolamPreview />;
-  if (id === 'jathagam') return <JathagamPreview />;
-  if (id === 'porutham') return <PoruthamPreview />;
-  if (id === 'muhurtham') return <MuhurthamPreview />;
-  if (id === 'baby-names') return <NamingPreview />;
-  if (id === 'star-dates') return <StarDatesPreview />;
-  if (id === 'dasa-cycle')
-    return (
-      <DasaRod
-        parts={VIMSHOTTARI_DASA.map((d) => ({
-          years: d.years,
-          colour: GRAHA_WORLDS[d.graha].accent,
-        }))}
-      />
-    );
-  return null;
-};
+/** Which tools lie together. One that isn't named here joins the last group, so none goes missing. */
+const FROM_A_BIRTH = ['jathagam', 'dasa-cycle', 'porutham', 'baby-names', 'star-dates'];
+const FOR_A_DAY = ['today', 'muhurtham'];
 
-/** Clean Tools launchpad: every major instrument opens in its own focused workspace. */
 export default async function ToolsPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'toolsPage' });
   const nav = await getTranslations({ locale, namespace: 'nav' });
-  const tools = instrumentTools();
-  const live = tools.filter((tool) => tool.status === 'live' && tool.href);
-  const planned = tools.filter((tool) => tool.status !== 'live');
+  const all = instrumentTools();
+  const live = all.flatMap((tool) =>
+    tool.status === 'live' && tool.href
+      ? {
+          id: tool.id,
+          href: tool.href,
+          title: pick(tool.title, locale),
+          line: pick(tool.description, locale),
+        }
+      : [],
+  );
+  const inOrder = (ids: readonly string[]) =>
+    ids.flatMap((id) => live.find((tool) => tool.id === id) ?? []);
+  const planned = all.filter((tool) => tool.status !== 'live');
 
   return (
     <>
@@ -74,28 +60,43 @@ export default async function ToolsPage({ params }: Props) {
         ])}
       />
       <PageHeader title={t('title')} lead={t('lead')} locale={locale} />
-      <Container size="wide" className="space-y-20 pb-20">
-        <ul className="nz-floor-tools">
-          {live.map((tool) => (
-            <li key={tool.id}>
-              <Link href={tool.href!} className="nz-panel">
-                {objectFor(tool.id, locale)}
-                <span>
-                  <b>{pick(tool.title, locale)}</b>
-                  <small>{pick(tool.description, locale)}</small>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <Container size="wide" className="tb">
+        <ToolsOnTheFloor
+          locale={locale}
+          names={{
+            rasis: Object.fromEntries(RASIS.map((r) => [r.id, pick(r.name, locale)])) as Record<
+              RasiId,
+              string
+            >,
+            stars: Object.fromEntries(
+              NAKSHATRAS.map((n) => [n.id, pick(n.name, locale)]),
+            ) as Record<NakshatraId, string>,
+          }}
+          groups={[
+            {
+              title: t('birth'),
+              before: (
+                <div className="mt-4 mb-7">
+                  <BirthLeaf note={t('leafNote')} />
+                </div>
+              ),
+              tools: inOrder(FROM_A_BIRTH),
+            },
+            { title: t('day'), tools: inOrder(FOR_A_DAY) },
+            {
+              title: t('hand'),
+              tools: live.filter((x) => ![...FROM_A_BIRTH, ...FOR_A_DAY].includes(x.id)),
+            },
+          ]}
+        />
 
-        <section className="space-y-6">
-          <AdhishthanaRule label={t('planned')} />
-          <ul className="grid gap-x-10 sm:grid-cols-2">
+        <section>
+          <h2 className="tb-h">{t('planned')}</h2>
+          <ul>
             {planned.map((tool) => (
-              <li key={tool.id} className="border-t border-line py-4">
-                <h3 className="text-lg font-semibold text-ink">{pick(tool.title, locale)}</h3>
-                <p className="text-sm text-ink-soft">{pick(tool.description, locale)}</p>
+              <li key={tool.id} className="mt-2">
+                <b className="text-[1.2rem]">{pick(tool.title, locale)}</b>
+                <p className="tb-note !mt-0">{pick(tool.description, locale)}</p>
               </li>
             ))}
           </ul>

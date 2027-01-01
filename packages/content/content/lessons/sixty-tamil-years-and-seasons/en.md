@@ -1,5 +1,5 @@
 ---
-title: 'The 60 Tamil years, six Sangam seasons & six periods of a day'
+title: Sixty years and six seasons
 description: 'How classical Tamil culture measures living time — from the 60-year Jovian-Saturnian cycle to the six Perumpoludhu seasons and six poetic Sirupozhudhu hours.'
 faq:
   - q: Why does the Tamil calendar repeat its year names every 60 years?

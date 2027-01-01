@@ -73,6 +73,7 @@ export function SouthIndianChart({
             onClick={onSelect ? () => onSelect(slot.id) : undefined}
             aria-pressed={onSelect ? active : undefined}
             data-active={active || undefined}
+            data-full={Boolean(data?.occupants?.length) || undefined}
             style={{ gridRow: slot.row, gridColumn: slot.col }}
           >
             {data?.isLagnam && (
@@ -81,11 +82,15 @@ export function SouthIndianChart({
               </svg>
             )}
             <b>{data?.name ?? slot.id}</b>
-            {data?.occupants?.map((occ) => (
-              <small key={occ.id} style={occ.accent ? { color: occ.accent } : undefined}>
-                {occ.label}
-              </small>
-            ))}
+            {data?.occupants && data.occupants.length > 0 && (
+              <span className="nz-chart-in" data-many={data.occupants.length > 2 || undefined}>
+                {data.occupants.map((occ) => (
+                  <small key={occ.id} style={occ.accent ? { color: occ.accent } : undefined}>
+                    {occ.label}
+                  </small>
+                ))}
+              </span>
+            )}
           </Tag>
         );
       })}

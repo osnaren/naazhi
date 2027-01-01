@@ -6,7 +6,7 @@ import type { NumerologySystem } from '../types';
  */
 export const chaldean: NumerologySystem = {
   id: 'chaldean',
-  name: { en: 'Chaldean', ta: 'கல்தேய முறை' },
+  name: { en: 'Chaldean', ta: 'கல்தேயம்' },
   description: {
     en: 'Letters by sound, valued 1 to 8. No letter is given 9, held sacred. The system most Tamil numerologists use.',
     ta: 'ஒலியின் அடிப்படையில் எழுத்துகளுக்கு 1 முதல் 8 வரை மதிப்பு. 9 புனித எண் என்பதால் எந்த எழுத்துக்கும் தரப்படுவதில்லை. தமிழ் எண் கணிதர்கள் பெரும்பாலும் பின்பற்றும் முறை.',

@@ -1,5 +1,5 @@
 ---
-title: A short history of Tamil astrology
+title: A short history of Tamil josiyam
 description: From the Vedanga Jyotisha and Sangam poems to temple calendars and today's almanacs, how Tamil astrology took shape over many centuries.
 faq:
   - q: How old is Tamil astrology?

@@ -1,134 +1,158 @@
 'use client';
 
-import { OBSERVATORY_CITIES, addDays, ceremonyCandidates, localDay } from '@naazhi/core';
+import {
+  addDays,
+  localDay,
+  OBSERVATORY_CITIES,
+  THITHI_NAMES,
+  type NakshatraId,
+} from '@naazhi/core';
 import { pick, type Locale } from '@naazhi/i18n';
-import { AdhishthanaRule, Segmented } from '@naazhi/ui';
+import { Button, Switch } from '@naazhi/ui';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
+import { Waiting } from '@/components/shared/waiting';
+import { useHere } from '@/features/birth/birth';
+import { useDaySearch } from '@/features/calendar/use-day-search';
+import { DaySlip } from '@/features/paper/day-slip';
+import { cityById } from '@/features/paper/day';
+import { useNow } from '@/features/paper/use-now';
 import { dateWords, spanWords } from '@/features/paper/words';
-import { Link } from '@/i18n/navigation';
+import { savedCity } from '@/features/today/selection';
 import { useFeedback } from '@/lib/settings/use-feedback';
+import { AVOIDED, CEREMONIES, lookForCeremony, type Ceremony } from './look';
 import '@/features/tools/workbenches.css';
 
-type CeremonyId = 'wedding' | 'classical-house-opening' | 'new-house-entry';
+/** How far ahead it will look: a year and a half. */
+const FAR = 540;
 
-/** Local Subha Muhurtham & ceremony candidate window scanner backed by @naazhi/core. */
-export function MuhurthamWorkbench({ locale }: { locale: Locale }) {
+export function MuhurthamWorkbench({
+  locale,
+  starNames,
+}: {
+  locale: Locale;
+  starNames: Readonly<Record<NakshatraId, string>>;
+}) {
   const t = useTranslations('muhurthamPage');
   const feedback = useFeedback();
+  const here = useHere();
+  const now = useNow();
+  const [ceremony, setCeremony] = useState<Ceremony>('wedding');
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [month, setMonth] = useState(0);
+  const [night, setNight] = useState(false);
 
-  const [ceremony, setCeremony] = useState<CeremonyId>('wedding');
-  const [cityId, setCityId] = useState('chennai');
-  const [startDate, setStartDate] = useState(() => localDay(new Date(), 'Asia/Kolkata'));
-  const [spanDays, setSpanDays] = useState<14 | 30 | 45>(30);
+  const cityId = chosen ?? (here ? savedCity().id : 'chennai');
+  const city = cityById(cityId);
+  const today = here ? localDay(new Date(now), city.timeZone) : '';
+  const monthAt = (by: number) => {
+    const [y, m] = today.split('-').map(Number) as [number, number];
+    return new Date(Date.UTC(y, m - 1 + by, 1)).toISOString().slice(0, 10);
+  };
+  const from = month === 0 || !today ? today : monthAt(month);
 
-  const city = OBSERVATORY_CITIES.find((c) => c.id === cityId) ?? OBSERVATORY_CITIES[0]!;
-
-  const matches = useMemo(() => {
-    const found: { date: string; windows: readonly { start: Date; end: Date }[] }[] = [];
-    for (let i = 0; i < spanDays; i++) {
-      const day = addDays(startDate, i);
-      try {
-        const res = ceremonyCandidates(ceremony, day, {
-          coords: city.coords,
-          timeZone: city.timeZone,
-        });
-        if (res.windows.length > 0) found.push({ date: day, windows: res.windows });
-      } catch {
-        // Skip unsupported dates gracefully.
-      }
-    }
-    return found;
-  }, [ceremony, city.coords, city.timeZone, spanDays, startDate]);
+  const { found, looking, over, more } = useDaySearch(
+    from && `${ceremony}${cityId}${from}${night}`,
+    function* () {
+      for (let i = 0; i < FAR; i++) yield addDays(from, i);
+    },
+    (date) => lookForCeremony(ceremony, date, cityId, night),
+  );
 
   return (
-    <div className="space-y-12">
-      <section className="wb-panel nz-panel">
-        <div className="space-y-2">
-          <p className="text-xs font-semibold text-muted">{t('ceremony')}</p>
-          <Segmented<CeremonyId>
-            label={t('ceremony')}
+    <div className="tb">
+      <div className="tb-form" data-pairs>
+        <label className="tb-field">
+          <span>{t('ceremony')}</span>
+          <select
             value={ceremony}
-            onChange={(v) => {
+            onChange={(e) => {
               feedback.play('toggle');
-              setCeremony(v);
+              setCeremony(e.target.value as Ceremony);
             }}
-            options={[
-              { value: 'wedding', label: t('ceremonies.wedding') },
-              { value: 'classical-house-opening', label: t('ceremonies.classical-house-opening') },
-              { value: 'new-house-entry', label: t('ceremonies.new-house-entry') },
-            ]}
-          />
-        </div>
-
-        <div className="wb-grid">
-          <label className="wb-field">
-            <span>{t('city')}</span>
-            <select value={cityId} onChange={(e) => setCityId(e.target.value)}>
-              {OBSERVATORY_CITIES.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {pick(c.name, locale)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="wb-field">
-            <span>{t('startDate')}</span>
-            <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-          </label>
-          <label className="wb-field">
-            <span>{t('days')}</span>
-            <select
-              value={spanDays}
-              onChange={(e) => setSpanDays(Number(e.target.value) as 14 | 30 | 45)}
-            >
-              {[14, 30, 45].map((n) => (
-                <option key={n} value={n}>
-                  {t('daysCount', { n })}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        <p className="text-sm text-ink-soft">{t('pendingNote')}</p>
-      </section>
-
-      <section className="space-y-5">
-        <AdhishthanaRule label={t('found', { count: matches.length })} />
-        {matches.length === 0 ? (
-          <p className="nz-panel p-6 text-ink-soft">{t('none')}</p>
-        ) : (
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {matches.map((m) => (
-              <li key={m.date} className="nz-panel flex flex-col justify-between gap-3 p-5">
-                <div>
-                  <h3 className="font-display text-2xl text-ink">
-                    {dateWords(m.date, locale, {
-                      weekday: 'long',
-                      day: 'numeric',
-                      month: 'long',
-                      year: 'numeric',
-                    })}
-                  </h3>
-                  <p className="mt-1 text-xs font-semibold text-muted">{t('windowsLabel')}</p>
-                  <ul className="mt-2 space-y-1 font-mono text-base font-bold text-gold-bright">
-                    {m.windows.map((w, idx) => (
-                      <li key={idx}>{spanWords(w.start, w.end, city.timeZone, locale).text}</li>
-                    ))}
-                  </ul>
-                </div>
-                <Link
-                  href={{ pathname: '/', query: { date: m.date, city: city.id } }}
-                  className="inline-flex min-h-10 items-center text-sm font-semibold text-ink underline underline-offset-4"
-                >
-                  {dateWords(m.date, locale, { dateStyle: 'medium' })} →
-                </Link>
-              </li>
+          >
+            {CEREMONIES.map((id) => (
+              <option key={id} value={id}>
+                {t(`ceremonies.${id}`)}
+              </option>
             ))}
-          </ul>
+          </select>
+        </label>
+        <label className="tb-field">
+          <span>{t('city')}</span>
+          <select value={cityId} onChange={(e) => setChosen(e.target.value)}>
+            {OBSERVATORY_CITIES.map((c) => (
+              <option key={c.id} value={c.id}>
+                {pick(c.name, locale)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="tb-field">
+          <span>{t('fromMonth')}</span>
+          <select value={month} onChange={(e) => setMonth(Number(e.target.value))}>
+            <option value={0}>{t('today')}</option>
+            {today &&
+              Array.from({ length: 18 }, (_, i) => (
+                <option key={i} value={i + 1}>
+                  {dateWords(monthAt(i + 1), locale, { month: 'long', year: 'numeric' })}
+                </option>
+              ))}
+          </select>
+        </label>
+        {ceremony !== 'classical-house-opening' && (
+          <Switch checked={night} onCheckedChange={setNight} label={t('night')} />
+        )}
+      </div>
+
+      <section className="space-y-4" aria-live="polite" aria-busy={looking}>
+        <p className="tb-note !mt-0">{t('clean')}</p>
+        <ul className="ds-slips">
+          {found.map((f) => (
+            <li key={f.date}>
+              <DaySlip
+                date={f.date}
+                city={cityId}
+                locale={locale}
+                note={`${pick(f.tamilMonth.name, locale)} ${f.tamilDay}`}
+              >
+                {f.windows.map((w) => (
+                  <span key={+w.start} className="block">
+                    {spanWords(w.start, w.end, city.timeZone, locale).text}
+                  </span>
+                ))}
+                <small>
+                  {t('why', {
+                    star: starNames[f.star],
+                    paksham: t(f.thithi < 15 ? 'waxing' : 'waning'),
+                    thithi: pick(THITHI_NAMES[f.thithi]!, locale),
+                  })}
+                </small>
+                {AVOIDED[ceremony].includes(f.tamilMonth.id) && (
+                  <small className="tb-mind">
+                    {t('avoided', { month: pick(f.tamilMonth.name, locale) })}
+                  </small>
+                )}
+              </DaySlip>
+            </li>
+          ))}
+        </ul>
+        {looking && <Waiting label={t('looking')} />}
+        {over && found.length === 0 && <p className="tb-strong">{t('none')}</p>}
+        {!looking && !over && (
+          <Button
+            variant="outline"
+            onClick={() => {
+              feedback.play('paperTear');
+              more();
+            }}
+          >
+            {t('more')}
+          </Button>
         )}
       </section>
+
+      <p className="tb-note">{t('note')}</p>
     </div>
   );
 }

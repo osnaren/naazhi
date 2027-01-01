@@ -7,6 +7,9 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
 import { dayNames, getDay, quickPaper, shiftDay, type Day } from './day';
 import type { LeafId } from './leaf';
+import { ART } from './river/art';
+import { getRasi } from '@naazhi/content';
+import { useSettings } from '@/lib/settings/store';
 import { dateWords, spanWords, timeWords } from './words';
 
 interface SectionProps {
@@ -16,6 +19,8 @@ interface SectionProps {
   locale: Locale;
   onExplain: (id: LeafId) => void;
   onDay: (date: string) => void;
+  /** Opens the play with the length of the day. */
+  onLab: () => void;
 }
 
 function Row({
@@ -122,7 +127,7 @@ function untilWords(at: Date, day: Day, timeZone: string, locale: Locale) {
 
 const TURN: Record<string, number> = { East: 90, West: 270, North: 0, South: 180 };
 
-function Travel({ day, locale, onExplain }: SectionProps) {
+function Travel({ day, locale, onExplain, onLab }: SectionProps) {
   const t = useTranslations('paper');
   const { soolam, kalams } = day.reading;
   const turn = TURN[soolam.direction.en.split(/[^A-Za-z]/)[0]!] ?? 0;
@@ -155,6 +160,7 @@ function Travel({ day, locale, onExplain }: SectionProps) {
             {t('chandrashtamam')}
           </button>
           <p>{t('chandrashtamamBody', { rasi: pick(day.chandrashtamam, locale) })}</p>
+          <MyRasi day={day} locale={locale} />
         </div>
         <div className="pp-sun">
           <span>
@@ -166,8 +172,47 @@ function Travel({ day, locale, onExplain }: SectionProps) {
             {timeWords(kalams.sunset, zone, locale)}
           </span>
         </div>
+        <button type="button" className="pp-term justify-self-start" onClick={onLab}>
+          {t('verandah.stretchDaylight')}
+        </button>
       </section>
     </div>
+  );
+}
+
+/** The day's own painting, whole, on a phone. A wide screen has it in the window beside the sheet. */
+function DayPictures({ day, locale }: Pick<SectionProps, 'day' | 'locale'>) {
+  return day.look.art.map((art) => {
+    const cut = ART.cutouts[art.file];
+    if (!cut) return null;
+    return (
+      <figure key={art.file} className="pp-picture">
+        {/* eslint-disable-next-line @next/next/no-img-element -- a small file, already the right size */}
+        <img
+          src={cut.src}
+          width={cut.width}
+          height={cut.height}
+          alt={pick(art.alt, locale)}
+          loading="lazy"
+        />
+      </figure>
+    );
+  });
+}
+
+/** The day for the rasi someone has chosen as their own, in the settings. */
+function MyRasi({ day, locale }: Pick<SectionProps, 'day' | 'locale'>) {
+  const t = useTranslations('paper');
+  const mine = useSettings((s) => s.myRasi);
+  const today = mine && day.reading.chandraBala.find((r) => r.rasi === mine);
+  if (!today) return null;
+  const rasi = pick(getRasi(mine).name, locale);
+  return (
+    <p className="pp-mine" data-quiet={today.isChandrashtamam || undefined}>
+      {today.isChandrashtamam
+        ? t('mineQuiet', { rasi })
+        : t('mine', { rasi, theme: pick(today.theme, locale) })}
+    </p>
   );
 }
 
@@ -318,6 +363,7 @@ export function Details(props: SectionProps & { children?: ReactNode }) {
           ))}
         </section>
       )}
+      <DayPictures day={day} locale={locale} />
       {sections.map(({ id, Section }) => (
         <Section key={id} {...props} />
       ))}

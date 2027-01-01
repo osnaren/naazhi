@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useMemo } from 'react';
-import { ASTERISMS } from '@/components/illustrations/nakshatra-asterism';
+import { ASTERISMS } from '@/components/illustrations/star-figures';
 import { prickedKolam, layDigits, tornEdge, type CutDigits } from './cutwork';
 import type { Day } from './day';
 import { GRAIN } from '@/components/layout/textures';
@@ -9,35 +9,45 @@ import { GRAIN } from '@/components/layout/textures';
 export interface PlateSize {
   readonly w: number;
   readonly h: number;
+  /** The part of the width that holds the number and what stands beside it. All of it, if unset. */
+  readonly area?: number;
 }
+
+/** The space words need beside the number: two lines under the moon, two under the star. */
+const RAIL_LINES = 40;
 
 export interface PlateLayout {
   readonly digits: CutDigits;
   readonly moon: { readonly x: number; readonly y: number; readonly r: number };
-  readonly stars: { readonly x: number; readonly y: number; readonly s: number };
+  /** Null where the sheet is too short for a picture of the star above its name. */
+  readonly stars: { readonly x: number; readonly y: number; readonly s: number } | null;
+  /** Where the star's name begins. */
+  readonly starWords: number;
   /** Left edge of the words beside the number. */
   readonly rail: number;
 }
 
 /** Where the number, the moon and the stars are cut, for any size of sheet. */
-export function plateLayout(number: number, { w, h }: PlateSize): PlateLayout {
-  const wide = w > 640;
-  const edge = wide ? w * 0.09 : 20;
-  const top = wide ? h * 0.2 : 14;
-  const digits = layDigits(number, {
-    x: edge,
-    y: top,
-    w: w * (wide ? 0.6 : 0.63) - edge,
-    h: h - top - (wide ? h * 0.2 : 10),
-  });
-  const rail = wide ? w * 0.68 : Math.max(w * 0.665, digits.x + digits.w + 18);
-  const r = wide ? Math.min(w * 0.1, h * 0.085) : Math.min((w - rail - 18) / 2, h * 0.15, 44);
-  return {
-    digits,
-    rail,
-    moon: { x: rail + r, y: digits.y + r + 2, r },
-    stars: { x: rail - 6, y: digits.y + digits.h * 0.56, s: (r * 2.3) / 120 },
-  };
+export function plateLayout(number: number, size: PlateSize): PlateLayout {
+  const { h } = size;
+  const w = size.area ?? size.w;
+  const edge = w >= 600 ? 36 : 20;
+  const digits = layDigits(number, { x: edge, y: 14, w: w * 0.635 - edge, h: h - 24 });
+  const rail = Math.round(Math.max(w * 0.665, digits.x + digits.w + 18));
+  const most = Math.min((w - rail - 16) / 2, w * 0.115);
+  // Moon, its two lines, the star's picture (1.42 times the moon's radius), its two lines.
+  const withStar = (h - 24 - RAIL_LINES * 2 - 16) / 3.42;
+  const r = Math.max(
+    9,
+    Math.min(most, withStar >= 19 ? withStar : (h - 24 - RAIL_LINES * 2 - 12) / 2),
+  );
+  const moon = { x: rail + r, y: 16 + r, r };
+  const free = moon.y + r + RAIL_LINES + 8;
+  const s = (r * 2.3) / 120;
+  // The star stands with the foot of the number when there is room to spare.
+  const top = Math.max(free, Math.min(digits.y + digits.h * 0.54, h - 12 - RAIL_LINES - s * 74));
+  const stars = withStar >= 19 ? { x: rail - 6, y: top, s } : null;
+  return { digits, rail, moon, stars, starWords: stars ? top + s * 74 : free };
 }
 
 /** The lit part of the moon, as a path. Phase 0 is new, 0.5 is full. */
@@ -66,7 +76,10 @@ export function Plate({
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const { w, h } = size;
   const { digits, moon, stars } = layout;
-  const cut = useMemo(() => prickedKolam(day.date, day.look.days.length > 0, w, h), [day, w, h]);
+  const cut = useMemo(
+    () => prickedKolam(day.date, day.look.days.length > 0, digits),
+    [day, digits],
+  );
   const edge = useMemo(() => tornEdge(day.date, w, 6), [day.date, w]);
   const asterism = ASTERISMS[day.reading.nakshatram.index] ?? [];
   const full = h + head;
@@ -84,13 +97,17 @@ export function Plate({
         <pattern id={`${id}g`} width="320" height="320" patternUnits="userSpaceOnUse">
           <image href={GRAIN} width="320" height="320" />
         </pattern>
+        {/* The kolam keeps to the number's own part of the paper, never under a word. */}
+        <clipPath id={`${id}p`}>
+          <rect x="0" y="0" width={layout.rail - 8} height={h} />
+        </clipPath>
         <mask id={`${id}m`} maskUnits="userSpaceOnUse" x="0" y={-head} width={w} height={full}>
           <path
             d={`M0 ${full}V12L${edge}L${w + 9} 4V${full}Z`}
             fill="#fff"
             transform={`translate(0 ${10 - head})`}
           />
-          <g fill="#000" stroke="#000">
+          <g fill="#000" stroke="#000" clipPath={`url(#${id}p)`}>
             <g fill="none" strokeWidth="2.9" strokeLinecap="round">
               {cut.pricks.map((d, i) => (
                 <path key={i} d={d} strokeDasharray="0.01 7.6" />
@@ -114,7 +131,6 @@ export function Plate({
               <path key={i} d={g.d} transform={`translate(${g.x} 0)`} />
             ))}
           </g>
-          <rect x={layout.rail - 8} y={digits.y - 6} width={w} height={h} fill="#fff" />
           <g transform={`translate(${digits.x} ${digits.y}) scale(${digits.scale})`} fill="#000">
             {digits.glyphs.map((g, i) => (
               <path key={i} d={g.d} transform={`translate(${g.x} 0)`} />
@@ -157,7 +173,7 @@ export function Plate({
       <circle cx={moon.x} cy={moon.y} r={moon.r + 1.5} fill={`url(#${id}n)`} />
       <g clipPath={`url(#${id}mc)`}>
         <image
-          href="/textures/planets/moon.webp"
+          href="/textures/planets/moon-face.webp"
           x={moon.x - moon.r * 0.86}
           y={moon.y - moon.r * 0.86}
           width={moon.r * 1.72}
@@ -166,7 +182,7 @@ export function Plate({
           opacity="0.24"
         />
         <image
-          href="/textures/planets/moon.webp"
+          href="/textures/planets/moon-face.webp"
           x={moon.x - moon.r * 0.86}
           y={moon.y - moon.r * 0.86}
           width={moon.r * 1.72}
@@ -185,12 +201,24 @@ export function Plate({
       </g>
 
       {/* The star of the day, pricked in its own shape with the night's light behind. */}
-      <g transform={`translate(${stars.x} ${stars.y}) scale(${stars.s})`} className="pp-star-light">
-        <polyline points={asterism.map(([x, y]) => `${x},${y}`).join(' ')} />
-        {asterism.map(([x, y, r], i) => (
-          <circle key={i} cx={x} cy={y} r={r * 1.7} style={{ animationDelay: `${i * -1.3}s` }} />
-        ))}
-      </g>
+      {stars && (
+        <g
+          transform={`translate(${stars.x} ${stars.y}) scale(${stars.s})`}
+          className="pp-star-light"
+        >
+          {asterism.length === 1 && (
+            <path
+              fill="#fff0c2"
+              opacity="0.6"
+              d="M60 8Q61.8 38.2 92 40 61.8 41.8 60 72 58.2 41.8 28 40 58.2 38.2 60 8Z"
+            />
+          )}
+          <polyline points={asterism.map(([x, y]) => `${x},${y}`).join(' ')} />
+          {asterism.map(([x, y, r], i) => (
+            <circle key={i} cx={x} cy={y} r={r * 1.7} style={{ animationDelay: `${i * -1.3}s` }} />
+          ))}
+        </g>
+      )}
     </svg>
   );
 }

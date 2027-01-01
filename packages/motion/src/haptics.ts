@@ -18,6 +18,8 @@ export function supportsHaptics(): boolean {
 
 export function haptic(pattern: HapticPattern): void {
   if (!enabled || !supportsHaptics()) return;
+  // A page may not buzz before the person has touched it.
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
   try {
     navigator.vibrate([...HAPTIC_PATTERNS[pattern]]);
   } catch {

@@ -1,4 +1,4 @@
-import { birthRecordStore } from '@naazhi/core';
+import { birthRecordStore, type PrivateRecordStorage } from '@naazhi/core';
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 
 interface Records extends DBSchema {
@@ -25,7 +25,7 @@ function parameters(id: string, iv: Uint8Array<ArrayBuffer>) {
   return { name: 'AES-GCM', iv, additionalData: new TextEncoder().encode('naazhi.birth.v1.' + id) };
 }
 
-export const birthRecords = birthRecordStore({
+const storage: PrivateRecordStorage = {
   async write(id, value) {
     const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, [
       'encrypt',
@@ -48,4 +48,16 @@ export const birthRecords = birthRecordStore({
   async remove(id) {
     await usingRecords((db) => db.delete('birth', id));
   },
-});
+};
+
+/** Births, encrypted in this browser. Each has its own key, which the browser won't give out. */
+export const birthRecords = birthRecordStore(storage);
+
+const coverKey = (id: string) => `${id}.cover`;
+/** What is written on the outside of a kept leaf, locked the same way: a name is private too. */
+export const birthCovers = {
+  save: (id: string, cover: object) => storage.write(coverKey(id), JSON.stringify(cover)),
+  load: async (id: string): Promise<unknown> =>
+    JSON.parse((await storage.read(coverKey(id))) ?? 'null'),
+  remove: (id: string) => storage.remove(coverKey(id)),
+};

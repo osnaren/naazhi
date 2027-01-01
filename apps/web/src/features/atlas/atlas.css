@@ -373,6 +373,9 @@ html[data-motion='reduced'] .belt-drum {
 }
 
 /* Larger letters */
+html[data-letters] .navam-up b {
+  font-size: 4.6vw;
+}
 html[data-letters] .nine b {
   max-width: 100%;
 }

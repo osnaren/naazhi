@@ -302,3 +302,116 @@ html[data-letters='huge'] {
     max-width: 100%;
   }
 }
+
+/* A drawing cut into the leaf, before the words. */
+.nz-lesson-plate {
+  margin-top: -8px;
+  margin-bottom: 30px;
+}
+.ink {
+  display: block;
+  width: 100%;
+  max-width: 54rem;
+  overflow: visible;
+  fill: none;
+  stroke: #2b1408;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.3;
+}
+.ink-fine {
+  stroke-width: 1.25;
+}
+
+/* The same drawing as a door, at the end of a tool. */
+.ld {
+  display: grid;
+  overflow: hidden;
+  max-width: 64rem;
+  align-items: center;
+  padding: 20px 20px 22px;
+  border-radius: 12px 4px 4px 12px;
+  margin-top: 40px;
+  background-color: var(--nz-olai-surface);
+  box-shadow:
+    0 1.5px 0 #c9a566,
+    0 18px 28px -14px rgb(20 8 0 / 0.65);
+  color: var(--nz-olai-ink);
+  gap: 18px 40px;
+}
+.ld em {
+  display: block;
+  color: #8a2c1c;
+  font-style: normal;
+  font-weight: 700;
+}
+.ld strong {
+  display: block;
+  font-size: clamp(1.5rem, 5.6vw, 2.2rem);
+  font-stretch: 78%;
+  line-height: 1.18;
+  text-decoration: underline;
+  text-decoration-color: rgb(74 45 15 / 0.35);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  text-wrap: balance;
+}
+.ld small {
+  display: block;
+  margin-top: 8px;
+  color: var(--nz-olai-soft);
+  font-size: 1.02rem;
+}
+@media (hover: hover) {
+  .ld:hover strong {
+    text-decoration-color: currentcolor;
+  }
+}
+@media (min-width: 760px) {
+  .ld {
+    padding: 26px 34px;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+/* On the board of lessons: large on the leaf to read next, small on the rest where there is room. */
+.nz-chuvadi a > .nz-chuvadi-plate {
+  display: none;
+}
+.nz-chuvadi-plate .ink {
+  max-height: 100%;
+}
+.nz-chuvadi-plate .ink * {
+  vector-effect: non-scaling-stroke;
+}
+.nz-chuvadi li[data-next] a > .nz-chuvadi-plate {
+  display: block;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  max-width: 30rem;
+  margin-bottom: 14px;
+}
+.nz-chuvadi li[data-next] a > b {
+  align-self: start;
+  margin-top: 1.5rem;
+}
+.nz-chuvadi li[data-next] a:not([data-done]) > span:not(.nz-chuvadi-plate) {
+  grid-column: 2 / -1;
+}
+html[data-letters='huge'] .nz-chuvadi li[data-next] a > span {
+  grid-column: 1 / -1 !important;
+}
+.nz-chuvadi li[data-next] .ink {
+  stroke-width: 1.5;
+}
+@media (min-width: 640px) {
+  html:not([data-letters='huge']) .nz-chuvadi li:not([data-next]) a > .nz-chuvadi-plate {
+    display: block;
+    width: 148px;
+    height: 74px;
+  }
+  .nz-chuvadi li:not([data-next]) .ink {
+    height: 100%;
+    stroke-width: 0.9;
+  }
+}

@@ -38,6 +38,9 @@ export interface DateKolamProps extends Omit<SVGAttributes<SVGSVGElement>, 'chil
 const isRich = (k: Kolam | RichKolam): k is RichKolam => 'family' in k;
 
 /** The kolam of a date, name or context, rendered cleanly in currentColor (+ optional kaavi). */
+/** Rounded, so the server and the browser write the very same picture. */
+const at = (v: number) => Math.round(v * 2000) / 100;
+
 export function DateKolam({
   date = 'naazhi',
   special = false,
@@ -90,7 +93,7 @@ export function DateKolam({
       {showDots && (
         <g fill="currentColor" className="nz-kolam-dots">
           {resolved.dots.map((d, i) => (
-            <circle key={i} cx={d.x * 20} cy={d.y * 20} r={weight * 19} />
+            <circle key={i} cx={at(d.x)} cy={at(d.y)} r={weight * 19} />
           ))}
         </g>
       )}
@@ -113,7 +116,7 @@ export function DateKolam({
       {accents && rich?.accents && (
         <g fill="#ffb63d">
           {rich.accents.map((p, i) => (
-            <circle key={`a-${i}`} cx={p.x * 20} cy={p.y * 20} r={weight * 32} />
+            <circle key={`a-${i}`} cx={at(p.x)} cy={at(p.y)} r={weight * 32} />
           ))}
         </g>
       )}

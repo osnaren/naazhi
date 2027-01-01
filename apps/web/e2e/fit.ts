@@ -13,6 +13,7 @@ export const PAGES = [
   '/kolam',
   '/sky',
   '/learn',
+  '/learn/what-is-josiyam',
   '/learn/graha-friendships',
   '/learn/sixty-tamil-years-and-seasons',
   '/learn/the-twelve-bhavas',

@@ -3,10 +3,12 @@
 import { getAudioEngine } from '@naazhi/audio';
 import { setHapticsEnabled, setReducedMotionOverride } from '@naazhi/motion';
 import { useEffect } from 'react';
+import { watchForFaults } from '@/lib/report-fault';
 import { useSettings } from '@/lib/settings/store';
 
 /** Pushes saved settings into the motion, haptics and audio engines. Renders nothing. */
 export function SettingsSync() {
+  useEffect(watchForFaults, []);
   useEffect(() => {
     if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
       // Private browsing and storage policy may still prevent installation.

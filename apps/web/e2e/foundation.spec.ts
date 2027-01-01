@@ -55,7 +55,7 @@ test.describe('calendar foundation', () => {
       expect(text).toContain('Rahu Kalam: 4:25 – 5:50 PM');
       expect(text).toContain('Nalla Neram: 7:45 – 8:45 AM, 3:15 – 4:15 PM');
       expect(text).toContain('Gowri Nalla Neram: 10:45 – 11:45 AM, 1:30 – 2:30 PM');
-      expect(text).toContain('AstroTamil');
+      expect(text).toContain('Tamil household weekday table');
     }
   });
   test('Q07 selection survives reload, language, Back and denied storage', async ({ page }) => {
@@ -158,17 +158,21 @@ test('Q03 Q04 New York local dates survive both DST weeks', async ({ page }) => 
   }
 });
 
-test('Monday Gowri uses the labelled day and night order', async ({ page }) => {
+test('Monday Gowri uses the labelled day and night order', async ({ page, isMobile }) => {
   for (const locale of ['en', 'ta']) {
     await page.goto('/' + locale + '/today?city=chennai&date=2026-12-28&view=panchangam');
-    await expect(page.locator('main').getByText(/Astruza|ஆஸ்ட்ருஸா/)).toBeVisible();
-    const night = page.getByRole('heading', {
-      name: locale === 'en' ? 'Night' : 'இரவு',
-      exact: true,
-    });
-    await expect(night.locator('..').locator('li').first()).toContainText(
-      locale === 'en' ? 'Sugam' : 'சுகம்',
-    );
+    await expect(
+      page.getByText(locale === 'en' ? /The gold ones are good/ : /பொன் நிறத்தில்/),
+    ).toBeVisible();
+    // A phone has room for one half of the day at a time.
+    if (isMobile)
+      await page
+        .getByText(locale === 'en' ? 'Night' : 'இரவு', { exact: true })
+        .first()
+        .click();
+    const night = page.locator('.alm-gowri > [data-half="night"] li');
+    await expect(night.first()).toBeVisible();
+    await expect(night.first()).toContainText(locale === 'en' ? 'Sugam' : 'சுகம்');
   }
 });
 
@@ -181,7 +185,7 @@ test('Vakya solar dates and two independent weekday rows work without a widget',
     if (/nammacalendar|astrotamil|sringeri/.test(new URL(r.url()).hostname)) requests.push(r.url());
   });
   await page.goto('/en/today?city=chennai&view=sheet&date=2026-01-14');
-  await page.getByText('Vakya · solar', { exact: true }).click();
+  await page.getByText('Vakya', { exact: true }).click();
   await expect(page).toHaveURL(/method=vakya/);
   const main = page.locator('main');
   await expect(main).toContainText('Margazhi 30');
@@ -226,7 +230,7 @@ test('an open calendar sheet calculates after the network disconnects', async ({
   await page.goto('/en/today?city=chennai&view=sheet&date=2026-01-14');
   await expect(preview(page)).toHaveValue(/method=thirukanitham/);
   await context.setOffline(true);
-  await page.getByText('Vakya · solar', { exact: true }).click();
+  await page.getByText('Vakya', { exact: true }).click();
   await expect(page.locator('main')).toContainText('Margazhi 30');
   await button(page, 'Next day').click();
   await expect(input(page)).toHaveValue('2026-01-15');
@@ -247,8 +251,8 @@ test('sheet follows local evening Pradosham across consecutive dates', async ({ 
 test('monthly fasts follow the selected local date', async ({ page }) => {
   for (const [date, label] of [
     ['2026-12-26', 'Sankatahara Chaturthi'],
-    ['2026-09-14', 'Vinayaka Chaturthi'],
-    ['2026-01-24', 'Skanda Sashti'],
+    ['2026-09-14', 'Chaturthi'],
+    ['2026-01-24', 'Sashti fast'],
     ['2026-11-20', 'Ekadasi'],
   ] as const) {
     await page.goto('/en/today?city=chennai&view=sheet&date=' + date);

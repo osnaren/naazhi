@@ -1,5 +1,5 @@
 ---
-title: 'Natpu, Pagai & Samam: How the nine grahas relate'
+title: Friends and foes among the grahas
 description: 'Why Tamil astrologers never judge a planet alone — exploring natural friendships (Natpu), rivalries (Pagai), neutrals (Samam), and functional benefics.'
 faq:
   - q: Does a planet in an enemy sign (Pagai Veedu) always bring harm?

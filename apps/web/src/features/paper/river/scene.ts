@@ -42,6 +42,11 @@ export interface RiverFrame {
   readonly kolam: { readonly of: Kolam; readonly drawn: number } | null;
   /** Paintings of the day. */
   readonly art: readonly DayArt[];
+  /**
+   * 0..1, how far a figure in the sky has come. The Lord resting on the clouds is shown whole or not
+   * at all, so never through the cut-out of a number.
+   */
+  readonly sky: number;
   /** The tall picture on an upright phone, the wide one elsewhere. */
   readonly shape: PictureShape;
   /** Where the scene sits. The picture is drawn only inside `clip`. */
@@ -154,7 +159,7 @@ export function framing(view: Box, shape: PictureShape, art: readonly DayArt[] =
     // Feet and kolam first, then the head of the tower; a god in the sky is shown whole.
     const people = peopleOn(art);
     const sky = art.some((a) => a.place === 'sky');
-    top = people ? 0.905 - fy : sky ? 0.05 : Math.min(0.225, 0.92 - fy);
+    top = people ? 0.905 - fy : sky ? 0.05 : Math.min(0.2, 0.92 - fy);
     top = clamp(top, 0, 1 - fy);
   }
   const usual = KOLAM_SPOT[shape];

@@ -1,6 +1,6 @@
 # Design system
 
-**Status:** Built · **Updated:** 2026-12-30 · **Decisions:** [0005](../decisions/0005-light-through-paper.md), [0006](../decisions/0006-four-grounds.md)
+**Status:** Built · **Updated:** 2027-01-01 · **Decisions:** [0005](../decisions/0005-light-through-paper.md), [0006](../decisions/0006-four-grounds.md), [0008](../decisions/0008-sacred-things-are-not-signs.md)
 
 Naazhi is one Tamil house. The day hangs on its wall, tools are laid out on its floor, lessons are read from
 palm leaf, and planets are outside in the night sky. This page says how to build something that belongs in it.
@@ -98,18 +98,34 @@ never hidden until it scrolls into view.
 draws them. The same date or name always gives the same drawing. A kolam is drawn on the floor in flour, pricked through paper, or shown while
 something loads. It is never a pattern filling an empty space behind text.
 
-## Sacred images
+## Drawings
 
-Ranganatha appears only in the river on Ekadasi, as a scene and never on a control, a loader or a share
-button. Text never covers the figure. Grahas are shown as planets.
+- **Palm-leaf drawings** open the twelve lessons and lead from each tool to its lesson (`LessonPlate`,
+  `LessonDoor`). They are drawn in code with the parts in `components/illustrations/ink/kit.tsx`: one lamp-black
+  line, hatching, and four mineral colours a hair out of place. A new lesson needs one.
+- **Stars are where they are.** `star-figures.ts` holds the real positions of the 27 star groups. Draw a
+  nakshatra from it, never from imagination.
+- **Shared pages have a picture each**, in both languages, printed from the page itself by
+  `pnpm --filter @naazhi/web cards`. Run it after changing a title, a description or a drawing, and add a new
+  page to `lib/seo/cards.json`.
+
+## Sacred things
+
+- A sacred figure is shown whole, with nothing in front of it, or not at all. Ranganatha appears only in the
+  river on Ekadasi and in the picture under that day's sheet, never in the cut-out date.
+- No thali, thread, kungumam or vibhuti as a sign for anything. No lit lamp, bell or deity on a control, a
+  loader or a share button. Grahas are shown as planets.
+- No tool gives a verdict on a person or a marriage. Say what the tradition looks at, and leave the choice to
+  the family.
 
 ## Before you say a page is done
 
 1. Open it in Tamil first, at 360 pixels wide.
 2. Run `pnpm test:e2e -g "fits"`. It reads every page in both languages at 320, 360, 390 and 1440 pixels, and
    again with letters at 130% and 200%. Add a new page to `PAGES` in `e2e/fit.ts`.
-3. Walk it with the keyboard, then with reduced motion on.
-4. Read the words aloud. Cut any that a neighbour would not say.
+3. Run `pnpm --filter @naazhi/web weight` after a build. It fails when a page's scripts pass their limit.
+4. Walk it with the keyboard, then with reduced motion on.
+5. Read the words aloud. Cut any that a neighbour would not say.
 
 What the earlier looks were, and why they went: [redesign history](redesign-history.md).
 

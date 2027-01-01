@@ -1,0 +1,145 @@
+/*
+ * A day torn off the calendar: the same coloured paper as its sheet, as one strip. It is how every
+ * list of dates looks, and pressing it opens that day.
+ */
+.ds-slip {
+  display: grid;
+  min-height: 84px;
+  align-items: center;
+  padding: 12px 16px 16px;
+  background: var(--slip);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 3px),
+    99.6% calc(100% - 0.5px),
+    97% calc(100% - 2.8px),
+    94.9% calc(100% - 0.5px),
+    91.8% calc(100% - 2.3px),
+    88.8% calc(100% - 3.5px),
+    87% calc(100% - 0.5px),
+    84.9% calc(100% - 0.5px),
+    82.3% calc(100% - 0.5px),
+    79.5% calc(100% - 1.2px),
+    77.3% calc(100% - 3.2px),
+    75.7% calc(100% - 2.8px),
+    74.4% calc(100% - 0.9px),
+    72.6% calc(100% - 3.4px),
+    69.8% calc(100% - 5.9px),
+    67.8% calc(100% - 2.9px),
+    66% calc(100% - 5.5px),
+    63.5% calc(100% - 3.8px),
+    61.4% calc(100% - 6.5px),
+    59.1% calc(100% - 5.9px),
+    57.5% calc(100% - 3.3px),
+    54.4% calc(100% - 6.5px),
+    52.4% calc(100% - 6.5px),
+    50.3% calc(100% - 5px),
+    48.9% calc(100% - 3.3px),
+    47.2% calc(100% - 4.7px),
+    44.5% calc(100% - 5.9px),
+    41.1% calc(100% - 3.7px),
+    39.3% calc(100% - 0.5px),
+    36.6% calc(100% - 0.6px),
+    34% calc(100% - 0.6px),
+    31% calc(100% - 0.5px),
+    28.7% calc(100% - 0.5px),
+    27% calc(100% - 1.8px),
+    25.7% calc(100% - 3.8px),
+    24.4% calc(100% - 3.6px),
+    21.9% calc(100% - 5.8px),
+    18.6% calc(100% - 4.8px),
+    17.3% calc(100% - 1.7px),
+    14.3% calc(100% - 0.5px),
+    12.4% calc(100% - 1.7px),
+    9.5% calc(100% - 4.3px),
+    7.1% calc(100% - 3.4px),
+    4.7% calc(100% - 5.5px),
+    2.4% calc(100% - 5.4px),
+    0% calc(100% - 2.7px)
+  );
+  color: var(--slip-ink);
+  gap: 4px 14px;
+  grid-template-columns: auto minmax(0, 1fr);
+  transition: transform 200ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+@media (hover: hover) {
+  .ds-slip:hover {
+    transform: translateY(-3px) rotate(-0.25deg);
+  }
+}
+.ds-slip:active {
+  transform: translateY(1px);
+}
+.ds-slip-n {
+  min-width: 3.7rem;
+  font-size: 3.5rem;
+  font-stretch: 76%;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 800;
+  line-height: 0.94;
+}
+.ds-slip-d b {
+  display: block;
+  font-size: 1.28rem;
+  font-stretch: 82%;
+  font-weight: 700;
+  line-height: 1.22;
+}
+.ds-slip-d small {
+  display: block;
+  font-size: 1.04rem;
+  font-weight: 550;
+  line-height: 1.35;
+}
+.ds-slip-in {
+  padding-top: 6px;
+  border-top: 1.5px solid color-mix(in oklab, currentColor 30%, transparent);
+  font-size: 1.12rem;
+  font-weight: 650;
+  grid-column: 1 / -1;
+  line-height: 1.5;
+}
+.ds-slip-in small {
+  display: block;
+  font-size: 1.02rem;
+  font-weight: 550;
+  line-height: 1.4;
+}
+.ds-slip[data-big] {
+  padding: 18px 20px 24px;
+}
+.ds-slip[data-big] .ds-slip-n {
+  font-size: clamp(5.4rem, 25vw, 8.4rem);
+}
+.ds-slip[data-big] .ds-slip-d b {
+  font-size: clamp(1.6rem, 7vw, 2.3rem);
+}
+.ds-slip[data-big] .ds-slip-d small {
+  font-size: 1.16rem;
+}
+.ds-slips {
+  display: grid;
+  gap: 12px 20px;
+}
+.ds-slips > li {
+  animation: ds-drop 420ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+  filter: drop-shadow(0 7px 7px rgb(30 8 0 / 0.34));
+}
+@keyframes ds-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) rotate(1deg);
+  }
+}
+@media (min-width: 720px) {
+  .ds-slips {
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  }
+}
+html[data-letters] .ds-slip {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-motion='reduced'] .ds-slips > li {
+  animation: none;
+}

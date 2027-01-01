@@ -3,8 +3,10 @@ import type { Locale } from '@naazhi/i18n';
 import { AdhishthanaRule, Container } from '@naazhi/ui';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { LessonPlate } from '@/components/illustrations/ink/lesson-plates';
 import { PageHeader } from '@/components/shared/page-header';
 import { LessonLeaves } from '@/features/learn/lesson-leaves';
+import '@/features/learn/lesson.css';
 import { Link } from '@/i18n/navigation';
 import { breadcrumbs, JsonLd } from '@/lib/seo/json-ld';
 import { buildMetadata } from '@/lib/seo/metadata';
@@ -47,7 +49,17 @@ export default async function LearnPage({ params }: Props) {
       <PageHeader title={t('title')} lead={t('lead')} locale={locale} />
       <Container size="wide" className="grid gap-14 pb-20 lg:grid-cols-12">
         <section className="lg:col-span-7" aria-label={t('lessons')}>
-          <LessonLeaves lessons={LESSONS} locale={locale} />
+          <LessonLeaves
+            locale={locale}
+            lessons={LESSONS.map(({ slug, order, minutes, title, description }) => ({
+              slug,
+              order,
+              minutes,
+              title,
+              description,
+              plate: <LessonPlate slug={slug} />,
+            }))}
+          />
         </section>
         <aside className="space-y-8 lg:col-span-5">
           <div className="nz-panel space-y-3 p-6">

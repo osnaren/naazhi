@@ -261,6 +261,51 @@
     font-size: clamp(0.875rem, 3.4cqi, 1.05rem);
     line-height: 1.25;
   }
+  /* In a house where somebody stands, the graha is the news and the name of the rasi steps back. */
+  .nz-chart > [data-full] {
+    justify-content: flex-start;
+    padding-top: 5%;
+  }
+  .nz-chart > [data-full] > b {
+    font-size: clamp(0.8rem, 3.5cqi, 1rem);
+    font-weight: 550;
+    opacity: 0.86;
+  }
+  .nz-chart > [data-full] .nz-chart-in {
+    flex: 1;
+    justify-content: center;
+  }
+  .nz-chart .nz-chart-in small {
+    font-size: clamp(1rem, 4.9cqi, 1.5rem);
+    font-stretch: 82%;
+    font-weight: 750;
+    line-height: 1.16;
+  }
+  .nz-chart .nz-chart-in[data-many] small {
+    font-size: clamp(0.9rem, 4.1cqi, 1.3rem);
+  }
+  /* A house is only so wide, so very large letters grow as far as its walls. */
+  html[data-letters] .nz-chart small {
+    font-size: min(0.875rem, 5cqi);
+  }
+  html[data-letters] .nz-chart .nz-chart-in small {
+    font-size: min(1rem, 6.6cqi);
+  }
+  html[data-letters] .nz-chart .nz-chart-in[data-many] small {
+    font-size: min(0.9rem, 5cqi);
+  }
+  /* What stands in a house: one under the other, and side by side once there are more than two. */
+  .nz-chart-in {
+    display: flex;
+    max-width: 100%;
+    flex-flow: column;
+    align-items: center;
+  }
+  .nz-chart-in[data-many] {
+    flex-flow: row wrap;
+    justify-content: center;
+    gap: 0 0.5em;
+  }
   .nz-chart > [data-active] {
     background: var(--nz-lamp);
     color: var(--nz-lamp-ink);

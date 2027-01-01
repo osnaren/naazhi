@@ -24,8 +24,8 @@ export function HandsOn({ slug, locale }: { slug: string; locale: Locale }) {
           rasis={RASIS.map((r) => ({
             id: r.id,
             name: pick(r.name, locale),
-            alt: locale === 'ta' ? r.name.en : r.name.ta,
           }))}
+          inLesson
         />
       )}
     </aside>

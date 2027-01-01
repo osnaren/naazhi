@@ -49,12 +49,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly' as const,
     })),
   ];
-  const lastModified = new Date();
 
   return paths.flatMap(({ path, priority, changeFrequency }) =>
     LOCALES.map((locale) => ({
       url: localizedUrl(locale, path),
-      lastModified,
       changeFrequency,
       priority,
       alternates: {

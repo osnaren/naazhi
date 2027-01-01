@@ -1,5 +1,5 @@
 ---
-title: 'Varga charts: Rasi, Navamsam & the microscopes of time'
+title: Navamsam and the smaller charts
 description: 'If the Rasi chart is the whole tree, divisional Varga charts are its fruit and roots — why every Tamil horoscope draws Navamsam beside Rasi.'
 faq:
   - q: Why is Navamsam (D-9) drawn beside Rasi on every Tamil jathagam?

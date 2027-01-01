@@ -21,8 +21,10 @@ export default async function PrivacyPage({ params }: Props) {
   const nav = await getTranslations({ locale, namespace: 'nav' });
   const blocks = [
     [t('noAccountsTitle'), t('noAccountsBody')],
-    [t('encryptionTitle'), t('encryptionBody')],
-    [t('aiTitle'), t('aiBody')],
+    [t('keptTitle'), t('keptBody')],
+    [t('countTitle'), t('countBody')],
+    [t('faultTitle'), t('faultBody')],
+    [t('shareTitle'), t('shareBody')],
   ] as const;
 
   return (
@@ -34,9 +36,9 @@ export default async function PrivacyPage({ params }: Props) {
         ])}
       />
       <PageHeader title={t('title')} lead={t('lead')} locale={locale} />
-      <Container size="prose" className="space-y-10 pb-20">
+      <Container size="prose" className="space-y-9">
         {blocks.map(([title, body]) => (
-          <section key={title} className="space-y-2 border-t border-line pt-6">
+          <section key={title} className="space-y-2">
             <h2 className="font-display text-2xl text-ink">{title}</h2>
             <p className="text-lg leading-relaxed text-ink-soft">{body}</p>
           </section>

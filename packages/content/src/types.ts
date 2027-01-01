@@ -183,3 +183,13 @@ export interface SpecialDay {
   /** Section ids of the daily sheet to move to the front, or to leave out. */
   readonly sections?: { readonly first?: readonly string[]; readonly hide?: readonly string[] };
 }
+
+/** The names of pages, without what is written on them. */
+export interface Titles {
+  readonly grahas: readonly Pick<GrahaContent, 'id' | 'name'>[];
+  readonly rasis: readonly Pick<RasiContent, 'id' | 'name' | 'western'>[];
+  readonly nakshatras: readonly Pick<NakshatraContent, 'id' | 'name'>[];
+  /** How many number pages there are, from 1. */
+  readonly numbers: number;
+  readonly lessons: readonly Pick<Lesson, 'slug' | 'title'>[];
+}

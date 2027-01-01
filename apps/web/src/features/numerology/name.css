@@ -423,3 +423,30 @@ html[data-letters='huge'] {
     width: 100%;
   }
 }
+/* A birth date on the floor is written on lines, like the name above it. */
+.nz-name-born {
+  gap: 0 18px;
+}
+.nz-name-born legend {
+  padding: 0;
+  margin-bottom: 2px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.nz-name-born :is(input, select) {
+  width: 100%;
+  min-height: 48px;
+  border-bottom: 2px solid var(--nz-line-strong);
+  background: none;
+  color: var(--nz-ink);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.nz-name-born option {
+  background: #fff;
+  color: #222;
+}
+.nz-name-born small {
+  padding-left: 0;
+  color: var(--nz-ink-soft);
+}

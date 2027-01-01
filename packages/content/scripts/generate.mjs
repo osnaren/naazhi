@@ -802,6 +802,18 @@ const modules = {
     "import type { Lesson } from '../types';",
     `/** Every lesson, sorted by its reading order. */\nexport const LESSONS: readonly Lesson[] = ${json(data.lessons)};`,
   ),
+  'titles.ts': tsModule(
+    "import type { Titles } from '../types';",
+    `/** Only the names of pages, for search: a few lines, where the pages themselves are very long. */\nexport const TITLES: Titles = ${json(
+      {
+        grahas: data.grahas.map(({ id, name }) => ({ id, name })),
+        rasis: data.rasis.map(({ id, name, western }) => ({ id, name, western })),
+        nakshatras: data.nakshatras.map(({ id, name }) => ({ id, name })),
+        numbers: data.numbers.length,
+        lessons: data.lessons.map(({ slug, title }) => ({ slug, title })),
+      },
+    )};`,
+  ),
   'roadmap.ts': tsModule(
     "import type { Phase } from '../types';",
     `export const PHASES: readonly Phase[] = ${json(data.phases)};`,

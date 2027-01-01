@@ -10,7 +10,6 @@ import type { GrahaCard } from '@/lib/content/graha-cards';
 import type { NumberCard } from '@/lib/content/number-cards';
 import { drawNameCard, saveBlob, shareBlob } from '@/lib/export/card';
 import { useFeedback } from '@/lib/settings/use-feedback';
-import { useFormatNumber } from './use-format-number';
 
 /** What the number of a name is held to mean, and a picture of it to keep or send. */
 export function Reading({
@@ -32,7 +31,6 @@ export function Reading({
 }) {
   const t = useTranslations('numerology');
   const n = useTranslations('numbers');
-  const fmt = useFormatNumber();
   const feedback = useFeedback();
   const [last, setLast] = useState<'saved' | 'copied' | null>(null);
 
@@ -105,7 +103,7 @@ export function Reading({
   return (
     <article className="nz-name-reading">
       <header>
-        <b aria-hidden>{fmt(root)}</b>
+        <b aria-hidden>{root}</b>
         <div>
           <h2 className="font-display">{meaning.title}</h2>
           <p>
@@ -152,7 +150,7 @@ export function Reading({
             <div key={m.name}>
               <dt>{m.name}</dt>
               <dd>
-                <b>{fmt(m.value)}</b> {m.graha?.name}
+                <b>{m.value}</b> {m.graha?.name}
                 {m.hint && <small>{m.hint}</small>}
               </dd>
             </div>

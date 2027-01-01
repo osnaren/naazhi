@@ -60,7 +60,7 @@ export function CalendarShare({
     await copy(preview);
   }
   return (
-    <details id="calendar-share" className="alm-share">
+    <details id="calendar-share" className="alm-share tb-fold">
       <summary>{t('preview')}</summary>
       <textarea
         aria-label={t('preview')}

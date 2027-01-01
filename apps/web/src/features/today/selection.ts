@@ -67,9 +67,3 @@ export function publicQuery(s: Selection) {
   if (s.date) params.set('date', s.date);
   return params;
 }
-export function localeQuery() {
-  const { selection, invalid, revised } = parseSelection(window.location.search);
-  if (invalid) return { city: 'unsupported' };
-  if (revised) return { ...Object.fromEntries(publicQuery(selection)), rev: 'unavailable' };
-  return Object.fromEntries(publicQuery(selection));
-}
