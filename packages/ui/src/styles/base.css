@@ -1,27 +1,37 @@
 /*
- * Typography: font variables (--font-*) are set by the app with next/font/google.
- * Tamil pages put Tiro Tamil (classical literary serif) and Noto Serif Tamil first so
- * authentic Tamil glyphs carry display headlines, never a generic fallback.
+ * One family draws Tamil, English and numbers, so the three share a weight on every page.
+ * It narrows for headings. Tiro Tamil is kept for verses, where the page quotes a poet.
  */
 :root {
-  --nz-font-display:
-    var(--font-instrument), var(--font-tiro-tamil), var(--font-noto-serif-tamil), Georgia, serif;
-  --nz-font-tamil-serif: var(--font-noto-serif-tamil), var(--font-tiro-tamil), Georgia, serif;
-  --nz-font-epigraph: var(--font-kavivanar), var(--font-instrument), var(--font-tiro-tamil), serif;
-  --nz-font-sans: var(--font-geist), var(--font-noto-sans-tamil), system-ui, sans-serif;
-  --nz-font-mono: var(--font-geist-mono), ui-monospace, monospace;
-}
+  --nz-font-sans: var(--font-anek), system-ui, sans-serif;
+  --nz-font-display: var(--nz-font-sans);
+  --nz-font-mono: var(--nz-font-sans);
+  --nz-font-tamil-serif: var(--nz-font-sans);
+  --nz-font-epigraph: var(--font-tiro-tamil), Georgia, serif;
 
-:root:lang(ta) {
-  --nz-font-display:
-    var(--font-tiro-tamil), var(--font-noto-serif-tamil), var(--font-instrument), serif;
-  --nz-font-sans: var(--font-noto-sans-tamil), var(--font-geist), system-ui, sans-serif;
+  --nz-glow: color-mix(in oklab, var(--nz-gold) 30%, transparent);
+  --nz-lamp-glow: color-mix(in oklab, #ffc452 12%, transparent);
+  --nz-scene-opacity: 1;
+
+  /* Lamp light on a control, the same on every ground. */
+  --nz-lamp: #ffc452;
+  --nz-lamp-ink: #331400;
+  --nz-lamp-edge: #c27d10;
+
+  /* Palm leaf, wherever a leaf lies. */
+  --nz-olai-bg: #ecd9ad;
+  --nz-olai-surface: #f5e8c8;
+  --nz-olai-ink: #26160a;
+  --nz-olai-soft: #4a3219;
+  --nz-olai-line: rgb(74 45 15 / 0.28);
+  --nz-sattam: #4c2a15;
 }
 
 @layer base {
   html {
     background: var(--nz-bg);
     color: var(--nz-ink);
+    scroll-padding-block: 76px 84px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -30,6 +40,7 @@
 
   body {
     font-family: var(--nz-font-sans);
+    font-stretch: 92%;
     min-height: 100dvh;
     overflow-x: clip;
   }
@@ -39,9 +50,24 @@
     letter-spacing: normal !important;
   }
 
+  /*
+   * Tamil words are long. One that is wider than its column goes on to the next line instead of
+   * pushing the page wide, and columns may be narrower than their longest word.
+   */
+  body {
+    overflow-wrap: break-word;
+  }
+  /* A long Tamil word may not make a column wider than the screen. */
+  :where(.grid) > * {
+    min-width: 0;
+  }
+  :lang(ta) :is(h1, h2, h3) {
+    text-wrap: balance;
+  }
+
   :lang(ta) body {
-    /* Tamil glyphs are taller and wider; give lines room to breathe. */
-    line-height: 1.75;
+    /* Tamil letters are taller, so the lines need more room. */
+    line-height: 1.6;
   }
 
   ::selection {
@@ -50,10 +76,18 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--nz-gold-bright);
+    outline: 3px solid var(--nz-gold);
     outline-offset: 3px;
     border-radius: 3px;
-    box-shadow: 0 0 0 4px color-mix(in oklab, var(--nz-gold) 24%, transparent);
+  }
+
+  .font-display {
+    font-stretch: 78%;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+  .font-mono {
+    font-variant-numeric: tabular-nums;
   }
 
   /* Keep rasi and graha glyphs as text, not colour emoji. */
@@ -70,177 +104,206 @@
   .text-pretty {
     text-wrap: pretty;
   }
-  .gold-gradient-text {
-    background: linear-gradient(
-      100deg,
-      var(--nz-gold) 0%,
-      var(--nz-gold-bright) 40%,
-      var(--nz-gold) 60%,
-      var(--nz-kungumam) 120%
-    );
-    background-size: 200% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
   .glass {
     background: var(--nz-surface);
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
     border: 1px solid var(--nz-line);
   }
   .hairline-gold {
-    background: linear-gradient(90deg, transparent, var(--nz-line-strong), transparent);
+    background: var(--nz-line-strong);
     height: 1px;
   }
-  .grain {
-    position: relative;
-  }
-  .grain::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.055;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  }
 
-  /* Chola stepped chamfer used on Engraved Brass Plates and temple plinth controls. */
-  .chola-bevel {
-    clip-path: polygon(
-      9px 0,
-      calc(100% - 9px) 0,
-      100% 9px,
-      100% calc(100% - 9px),
-      calc(100% - 9px) 100%,
-      9px 100%,
-      0 calc(100% - 9px),
-      0 9px
-    );
-  }
-
-  .chola-bevel-sm {
-    clip-path: polygon(
-      6px 0,
-      calc(100% - 6px) 0,
-      100% 6px,
-      100% calc(100% - 6px),
-      calc(100% - 6px) 100%,
-      6px 100%,
-      0 calc(100% - 6px),
-      0 6px
-    );
-  }
-
-  /* Engraved Nachiarkoil brass plate primary button finish (Cheppu Pattayam). */
-  .brass-plate {
+  /* A tile lit from behind. It has a thickness, warm lamp sheen on hover, and sinks when pressed. */
+  .nz-press {
     position: relative;
     overflow: hidden;
-    color: #161008;
-    background: linear-gradient(
-      135deg,
-      var(--nz-gold-bright) 0%,
-      var(--nz-gold) 54%,
-      color-mix(in oklab, var(--nz-gold) 74%, #3b1f0b) 100%
-    );
+    border-radius: 4px;
+    transition:
+      transform 150ms cubic-bezier(0.3, 0, 0.4, 1),
+      box-shadow 150ms cubic-bezier(0.3, 0, 0.4, 1),
+      background-color 200ms;
+  }
+  .nz-lamp {
+    background: linear-gradient(#ffd578, var(--nz-lamp));
     box-shadow:
-      0 8px 26px color-mix(in oklab, var(--nz-gold) 26%, transparent),
-      inset 0 1px 0 rgb(255 247 223 / 0.55);
+      inset 0 1.5px 0 rgb(255 255 255 / 0.58),
+      0 4px 0 var(--nz-lamp-edge),
+      0 9px 16px -4px rgb(0 0 0 / 0.4);
+    color: var(--nz-lamp-ink);
   }
-  .brass-plate::before {
-    content: '';
-    position: absolute;
-    inset: 3px;
-    pointer-events: none;
-    border: 1px solid rgb(255 247 223 / 0.36);
-    clip-path: polygon(
-      7px 0,
-      calc(100% - 7px) 0,
-      100% 7px,
-      100% calc(100% - 7px),
-      calc(100% - 7px) 100%,
-      7px 100%,
-      0 calc(100% - 7px),
-      0 7px
-    );
-  }
-  .brass-plate::after {
-    content: '';
+  .nz-lamp::after {
     position: absolute;
     inset: 0;
-    pointer-events: none;
     background: linear-gradient(
-      110deg,
-      transparent 18%,
-      rgb(255 250 232 / 0.45) 50%,
-      transparent 82%
+      115deg,
+      transparent 28%,
+      rgb(255 252 230 / 0.45) 48%,
+      transparent 68%
     );
-    transform: translateX(-135%);
-    transition: transform 680ms var(--ease-celestial);
+    content: '';
+    opacity: 0;
+    transform: translateX(-110%);
+    pointer-events: none;
   }
-  .brass-plate:hover::after {
-    transform: translateX(135%);
+  .nz-lamp:not(:disabled):active,
+  .nz-lamp[aria-pressed='true'] {
+    box-shadow:
+      inset 0 2px 5px rgb(60 20 0 / 0.4),
+      0 0 0 var(--nz-lamp-edge),
+      0 1px 2px rgb(0 0 0 / 0.4);
+    transform: translateY(3px) scale(0.975);
   }
-  .brass-plate:hover {
-    filter: brightness(1.06);
-  }
-
-  /* Living Kolam frame secondary button: subtle corner brackets that close on hover. */
-  .kolam-frame {
-    position: relative;
-    border: 1px solid var(--nz-line-strong);
-    background: color-mix(in oklab, var(--nz-surface) 75%, transparent);
+  /* A slot pressed into the material: quieter, for the second thing to do. */
+  .nz-slot {
+    background: color-mix(in oklab, var(--nz-surface) 86%, transparent);
+    box-shadow:
+      inset 0 0 0 1.5px var(--nz-line-strong),
+      0 3px 0 var(--nz-line);
     color: var(--nz-ink);
   }
-  .kolam-frame::before,
-  .kolam-frame::after {
-    content: '';
-    position: absolute;
-    width: 10px;
-    height: 10px;
-    border-color: var(--nz-gold-bright);
-    border-style: solid;
-    pointer-events: none;
-    transition:
-      width 380ms var(--ease-celestial),
-      height 380ms var(--ease-celestial),
-      opacity 300ms ease;
-    opacity: 0.72;
+  .nz-slot:not(:disabled):active {
+    box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.35);
+    transform: translateY(2px) scale(0.975);
   }
-  .kolam-frame::before {
-    top: -1px;
-    left: -1px;
-    border-width: 1.5px 0 0 1.5px;
-  }
-  .kolam-frame::after {
-    right: -1px;
-    bottom: -1px;
-    border-width: 0 1.5px 1.5px 0;
-  }
-  .kolam-frame:hover {
-    border-color: var(--nz-gold);
-    color: var(--nz-gold-bright);
-    background: color-mix(in oklab, var(--nz-gold) 10%, transparent);
-  }
-  .kolam-frame:hover::before,
-  .kolam-frame:hover::after {
-    width: calc(100% + 2px);
-    height: calc(100% + 2px);
-    opacity: 1;
+  @media (hover: hover) {
+    .nz-lamp:not(:disabled):hover {
+      background: linear-gradient(#ffe3a4, #ffcb63);
+    }
+    .nz-lamp:not(:disabled):hover::after {
+      opacity: 1;
+      transform: translateX(110%);
+      transition:
+        transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 180ms;
+    }
+    .nz-slot:not(:disabled):hover {
+      background: var(--nz-surface);
+      box-shadow:
+        inset 0 0 0 1.5px var(--nz-gold),
+        0 3px 0 var(--nz-line);
+    }
   }
 
-  /* Horizontal fibrous veins inspired by real Panai Olai palm-leaf manuscripts. */
+  /* Something lying on the ground of the page. Each ground gives it its own edge. */
+  .nz-panel {
+    --panel-shade: rgb(0 0 0 / 0.24);
+    position: relative;
+    background: var(--nz-surface);
+    border-radius: 3px;
+    box-shadow:
+      0 1px 0 var(--nz-line),
+      0 10px 22px -12px var(--panel-shade);
+  }
+  [data-ground='leaf'] .nz-panel {
+    background-image: repeating-linear-gradient(
+      1deg,
+      transparent 0 6px,
+      rgb(96 60 20 / 0.05) 6px 7px
+    );
+    border-radius: 7px 4px 8px 5px;
+  }
+  [data-ground='floor'] .nz-panel {
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--nz-kolam) 30%, transparent);
+  }
+  [data-ground='night'] .nz-panel {
+    background: color-mix(in oklab, var(--nz-surface) 82%, transparent);
+    box-shadow: inset 0 0 0 1px var(--nz-line);
+  }
+  a.nz-panel,
+  button.nz-panel,
+  .nz-panel[data-interactive] {
+    transition:
+      transform 220ms cubic-bezier(0.2, 0.9, 0.25, 1),
+      background-color 200ms;
+  }
+  @media (hover: hover) {
+    a.nz-panel:hover,
+    button.nz-panel:hover,
+    .nz-panel[data-interactive]:hover {
+      background-color: var(--nz-surface-strong);
+      transform: translateY(-3px);
+    }
+  }
+  a.nz-panel:active,
+  button.nz-panel:active {
+    transform: translateY(1px);
+  }
+
+  /* The square chart: one ink line round each house, the middle left open. */
+  .nz-chart {
+    display: grid;
+    width: 100%;
+    aspect-ratio: 1;
+    border: 2px solid var(--nz-ink-soft);
+    container-type: inline-size;
+    grid-template: repeat(4, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+  }
+  .nz-chart > * {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--nz-line-strong);
+    text-align: center;
+  }
+  .nz-chart b {
+    max-width: 100%;
+    font-size: clamp(0.72rem, 4.4cqi, 1.3rem);
+    font-stretch: 75%;
+    font-weight: 650;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .nz-chart small {
+    color: var(--nz-ink-soft);
+    font-size: clamp(0.875rem, 3.4cqi, 1.05rem);
+    line-height: 1.25;
+  }
+  .nz-chart > [data-active] {
+    background: var(--nz-lamp);
+    color: var(--nz-lamp-ink);
+  }
+  .nz-chart > [data-active] small {
+    color: inherit;
+  }
+  .nz-chart > button {
+    transition: background-color 180ms;
+  }
+  @media (hover: hover) {
+    .nz-chart > button:not([data-active]):hover {
+      background: color-mix(in oklab, var(--nz-lamp) 26%, transparent);
+    }
+  }
+  .nz-chart-lagnam {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 30%;
+    fill: none;
+    stroke: var(--nz-kungumam);
+    stroke-width: 1.8;
+  }
+  .nz-chart > .nz-chart-middle {
+    padding: 6%;
+    grid-area: 2 / 2 / 4 / 4;
+  }
+
+  /* A single looping line around a row of dots: the simplest kolam, used to end one thing and
+     begin the next. */
+  .nz-kolam-rule {
+    height: 22px;
+    background: currentColor;
+    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 22'><g fill='none' stroke='black' stroke-width='1.7'><path d='M0 11C5 11 6 4 11 4S17 11 22 11 28 18 33 18 39 11 44 11'/><path d='M0 11C5 11 6 18 11 18S17 11 22 11 28 4 33 4 39 11 44 11'/></g><circle cx='11' cy='11' r='1.9'/><circle cx='33' cy='11' r='1.9'/></svg>")
+      0 50% / 44px 22px repeat-x;
+  }
+
+  /* Fine veins along a palm leaf. */
   .olai-grain {
     background-image:
-      repeating-linear-gradient(
-        0deg,
-        transparent 0px,
-        transparent 5px,
-        rgb(122 88 40 / 0.045) 5px,
-        rgb(122 88 40 / 0.045) 6px
-      ),
-      radial-gradient(ellipse 90% 80% at 50% 50%, transparent 55%, rgb(110 74 28 / 0.09) 100%);
+      repeating-linear-gradient(1deg, transparent 0 5px, rgb(96 60 20 / 0.055) 5px 6px),
+      linear-gradient(90deg, rgb(96 50 10 / 0.16), transparent 5% 95%, rgb(96 50 10 / 0.16));
   }
 
   /* Faint pulli dot lattice beneath sacred-geometry sections. */
@@ -344,6 +407,39 @@
       transform: scale(1);
     }
   }
+  /* A kolam is drawn: dots first, then one line after another at the speed of a hand. */
+  @keyframes nz-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes nz-draw-again {
+    0% {
+      stroke-dashoffset: 1;
+    }
+    62%,
+    86% {
+      stroke-dashoffset: 0;
+    }
+    100% {
+      stroke-dashoffset: -1;
+    }
+  }
+  .nz-kolam[data-motion] path {
+    stroke-dasharray: 1;
+    animation: nz-draw calc(var(--kolam-ms, 2600ms) * var(--share)) linear both;
+    animation-delay: calc(var(--kolam-ms, 2600ms) * var(--from) + var(--kolam-wait, 220ms));
+  }
+  .nz-kolam[data-motion='loop'] path {
+    animation: nz-draw-again 3.4s ease-in-out infinite;
+    animation-delay: calc(-300ms * var(--from));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nz-kolam[data-motion] path {
+      animation: none;
+    }
+  }
+
   .kolam-swap-in {
     transform-origin: center;
     animation: kolam-pulli-bloom 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
@@ -352,18 +448,6 @@
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
     animation: kolam-trace 1150ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  /* Gate hover lift animations to true fine-pointer devices (prevents sticky touch hovers). */
-  @media (hover: none) {
-    .brass-plate:hover {
-      filter: none;
-    }
-    .kolam-frame:hover::before,
-    .kolam-frame:hover::after {
-      width: 10px;
-      height: 10px;
-    }
   }
 }
 
@@ -376,4 +460,15 @@
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+.nz-leaf-hole {
+  position: absolute;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  margin-top: -6px;
+  background: #1a0f06;
+  box-shadow: inset 1px 2px 3px #000;
 }

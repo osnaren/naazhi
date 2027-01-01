@@ -1,0 +1,17 @@
+id: aadi-perukku
+match:
+  tamil: { month: aadi, day: 18 }
+priority: 38
+title: { en: 'Aadi Perukku', ta: 'ஆடிப் பெருக்கு' }
+greeting: { en: 'The Kaveri runs full to its banks', ta: 'ஆடிப் பெருக்கு நல்வாழ்த்துக்கள்!' }
+note:
+  en: 'The eighteenth of Aadi celebrates the monsoon swelling of the Kaveri. Families gather on the ghats with mixed rice and float tiny lamps on the water.'
+  ta: 'காவிரி இருகரையும் தொட்டுப் பெருக்கெடுத்து ஓடும் ஆடி பதினெட்டாம் நாள். படித்துறைகளில் கூடி விளக்கேற்றி நன்றி கூறும் விழா.'
+paper: { ground: '#3C9E76', ink: '#032016' }
+river:
+  mist: 0.45
+  drift: lotus
+  lamps: 48
+sound: river
+review: confirmed
+source: 'Eighteenth day of Aadi in the Tamil solar calendar.'

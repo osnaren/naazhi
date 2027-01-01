@@ -1,0 +1,15 @@
+id: krithigai
+match:
+  observance: krithigai
+priority: 17
+title: { en: Krithigai, ta: கிருத்திகை }
+greeting: { en: 'The Moon passes the Pleiades star group', ta: 'கார்த்திகை நட்சத்திரத் திருநாள்' }
+note:
+  en: 'Monthly Krithigai honours Murugan and the six bright stars of Karthigai (the Pleiades), lit with evening lamps at home.'
+  ta: 'மாதாந்திர கார்த்திகை நட்சத்திர நாளில் வீடுகளில் விளக்கேற்றி முருகனை வழிபடுவர்.'
+river:
+  mist: 0.35
+  lamps: 40
+sound: hamsadhwani
+review: confirmed
+source: 'Krithigai star observance from the local panchangam engine.'

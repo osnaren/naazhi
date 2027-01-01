@@ -3,10 +3,10 @@
 - n: 1
   status: live
 - n: 2
-  status: building
+  status: live
 - n: 3
-  status: planned
+  status: live
 - n: 4
-  status: planned
+  status: building
 - n: 5
   status: planned

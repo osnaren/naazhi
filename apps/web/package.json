@@ -10,13 +10,17 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
+    "art": "node scripts/art.mjs",
     "portraits": "node scripts/capture-portraits.mjs"
   },
   "dependencies": {
+    "@naazhi/ai": "workspace:*",
     "@naazhi/audio": "workspace:*",
     "@naazhi/content": "workspace:*",
     "@naazhi/core": "workspace:*",
+    "@naazhi/design": "workspace:*",
     "@naazhi/i18n": "workspace:*",
+    "@naazhi/kolam": "workspace:*",
     "@naazhi/motion": "workspace:*",
     "@naazhi/numerology": "workspace:*",
     "@naazhi/three": "workspace:*",

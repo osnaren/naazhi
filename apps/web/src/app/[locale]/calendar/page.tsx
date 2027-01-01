@@ -1,11 +1,11 @@
-import { RASIS } from '@naazhi/content';
+import { TAMIL_MONTHS } from '@naazhi/core';
 import { pick, type Locale } from '@naazhi/i18n';
-import { Container } from '@naazhi/ui';
+import { AdhishthanaRule, Container } from '@naazhi/ui';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PageHeader } from '@/components/shared/page-header';
-import { CalendarExplorer, type SimpleRasi } from '@/features/calendar/calendar-explorer';
-import { grahaCards } from '@/lib/content/graha-cards';
+import { Month } from '@/features/calendar/month';
+import { Link } from '@/i18n/navigation';
 import { breadcrumbs, JsonLd } from '@/lib/seo/json-ld';
 import { buildMetadata } from '@/lib/seo/metadata';
 
@@ -23,12 +23,6 @@ export default async function CalendarPage({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'calendarPage' });
   const nav = await getTranslations({ locale, namespace: 'nav' });
 
-  const rasis: SimpleRasi[] = RASIS.map((r) => ({
-    id: r.id,
-    name: pick(r.name, locale),
-    alt: locale === 'ta' ? r.name.en : r.name.ta,
-  }));
-
   return (
     <>
       <JsonLd
@@ -37,9 +31,25 @@ export default async function CalendarPage({ params }: Props) {
           { name: nav('calendar'), path: '/calendar' },
         ])}
       />
-      <PageHeader eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} locale={locale} />
-      <Container size="wide" className="pb-24">
-        <CalendarExplorer locale={locale} rasis={rasis} grahas={grahaCards(locale)} />
+      <PageHeader title={t('title')} lead={t('lead')} locale={locale} />
+      <Container size="wide" className="space-y-20 pb-20">
+        <Month locale={locale} />
+        <section className="space-y-6">
+          <AdhishthanaRule label={t('months')} />
+          <p className="max-w-2xl text-lg text-ink-soft">{t('monthsBody')}</p>
+          <ol className="cal-year">
+            {TAMIL_MONTHS.map((m) => (
+              <li key={m.id}>
+                <Link href={`/rasis/${m.rasi}`}>
+                  <i>{m.index}</i>
+                  <b>{pick(m.name, locale)}</b>
+                  <small>{pick(m.gregorianSpan, locale)}</small>
+                  <span>{pick(m.highlight, locale)}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
       </Container>
     </>
   );

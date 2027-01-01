@@ -18,7 +18,7 @@ export interface SegmentedProps<T extends string> {
   size?: 'sm' | 'md';
 }
 
-/** An accessible radio group drawn as a stitched Panai Olai strip (systems, themes, languages). */
+/** One of a few: a slot with a lit tile that sits on the choice. */
 export function Segmented<T extends string>({
   label,
   value,
@@ -31,15 +31,11 @@ export function Segmented<T extends string>({
   return (
     <fieldset
       className={cn(
-        'chola-bevel-sm inline-flex items-center gap-0.5 border border-line-strong bg-surface p-1',
+        'inline-flex flex-wrap items-stretch gap-1 rounded-[5px] bg-ink/10 p-1 shadow-[inset_0_1.5px_4px_rgb(0_0_0/0.25)]',
         className,
       )}
     >
       <legend className="sr-only">{label}</legend>
-      <span
-        aria-hidden
-        className="mx-1.5 hidden size-1.5 shrink-0 rounded-full border border-gold/60 sm:inline-block"
-      />
       {options.map((option) => {
         const checked = option.value === value;
         return (
@@ -47,11 +43,11 @@ export function Segmented<T extends string>({
             key={option.value}
             title={option.description}
             className={cn(
-              'chola-bevel-sm relative inline-flex cursor-pointer items-center gap-2 font-medium transition-colors duration-300',
-              size === 'sm' ? 'px-3 py-1 text-xs' : 'px-4 py-1.5 text-sm',
+              'relative inline-flex cursor-pointer items-center justify-center rounded-[3px] text-center font-semibold transition-colors duration-200 has-focus-visible:outline-3 has-focus-visible:outline-gold',
+              size === 'sm' ? 'min-h-10 px-3 text-[0.98rem]' : 'min-h-11 px-4 text-[1.06rem]',
               checked
-                ? 'bg-gold/20 text-gold-bright'
-                : 'text-ink-soft hover:bg-surface-strong hover:text-ink',
+                ? 'bg-(--nz-lamp) text-(--nz-lamp-ink) shadow-[0_1.5px_3px_rgb(0_0_0/0.35)]'
+                : 'text-ink-soft hover:text-ink',
             )}
           >
             <input
@@ -62,15 +58,10 @@ export function Segmented<T extends string>({
               onChange={() => onChange(option.value)}
               className="sr-only"
             />
-            {checked && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-kungumam" />}
             {option.label}
           </label>
         );
       })}
-      <span
-        aria-hidden
-        className="mx-1.5 hidden size-1.5 shrink-0 rounded-full border border-gold/60 sm:inline-block"
-      />
     </fieldset>
   );
 }

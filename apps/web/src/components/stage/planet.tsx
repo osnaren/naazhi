@@ -7,7 +7,10 @@ import { cn } from '@naazhi/ui';
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react';
 
-const PlanetView = dynamic(() => import('@naazhi/three/view'), { ssr: false });
+const PlanetView = dynamic(
+  () => import('@naazhi/three/view').catch(() => ({ default: () => null })),
+  { ssr: false },
+);
 const noopSubscribe = () => () => {};
 
 export interface PlanetProps {
@@ -45,6 +48,7 @@ export function Planet({
   const pointer = useRef({ x: 0, y: 0, dragX: 0, dragY: 0 });
   const drag = useRef<{ x: number; y: number; dx: number; dy: number } | null>(null);
 
+  useEffect(() => (webgl ? useStage.getState().want() : undefined), [webgl]);
   useEffect(() => {
     if (!stageReady) return;
     const id = window.setTimeout(() => setLive(true), 900);
@@ -105,7 +109,7 @@ export function Planet({
         decoding="async"
         className={cn(
           'absolute inset-0 m-auto size-full object-contain transition-opacity duration-700',
-          live && webgl ? 'opacity-0' : 'opacity-100',
+          live && webgl && stageReady ? 'opacity-0' : 'opacity-100',
         )}
       />
       {webgl && stageReady && (

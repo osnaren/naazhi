@@ -20,11 +20,15 @@ export function PopoverContent({
       <PopoverPrimitive.Content
         align={align}
         sideOffset={sideOffset}
-        collisionPadding={12}
+        // The bottom bar stays free, and a long panel scrolls inside itself.
+        collisionPadding={{ top: 12, right: 12, bottom: 88, left: 12 }}
         className={cn('nz-popover-content z-[75] w-[min(92vw,21.5rem)] outline-none', className)}
         {...props}
       >
-        <KuduFrame className="space-y-5 bg-surface-strong/98 p-5 shadow-[0_24px_64px_rgb(0_0_0_/_0.68)] backdrop-blur-xl">
+        <KuduFrame
+          data-lenis-prevent
+          className="max-h-(--radix-popover-content-available-height) space-y-5 overflow-y-auto overscroll-contain bg-surface-strong/98 p-5 shadow-[0_24px_64px_rgb(0_0_0_/_0.68)] backdrop-blur-xl"
+        >
           {children}
         </KuduFrame>
       </PopoverPrimitive.Content>

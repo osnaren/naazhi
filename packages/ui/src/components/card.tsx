@@ -6,16 +6,12 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
   interactive?: boolean;
 }
 
-/** Architectural stone panel unified with Naazhi's Chola hairline & stepped-corner grammar. */
+/** Something lying on the ground of the page: a leaf, a slab, a sheet, a pane of sky. */
 export function Card({ as: Tag = 'div', interactive, className, ...props }: CardProps) {
   return (
     <Tag
-      className={cn(
-        'relative overflow-hidden border border-line bg-surface p-6 sm:p-8',
-        interactive &&
-          'transition-[border-color,background-color,transform] duration-250 ease-out hover:border-gold/55 hover:bg-surface-strong active:scale-[0.99]',
-        className,
-      )}
+      data-interactive={interactive || undefined}
+      className={cn('nz-panel overflow-hidden p-5 sm:p-7', className)}
       {...props}
     />
   );

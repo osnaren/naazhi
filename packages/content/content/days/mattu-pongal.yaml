@@ -1,0 +1,16 @@
+id: mattu-pongal
+match:
+  tamil: { month: thai, day: 2 }
+priority: 38
+title: { en: Mattu Pongal, ta: மாட்டுப் பொங்கல் }
+greeting: { en: 'Gratitude to the cattle and the land', ta: 'மாட்டுப் பொங்கல் நல்வாழ்த்துக்கள்!' }
+note:
+  en: 'The second day of Thai honours the cattle that plough the fields and sustain the harvest.'
+  ta: 'உழவுக்குத் துணை நிற்கும் கால்நடைகளுக்கு நன்றி கூறி, மஞ்சள் பூசி மாலை அணிவிக்கும் திருநாள்.'
+paper: { ground: '#E48924', ink: '#260E00' }
+river:
+  mist: 0.3
+  drift: petals
+sound: hamsadhwani
+review: confirmed
+source: 'Second day of Thai from the Tamil solar calendar.'

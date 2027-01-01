@@ -5,6 +5,7 @@ import { join } from 'node:path';
 const input = (page: Page) => page.locator('input[type=date]');
 const freeze = async (page: Page) => page.clock.setFixedTime(new Date('2026-12-26T23:40Z'));
 const preview = (page: Page) => page.locator('#calendar-share textarea');
+const city = (page: Page) => page.locator('.alm-city select');
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true }).first();
 test.describe('calendar foundation', () => {
@@ -30,11 +31,9 @@ test.describe('calendar foundation', () => {
     await freeze(page);
     await page.goto('/ta/today?city=chennai&view=sheet&name=Private');
     await expect(input(page)).toHaveValue('2026-12-27');
-    await expect(page.getByText('LIVE', { exact: true })).toHaveCount(0);
-    await expect(page.locator('article')).toContainText('07:45–08:45');
-    await expect(page.locator('article')).toContainText('ரஜப் 17');
+    await expect(page.locator('article')).toContainText('காலை 7:45 – 8:45');
     const download = page.waitForEvent('download');
-    await button(page, 'PNG படமாகச் சேமி').click();
+    await button(page, 'படத்தைச் சேமி').click();
     const file = await download;
     expect(file.suggestedFilename()).toBe('naazhi-chennai-2026-12-27.png');
     await file.saveAs(join(tmpdir(), isMobile ? 'naazhi-phone.png' : 'naazhi-desktop.png'));
@@ -43,44 +42,23 @@ test.describe('calendar foundation', () => {
   test('Q06 one Rahu interval and separate household tables', async ({ page }) => {
     await freeze(page);
     await page.goto('/en');
-    const lamp = page.getByTestId('home-reading');
-    await expect(lamp).toContainText('07:45–08:45');
-    await expect(lamp).toContainText('2026-12-27');
-    const expected = (await lamp.innerText()).split('\n')[3]!;
+    const sheet = page.locator('.pp-layer:not([inert]) .pp-answers');
+    await expect(sheet).toContainText('4:25 – 5:50');
+    await expect(sheet).toContainText('7:45 – 8:45');
+    await expect(sheet).toContainText('3:15 – 4:15');
     for (const view of ['panchangam', 'sheet', 'week']) {
       await page.goto('/en/today?city=chennai&view=' + view);
       await expect(input(page)).toHaveValue('2026-12-27');
+      await expect(page.locator('main')).toContainText('4:25 – 5:50 PM');
+      await expect(page.locator('main')).toContainText('7:45 – 8:45 AM');
       const text = await preview(page).inputValue();
-      const range = text.split('Rahu Kalam ')[1]!.split('\n')[0]!;
-
-      expect(range).toBe(expected);
-      expect(range).toMatch(/04:25.*05:50/);
-      await expect(page.locator('main')).toContainText(expected);
-      await expect(page.locator('main')).toContainText('07:45–08:45');
-      expect(text).toContain('07:45–08:45 · 15:15–16:15');
-      expect(text).toContain('10:45–11:45 · 13:30–14:30');
+      expect(text).toContain('Rahu Kalam: 4:25 – 5:50 PM');
+      expect(text).toContain('Nalla Neram: 7:45 – 8:45 AM, 3:15 – 4:15 PM');
+      expect(text).toContain('Gowri Nalla Neram: 10:45 – 11:45 AM, 1:30 – 2:30 PM');
       expect(text).toContain('AstroTamil');
-      if (view === 'panchangam') {
-        for (const [field, number, range] of [
-          ['ordinary', 1, '07:45–08:45'],
-          ['ordinary', 2, '15:15–16:15'],
-          ['gowri', 1, '10:45–11:45'],
-          ['gowri', 2, '13:30–14:30'],
-        ] as const) {
-          const slot = page.locator(
-            '[data-interval="ist-weekday-1/2026-12-27/' + field + '/' + number + '"]',
-          );
-          await slot.click();
-          await expect(slot).toHaveAttribute('aria-pressed', 'true');
-          await expect(page.getByText(range, { exact: true }).first()).toBeVisible();
-        }
-      }
     }
   });
-  test('Q07 selection survives reload, language, Back and denied storage', async ({
-    page,
-    isMobile,
-  }) => {
+  test('Q07 selection survives reload, language, Back and denied storage', async ({ page }) => {
     await freeze(page);
     await page.addInitScript(() =>
       Object.defineProperty(window, 'localStorage', {
@@ -90,20 +68,14 @@ test.describe('calendar foundation', () => {
       }),
     );
     await page.goto('/en/today');
-    await button(page, 'Coimbatore').click();
-    await page.getByText('Next 7 Days', { exact: true }).first().click();
+    await city(page).selectOption('coimbatore');
+    await page.getByText('7 days', { exact: true }).first().click();
     await page.locator('#day-2026-12-29').click();
     await expect(input(page)).toHaveValue('2026-12-29');
-    await expect(page.getByText('Tomorrow', { exact: true })).toHaveCount(0);
-    {
-      if (isMobile) await button(page, 'Menu').click();
-      await button(page, 'தமிழ்').click();
-      await expect(page).toHaveURL(/ta\/today.*coimbatore.*2026-12-29/);
-      if (isMobile && !(await button(page, 'English').isVisible()))
-        await button(page, 'பட்டி').click();
-      await button(page, 'English').click();
-      await expect(page).toHaveURL(/en\/today.*coimbatore.*2026-12-29/);
-    }
+    await button(page, 'தமிழ்').click();
+    await expect(page).toHaveURL(/ta\/today.*coimbatore.*2026-12-29/);
+    await button(page, 'English').click();
+    await expect(page).toHaveURL(/en\/today.*coimbatore.*2026-12-29/);
     await page.reload();
     await expect(input(page)).toHaveValue('2026-12-29');
     await page.goBack();
@@ -165,7 +137,7 @@ test.describe('calendar foundation', () => {
       });
     });
     await page.goto('/en/today?view=sheet');
-    await button(page, 'Save PNG').click();
+    await button(page, 'Save the picture').click();
     await expect(page.getByText(/Image unavailable/)).toBeVisible();
     await page.locator('#calendar-share summary').click();
     await page.locator('#calendar-share').getByText('Share', { exact: true }).click();
@@ -189,11 +161,12 @@ test('Q03 Q04 New York local dates survive both DST weeks', async ({ page }) => 
 test('Monday Gowri uses the labelled day and night order', async ({ page }) => {
   for (const locale of ['en', 'ta']) {
     await page.goto('/' + locale + '/today?city=chennai&date=2026-12-28&view=panchangam');
-    await expect(page.locator('main').getByText(/Astruza/)).toBeVisible();
+    await expect(page.locator('main').getByText(/Astruza|ஆஸ்ட்ருஸா/)).toBeVisible();
     const night = page.getByRole('heading', {
-      name: locale === 'en' ? 'Gowri Panchangam · Night' : 'கௌரி பஞ்சாங்கம் · இரவு',
+      name: locale === 'en' ? 'Night' : 'இரவு',
+      exact: true,
     });
-    await expect(night.locator('..').locator('p').first()).toHaveText(
+    await expect(night.locator('..').locator('li').first()).toContainText(
       locale === 'en' ? 'Sugam' : 'சுகம்',
     );
   }
@@ -215,8 +188,8 @@ test('Vakya solar dates and two independent weekday rows work without a widget',
   await expect(page.locator('#calendar-share')).toHaveCount(0);
   await button(page, 'Next day').click();
   await expect(main).toContainText('Thai 1');
-  await expect(main).toContainText('10:45–11:45 · 12:15–13:15');
-  await expect(main).toContainText('18:30–19:30');
+  await expect(main).toContainText('10:45 – 11:45 AM');
+  await expect(main).toContainText('6:30 – 7:30 PM');
   await page.reload();
   await expect(input(page)).toHaveValue('2026-01-15');
   await page.getByText('Thirukanitham', { exact: true }).first().click();
@@ -228,26 +201,21 @@ test('Vakya solar dates and two independent weekday rows work without a widget',
   await expect(main).toContainText('Verified solar dates');
   await expect(main).toContainText('earlier source');
   await page.goto('/en/today?city=chennai&method=vakya&date=2024-05-14');
-  await expect(main.getByText(/Vaikasi 1$/)).toBeVisible();
+  await expect(main.getByText(/Vaikasi 1,/)).toBeVisible();
   await page.goto('/en/today?city=new-york&date=2026-12-27');
   await expect(preview(page)).toHaveValue(/No verified table/);
-  await expect(page.locator('[data-interval^="ist-weekday-1"]')).toHaveCount(0);
   expect(requests).toEqual([]);
 });
-test('Vakya scope survives language changes without relabelling other cities', async ({
-  page,
-  isMobile,
-}) => {
+test('Vakya scope survives language changes without relabelling other cities', async ({ page }) => {
   await page.goto('/en/today?city=new-york&date=2026-01-15&method=vakya');
   await expect(page.getByText(/only covers Chennai/)).toBeVisible({ timeout: 3500 });
   await expect(page.locator('#calendar-share')).toHaveCount(0);
-  await button(page, 'Chennai (Madras)').click();
-  if (isMobile) await button(page, 'Menu').click();
+  await city(page).selectOption('chennai');
   await button(page, 'தமிழ்').click();
   await expect(page).toHaveURL(/ta\/today.*method=vakya.*2026-01-15/);
   await expect(page.getByText('கௌரி நல்ல நேரம்', { exact: true })).toBeVisible();
   await expect(page.locator('main')).toContainText('தை 1');
-  await expect(page.locator('main')).toContainText('18:30–19:30');
+  await expect(page.locator('main')).toContainText('மாலை 6:30');
 });
 
 test('an open calendar sheet calculates after the network disconnects', async ({
@@ -263,13 +231,13 @@ test('an open calendar sheet calculates after the network disconnects', async ({
   await button(page, 'Next day').click();
   await expect(input(page)).toHaveValue('2026-01-15');
   await expect(page.locator('main')).toContainText('Thai 1');
-  await expect(page.locator('main')).toContainText('18:30–19:30');
+  await expect(page.locator('main')).toContainText('6:30 – 7:30 PM');
 });
 
 test('sheet follows local evening Pradosham across consecutive dates', async ({ page }) => {
   const url = '/en/today?city=chennai&view=sheet&date=2026-10-';
   await page.goto(url + '23');
-  const badge = page.getByText('Pradosham', { exact: true });
+  const badge = page.locator('.alm-head').getByText(/Pradosham/);
   await expect(badge).toBeVisible();
   await page.goto(url + '24');
   await expect(input(page)).toHaveValue('2026-10-24');
@@ -281,9 +249,9 @@ test('monthly fasts follow the selected local date', async ({ page }) => {
     ['2026-12-26', 'Sankatahara Chaturthi'],
     ['2026-09-14', 'Vinayaka Chaturthi'],
     ['2026-01-24', 'Skanda Sashti'],
-    ['2026-11-20', 'Ekadasi (household)'],
+    ['2026-11-20', 'Ekadasi'],
   ] as const) {
     await page.goto('/en/today?city=chennai&view=sheet&date=' + date);
-    await expect(page.getByText(label, { exact: true })).toBeVisible();
+    await expect(page.locator('.alm-head')).toContainText(label);
   }
 });

@@ -32,6 +32,7 @@ function pageMoodForPath(pathname: string): Exclude<AmbientScene, 'silence'> {
   }
   if (pathname.startsWith('/learn') || pathname.startsWith('/glossary')) return 'focus';
   if (pathname.startsWith('/roadmap') || pathname.startsWith('/tools')) return 'temple';
+  if (pathname === '/') return 'river';
   return 'cosmos';
 }
 
@@ -202,7 +203,7 @@ export function SoundToggle() {
         <div className="flex items-center justify-between border-b border-line pb-3">
           <div className="flex items-center gap-2">
             <Music2 className="size-4 text-gold" aria-hidden />
-            <span className="font-mono text-xs tracking-[0.18em] text-gold uppercase">
+            <span className="font-mono text-xs text-gold">
               {isTa ? 'நாத இசை · ராகம்' : 'Soundscapes'}
             </span>
           </div>
@@ -225,7 +226,7 @@ export function SoundToggle() {
                   ? currentTrackMeta.nameTa
                   : currentTrackMeta.nameEn}
             </p>
-            <p className="truncate text-[0.7rem] text-ink-soft">
+            <p className="truncate text-[0.875rem] text-ink-soft">
               {sound
                 ? isTa
                   ? 'ஒலிக்கிறது'
@@ -238,7 +239,7 @@ export function SoundToggle() {
           <button
             type="button"
             onClick={togglePlay}
-            className="chola-bevel-sm inline-flex size-10 shrink-0 cursor-pointer items-center justify-center border border-gold/60 bg-gold/18 text-gold-bright transition-transform hover:bg-gold/28 active:scale-95"
+            className="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center border border-gold/60 bg-gold/18 text-gold-bright transition-transform hover:bg-gold/28 active:scale-95"
             aria-label={sound ? t('soundOff') : t('soundOn')}
           >
             {sound ? <Pause className="size-4" /> : <Play className="size-4 translate-x-0.5" />}
@@ -269,7 +270,7 @@ export function SoundToggle() {
             <Sparkles className="size-3.5" aria-hidden />
             {isTa ? 'பக்கத்திற்கு ஏற்ப ராகம் மாற்று' : 'Auto-match page mood'}
           </span>
-          <span className="font-mono text-[0.65rem] uppercase">{autoMood ? 'ON' : 'OFF'}</span>
+          <span className="font-mono text-[0.875rem]">{autoMood ? 'ON' : 'OFF'}</span>
         </button>
 
         {/* 6 Generative Carnatic & Sanctum Tracks */}
@@ -292,7 +293,7 @@ export function SoundToggle() {
                   <p className="truncate text-xs font-semibold text-ink">
                     {isTa ? track.nameTa : track.nameEn}
                   </p>
-                  <p className="truncate text-[0.68rem] text-muted">
+                  <p className="truncate text-[0.875rem] text-muted">
                     {isTa ? track.moodTa : track.moodEn}
                   </p>
                 </div>
@@ -322,7 +323,7 @@ export function SoundToggle() {
                   <p className="truncate text-xs font-semibold text-ink">
                     {isTa ? track.nameTa : track.nameEn}
                   </p>
-                  <p className="truncate text-[0.68rem] text-muted">
+                  <p className="truncate text-[0.875rem] text-muted">
                     {isTa ? track.moodTa : track.moodEn}
                   </p>
                 </div>
@@ -338,7 +339,7 @@ export function SoundToggle() {
         <label className="block space-y-1.5 border-t border-line pt-3">
           <div className="flex items-center justify-between text-xs">
             <span className="text-ink-soft">{t('volume')}</span>
-            <span className="font-mono text-[0.68rem] text-gold-bright">
+            <span className="font-mono text-[0.875rem] text-gold-bright">
               {Math.round(volume * 100)}%
             </span>
           </div>

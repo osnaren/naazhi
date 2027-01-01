@@ -215,6 +215,7 @@ const grahaId = z.enum(GRAHA_IDS, { error: `must be one of: ${GRAHA_IDS.join(', 
 const rasiId = z.enum(RASI_IDS, { error: `must be one of: ${RASI_IDS.join(', ')}` });
 const nakshatraId = z.enum(NAKSHATRA_IDS, { error: 'must be a nakshatra id from @naazhi/core' });
 const rootNumber = z.number().int().min(1).max(9);
+const localized = z.strictObject(Object.fromEntries(LOCALES.map((l) => [l, text])));
 const hex = z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'must be a hex colour like "#F2B544"');
 
 const schemas = {
@@ -301,6 +302,53 @@ const schemas = {
     status: z.enum(['live', 'building', 'planned']),
   }),
   phaseText: z.strictObject({ title: text, summary: text }),
+  day: z.strictObject({
+    id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'must be lowercase-words-with-dashes'),
+    match: z
+      .strictObject({
+        date: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/, 'must be a date like "2027-03-04"')
+          .optional(),
+        tamil: z
+          .strictObject({ month: text, day: z.number().int().min(1).max(32).optional() })
+          .optional(),
+        observance: text.optional(),
+        weekday: z.number().int().min(0).max(6).optional(),
+      })
+      .refine((m) => Object.keys(m).length > 0, 'needs at least one condition'),
+    priority: z.number().int().min(0),
+    title: localized,
+    greeting: localized.optional(),
+    note: localized.optional(),
+    paper: z.strictObject({ ground: hex, ink: hex }).optional(),
+    cutwork: z.enum(['kolam', 'lotus', 'sugarcane', 'thoranam']).optional(),
+    river: z
+      .strictObject({
+        mist: z.number().min(0).max(1).optional(),
+        drift: z.enum(['none', 'lotus', 'petals']).optional(),
+        lamps: z.number().int().min(0).max(108).optional(),
+      })
+      .optional(),
+    art: z
+      .array(
+        z.strictObject({
+          file: text,
+          place: z.enum(['sky', 'landing']),
+          alt: localized,
+          height: z.number().min(0.05).max(1).default(0.5),
+        }),
+      )
+      .optional(),
+    sound: z
+      .enum(['river', 'temple', 'mohanam', 'kalyani', 'hamsadhwani', 'cosmos', 'focus'])
+      .optional(),
+    sections: z
+      .strictObject({ first: z.array(text).optional(), hide: z.array(text).optional() })
+      .optional(),
+    review: z.enum(['confirmed', 'needs-check']),
+    source: text,
+  }),
   labels: z.strictObject({
     element: z.strictObject({ fire: text, earth: text, air: text, water: text }),
     modality: z.strictObject({ movable: text, fixed: text, dual: text }),
@@ -662,6 +710,27 @@ function loadPhases() {
     });
 }
 
+/** Days that look or read differently: one file each, matched by date, month, fast or weekday. */
+function loadDays() {
+  const dir = join(CONTENT, 'days');
+  const days = [];
+  for (const name of readdirSync(dir)
+    .filter((n) => n.endsWith('.yaml'))
+    .sort()) {
+    const file = join(dir, name);
+    const day = check(schemas.day, readYaml(file), file);
+    if (!day) continue;
+    if (`${day.id}.yaml` !== name) fail(file, 'id', `is "${day.id}" but the file is "${name}"`);
+    for (const art of day.art ?? []) {
+      if (!existsSync(join(REPO, 'apps/web/public/art', `${art.file}.webp`)))
+        process.stdout.write(`Waiting for a painting: ${art.file} (days/${day.id}.yaml)\n`);
+    }
+    days.push(day);
+  }
+  checkUnique(days, 'id', (d) => join(dir, `${d.id}.yaml`), 'day id');
+  return days.sort((a, b) => a.priority - b.priority || a.id.localeCompare(b.id));
+}
+
 function loadLabels() {
   const dir = join(CONTENT, 'labels');
   const byLocale = {};
@@ -689,6 +758,7 @@ const data = {
   nakshatras: loadNakshatras(),
   phases: loadPhases(),
   labels: loadLabels(),
+  days: loadDays(),
 };
 
 if (errors.length) {
@@ -698,7 +768,7 @@ if (errors.length) {
   process.exit(1);
 }
 
-const counts = `${data.grahas.length} grahas, ${data.numbers.length} numbers, ${data.rasis.length} rasis, ${data.nakshatras.length} nakshatras, ${data.lessons.length} lessons, ${data.phases.length} roadmap phases`;
+const counts = `${data.grahas.length} grahas, ${data.numbers.length} numbers, ${data.rasis.length} rasis, ${data.nakshatras.length} nakshatras, ${data.lessons.length} lessons, ${data.phases.length} roadmap phases, ${data.days.length} special days`;
 
 if (CHECK) {
   out(`✓ Content is valid: ${counts}.`);
@@ -735,6 +805,10 @@ const modules = {
   'roadmap.ts': tsModule(
     "import type { Phase } from '../types';",
     `export const PHASES: readonly Phase[] = ${json(data.phases)};`,
+  ),
+  'days.ts': tsModule(
+    "import type { SpecialDay } from '../types';",
+    `/** Special days, lowest priority first, so later ones win when two meet. */\nexport const DAYS: readonly SpecialDay[] = ${json(data.days)};`,
   ),
   'labels.ts': tsModule(
     "import type { Localized } from '@naazhi/core';\nimport type { Element, Gana, Modality } from '../types';",

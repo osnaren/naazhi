@@ -2,7 +2,6 @@
 
 import { CountUp, gsap, useGSAP, useReducedMotion } from '@naazhi/motion';
 import type { NameReading } from '@naazhi/numerology';
-import { cn } from '@naazhi/ui';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import { useFeedback } from '@/lib/settings/use-feedback';
@@ -57,30 +56,23 @@ export function Counting({
   );
 
   return (
-    <div ref={ref} className="space-y-7">
-      <ol
-        className="flex flex-wrap gap-1.5 [perspective:800px] sm:gap-2"
-        aria-label={t('howCounted')}
-      >
+    <div ref={ref} className="nz-count">
+      <ol aria-label={t('howCounted')}>
         {reading.letters.map((l) =>
           l.value === null ? (
-            <li key={l.index} aria-hidden className="w-2 sm:w-3" />
+            <li key={l.index} aria-hidden data-gap />
           ) : (
-            <li key={l.index} data-tile-wrap className="relative h-14 w-10 sm:h-16 sm:w-12">
+            <li key={l.index} data-tile-wrap>
               <span
                 data-tile
-                className="absolute inset-0 [transform-style:preserve-3d]"
+                aria-hidden
                 style={{ transform: reduced ? 'rotateX(180deg)' : undefined }}
               >
-                <span className="absolute inset-0 flex items-center justify-center rounded-lg border border-line bg-surface font-display text-2xl text-ink [backface-visibility:hidden]">
-                  {l.char}
-                </span>
-                <span className="absolute inset-0 flex [transform:rotateX(180deg)] flex-col items-center justify-center rounded-lg border border-gold/40 bg-surface-strong [backface-visibility:hidden]">
-                  <span className="font-mono text-[0.6rem] text-muted">{l.char}</span>
-                  <span className="font-display text-2xl leading-none text-gold-bright">
-                    {fmt(l.value)}
-                  </span>
-                </span>
+                <i>{l.char}</i>
+                <i data-back>
+                  <small>{l.char}</small>
+                  {fmt(l.value)}
+                </i>
               </span>
               <span className="sr-only">
                 {l.char} {l.value}
@@ -89,12 +81,10 @@ export function Counting({
           ),
         )}
       </ol>
-      <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
-        <span data-total className="flex items-baseline gap-4">
-          <span className="font-mono text-[0.68rem] tracking-[0.2em] text-muted uppercase lang-ta:font-sans lang-ta:text-sm lang-ta:normal-case">
-            {t('total')}
-          </span>
-          <span className="font-display text-5xl text-ink tabular-nums">
+      <p aria-hidden>
+        <span data-total>
+          {t('total')}{' '}
+          <b>
             {reduced ? (
               fmt(reading.total)
             ) : (
@@ -106,22 +96,14 @@ export function Counting({
                 delay={flipAt(counted.length) + 0.4}
               />
             )}
-          </span>
+          </b>
         </span>
         {reading.steps.slice(1).map((step, i) => (
-          <span key={`${runId}-${i}`} data-step className="flex items-baseline gap-5">
-            <span className="text-2xl text-muted">→</span>
-            <span
-              className={cn(
-                'font-display tabular-nums',
-                i === reading.steps.length - 2 ? 'text-6xl text-gold-bright' : 'text-5xl text-ink',
-              )}
-            >
-              {fmt(step)}
-            </span>
+          <span key={`${runId}-${i}`} data-step>
+            → <b data-root={i === reading.steps.length - 2 || undefined}>{fmt(step)}</b>
           </span>
         ))}
-      </div>
+      </p>
       <p className="sr-only">
         {counted.map((l) => l.value).join(' + ')} = {reading.total}, {t('reduces')} {reading.root}
       </p>

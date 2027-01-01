@@ -1,0 +1,163 @@
+.nz-flight {
+  position: relative;
+  color: var(--nz-ink);
+}
+.nz-flight-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(70% 60% at 50% 40%, var(--glow, transparent), transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+.nz-flight-start,
+.nz-flight-end {
+  position: relative;
+  z-index: 31;
+  display: grid;
+  min-height: 92svh;
+  align-content: center;
+  justify-items: start;
+  gap: 18px;
+  padding: 0 clamp(20px, 7vw, 120px);
+}
+.nz-flight-end {
+  min-height: 80svh;
+}
+.nz-flight h1,
+.nz-flight-end h2 {
+  max-width: min(14ch, 100%);
+  font-size: clamp(2.7rem, 11vw, 7.4rem);
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.nz-flight h1:lang(ta),
+.nz-flight-end h2:lang(ta) {
+  font-size: clamp(2.2rem, 9vw, 6rem);
+  line-height: 1.18;
+}
+.nz-flight-start > p,
+.nz-flight-end > p {
+  max-width: 34rem;
+  font-size: 1.2rem;
+  line-height: 1.55;
+}
+.nz-flight-go {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 1.24rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 8px;
+}
+.nz-flight-stop {
+  position: relative;
+  z-index: 31;
+  min-height: 100svh;
+  scroll-margin-top: 0;
+}
+.nz-flight[data-live] .nz-flight-stop {
+  min-height: 230svh;
+}
+/* The words hold still while the planet arrives, and are carried off as it passes. */
+.nz-flight-words {
+  position: relative;
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 clamp(20px, 7vw, 120px) 108px;
+}
+.nz-flight[data-live] .nz-flight-words {
+  position: sticky;
+  top: 0;
+}
+.nz-flight-words h2 {
+  color: color-mix(in oklab, var(--accent) 55%, #fff);
+  font-size: clamp(3.6rem, 18vw, 12rem);
+  line-height: 0.94;
+  text-shadow: 0 2px 30px rgb(4 6 20 / 0.7);
+}
+.nz-flight-words h2:lang(ta) {
+  font-size: clamp(3rem, 15vw, 9.4rem);
+  line-height: 1.12;
+}
+.nz-flight-words > p {
+  max-width: 30rem;
+  font-size: 1.12rem;
+  line-height: 1.5;
+  text-shadow: 0 1px 14px rgb(4 6 20 / 0.9);
+}
+.nz-flight-words > .nz-flight-epithet {
+  margin: 4px 0 8px;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.nz-flight-words > .nz-flight-facts {
+  margin-top: 10px;
+  font-weight: 700;
+}
+.nz-flight-words > a {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  align-self: flex-start;
+  margin-top: 6px;
+  font-size: 1.12rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.nz-flight:not([data-live]) .nz-flight-stop {
+  overflow-x: clip; /* only the planet's glow reaches past the edge */
+}
+.nz-flight-still {
+  position: absolute;
+  top: 9svh;
+  left: 50%;
+  width: min(74vw, 46svh);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+}
+.nz-flight-still::before {
+  position: absolute;
+  inset: -30%;
+  background: radial-gradient(circle, var(--glow), transparent 68%);
+  content: '';
+}
+@media (min-width: 900px) {
+  .nz-flight-words {
+    justify-content: center;
+    padding-bottom: 60px;
+  }
+  .nz-flight-stop[data-side='right'] .nz-flight-words {
+    align-items: flex-start;
+    padding-left: 54vw;
+  }
+  .nz-flight-still {
+    top: 16svh;
+    left: 72%;
+    width: min(44vw, 66svh);
+  }
+  .nz-flight-stop[data-side='right'] .nz-flight-still {
+    left: 26%;
+  }
+}
+
+/* Larger letters: the words take the height they need, and scroll with the page. */
+html[data-letters] {
+  .nz-flight-words {
+    padding-top: 46svh;
+  }
+  .nz-flight[data-live] .nz-flight-words {
+    position: relative;
+  }
+  .nz-flight-start,
+  .nz-flight-end {
+    padding-block: 96px;
+  }
+}

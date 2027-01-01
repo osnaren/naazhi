@@ -12,6 +12,8 @@ import { error } from './error';
 import { flameCatch } from './flame-catch';
 import { hover } from './hover';
 import { kolamDraw } from './kolam-draw';
+import { paperFall } from './paper-fall';
+import { paperTear } from './paper-tear';
 import { reveal } from './reveal';
 import { tap } from './tap';
 import { tick } from './tick';
@@ -34,6 +36,8 @@ export const CUES: Readonly<Record<SoundCue, CueDefinition>> = {
   kolamDraw,
   flameCatch,
   veenaPluck,
+  paperTear,
+  paperFall,
 };
 
 export const SOUND_CUES = Object.keys(CUES) as SoundCue[];

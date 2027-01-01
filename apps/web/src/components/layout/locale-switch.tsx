@@ -1,61 +1,40 @@
 'use client';
 
-import { LOCALE_LABELS, LOCALES, type Locale } from '@naazhi/i18n';
+import { LOCALE_LABELS, type Locale } from '@naazhi/i18n';
 import { cn } from '@naazhi/ui';
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale } from 'next-intl';
 import { useTransition } from 'react';
 import { localeQuery } from '@/features/today/selection';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { useFeedback } from '@/lib/settings/use-feedback';
 
-/** Switches language and keeps you on the same page. */
+/** Named after the language it brings. Keeps you on the same page. */
 export function LocaleSwitch({ className }: { className?: string }) {
-  const t = useTranslations('controls');
-  const locale = useLocale();
+  const next: Locale = useLocale() === 'ta' ? 'en' : 'ta';
   const router = useRouter();
   const pathname = usePathname();
   const feedback = useFeedback();
   const [pending, startTransition] = useTransition();
-
-  const change = (next: Locale) => {
-    if (next === locale) return;
-    feedback.play('toggle');
-    startTransition(() => {
-      router.replace(
-        { pathname, query: pathname === '/today' ? localeQuery() : undefined },
-        { locale: next, scroll: false },
-      );
-    });
-  };
-
   return (
-    <div
-      role="group"
-      aria-label={t('language')}
+    <button
+      type="button"
+      lang={next}
       className={cn(
-        'chola-bevel-sm inline-flex items-center gap-0.5 border border-line-strong bg-surface/85 p-0.5 text-[0.78rem]',
+        'min-h-11 cursor-pointer px-2.5 text-base font-semibold text-ink hover:text-gold',
         pending && 'opacity-60',
         className,
       )}
+      onClick={() => {
+        feedback.play('toggle');
+        startTransition(() => {
+          router.replace(
+            { pathname, query: pathname === '/today' ? localeQuery() : undefined },
+            { locale: next, scroll: false },
+          );
+        });
+      }}
     >
-      {LOCALES.map((l) => (
-        <button
-          key={l}
-          type="button"
-          lang={l}
-          aria-pressed={l === locale}
-          onClick={() => change(l)}
-          className={cn(
-            'chola-bevel-sm inline-flex cursor-pointer items-center gap-1.5 px-3 py-1 transition-colors duration-300',
-            l === locale
-              ? 'bg-gold/22 font-medium text-gold-bright'
-              : 'text-ink-soft hover:text-ink',
-          )}
-        >
-          {l === locale && <span aria-hidden className="size-1.5 rounded-full bg-kungumam" />}
-          {LOCALE_LABELS[l].native}
-        </button>
-      ))}
-    </div>
+      {LOCALE_LABELS[next].native}
+    </button>
   );
 }

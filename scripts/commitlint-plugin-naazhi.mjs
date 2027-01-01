@@ -21,6 +21,8 @@ const SCOPES = [
   'ui',
   'motion',
   'three',
+  'design',
+  'kolam',
   'audio',
   'config',
   'tools',

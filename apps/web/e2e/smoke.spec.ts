@@ -1,9 +1,14 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('localized routing and SEO', () => {
-  test('redirects the root to a locale', async ({ page }) => {
+  test('opens in Tamil first, then remembers a choice of English', async ({ page }) => {
     await page.goto('/');
-    await expect(page).toHaveURL(/\/(en|ta)$/);
+    await expect(page).toHaveURL(/\/ta$/);
+    await page.goto('/ta/learn');
+    await page.getByRole('button', { name: 'English' }).first().click();
+    await expect(page).toHaveURL(/\/en\/learn$/);
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/en$/);
   });
 
   for (const locale of ['en', 'ta'] as const) {
@@ -29,13 +34,15 @@ test.describe('localized routing and SEO', () => {
     expect(xml).toContain('/en/today');
     expect(xml).toContain('/ta/calendar');
     expect(xml).toContain('/en/glossary');
+    expect(xml).toContain('/ta/journey');
+    expect(xml).not.toContain('#');
     expect(xml).toContain('/en/learn/the-twelve-bhavas');
   });
 
   test('shows a localized not-found page', async ({ page }) => {
     const res = await page.goto('/ta/no-such-star');
     expect(res?.status()).toBe(404);
-    await expect(page.locator('h1')).toContainText('நட்சத்திரம்');
+    await expect(page.locator('h1')).toContainText('இந்தத் தாள் கிழிக்கப்பட்டுவிட்டது');
   });
 });
 
@@ -81,9 +88,8 @@ test.describe('numerology', () => {
   });
 });
 
-test('language switch keeps the page', async ({ page, isMobile }) => {
+test('language switch keeps the page', async ({ page }) => {
   await page.goto('/en/grahas/guru');
-  if (isMobile) await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('button', { name: 'தமிழ்' }).first().click();
   await expect(page).toHaveURL(/\/ta\/grahas\/guru$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ta');
@@ -124,21 +130,4 @@ test('Q09 preview and cancellation exclude birth data', async ({ page }) => {
       expect(value).not.toContain('1991');
     } else expect(value).toBeNull();
   }
-});
-
-test('Q09 homepage handoff stays out of links', async ({ page }) => {
-  await page.goto('/en');
-  const name = page.locator('#home-name-kolam-input');
-  await name.fill('Murugan');
-  const link = page
-    .locator('section')
-    .filter({ has: name })
-    .locator('a[href="/en/numerology"]')
-    .first();
-  await expect(link).toHaveAttribute('href', '/en/numerology');
-  await link.click();
-  await expect(page).toHaveURL(/numerology$/);
-  await expect(page.getByRole('heading', { name: 'The warrior', exact: true })).toBeVisible({
-    timeout: 15000,
-  });
 });

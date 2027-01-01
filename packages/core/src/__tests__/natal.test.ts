@@ -1,6 +1,13 @@
 // cspell:words pada
 import { it, expect } from 'vitest';
-import { datedVimshottari, division, natalChart, vimshottari } from '../natal';
+import {
+  dasaBalanceAtBirth,
+  datedVimshottari,
+  datedVimshottariFromBalance,
+  division,
+  natalChart,
+  vimshottari,
+} from '../natal';
 import { RASI_IDS } from '../ids';
 
 it('assigns every quarter to the correct D9 sign', () => {
@@ -35,4 +42,26 @@ it('derives nine placements and a rising sign locally', () => {
   expect(chart.planets).toHaveLength(9);
   expect(chart.planets.find((p) => p.graha === 'suriyan')?.rasi).toBe('meenam');
   expect(chart.ascendant.rasi).toBe('meenam');
+});
+
+it('computes 3rd-level antharam subperiods and direct dasa balance identically to moon longitude', () => {
+  const birth = new Date('2020-01-01T00:00Z');
+  const year = { id: 'solar-365.25', days: 365.25 };
+  const bal = dasaBalanceAtBirth(20 / 3);
+  expect(bal.lord).toBe('kethu');
+  expect(bal.remainingYears).toBeCloseTo(3.5);
+  expect(bal.years).toBe(3);
+  expect(bal.months).toBe(6);
+
+  const byMoon = datedVimshottari(birth, 20 / 3, year);
+  const byBalance = datedVimshottariFromBalance(birth, bal.lord, bal.remainingYears, year);
+  expect(byBalance.periods[0]!.end).toEqual(byMoon.periods[0]!.end);
+  expect(byBalance.periods[8]!.end).toEqual(byMoon.periods[8]!.end);
+  for (const period of byMoon.periods) {
+    for (const b of period.bhukti) {
+      expect(b.antharam).toHaveLength(9);
+      expect(b.antharam[0]!.start).toEqual(b.start);
+      expect(b.antharam[8]!.end).toEqual(b.end);
+    }
+  }
 });

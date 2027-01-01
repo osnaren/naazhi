@@ -10,12 +10,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths: { path: string; priority: number; changeFrequency: 'weekly' | 'monthly' }[] = [
     { path: '/', priority: 1, changeFrequency: 'weekly' },
     { path: '/tools', priority: 0.9, changeFrequency: 'weekly' },
-    ...liveTools().map((t) => ({
-      path: t.href!,
-      priority: 0.9,
-      changeFrequency: 'weekly' as const,
-    })),
+    { path: '/journey', priority: 0.8, changeFrequency: 'monthly' },
+    { path: '/today', priority: 0.9, changeFrequency: 'weekly' },
+    // An instrument that stands on another page is found with that page.
+    ...liveTools()
+      .filter((t) => !t.href!.includes('#') && !['/today', '/journey'].includes(t.href!))
+      .map((t) => ({
+        path: t.href!,
+        priority: 0.9,
+        changeFrequency: 'weekly' as const,
+      })),
     { path: '/roadmap', priority: 0.5, changeFrequency: 'monthly' },
+    { path: '/sources', priority: 0.6, changeFrequency: 'monthly' },
+    { path: '/privacy', priority: 0.6, changeFrequency: 'monthly' },
     ...ROOT_NUMBERS.map((n) => ({
       path: `/numbers/${n}`,
       priority: 0.7,

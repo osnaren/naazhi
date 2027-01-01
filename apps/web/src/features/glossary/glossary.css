@@ -1,0 +1,153 @@
+.nz-words-find {
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  gap: 16px;
+  margin-bottom: 30px;
+}
+.nz-words-find label {
+  display: flex;
+  max-width: 34rem;
+  min-height: 56px;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 2.5px solid var(--nz-ink);
+}
+.nz-words-find input {
+  min-width: 0;
+  flex: 1;
+  height: 54px;
+  background: none;
+  font-size: 1.3rem;
+  outline: none;
+}
+.nz-words-find input::placeholder {
+  color: color-mix(in oklab, var(--nz-ink) 66%, transparent);
+}
+.nz-words-find input::-webkit-search-cancel-button {
+  display: none;
+}
+.nz-words-find label button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+}
+.nz-words-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  margin-left: -12px;
+}
+.nz-words-kinds button {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+.nz-words-kinds button[aria-pressed='true'] {
+  background: var(--nz-ink);
+  color: var(--nz-bg);
+}
+.nz-words-letters {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -12px;
+}
+.nz-words-letters a {
+  display: grid;
+  min-width: 44px;
+  height: 44px;
+  place-items: center;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.nz-words section {
+  display: grid;
+  gap: 0 18px;
+  grid-template-columns: 52px minmax(0, 1fr);
+  padding: 22px 0 8px;
+  border-top: 1px solid var(--nz-line-strong);
+  scroll-margin-top: 84px;
+}
+.nz-words h2 {
+  position: sticky;
+  top: 84px;
+  align-self: start;
+  font-size: 3.2rem;
+  font-stretch: 78%;
+  font-weight: 750;
+  line-height: 1;
+}
+.nz-words dl > div {
+  max-width: 44rem;
+  padding-bottom: 22px;
+}
+.nz-words dt {
+  font-size: 1.46rem;
+  font-stretch: 84%;
+  font-weight: 700;
+  line-height: 1.24;
+}
+.nz-words dt span {
+  margin-left: 6px;
+  color: var(--nz-ink-soft);
+  font-size: 1.04rem;
+  font-weight: 500;
+}
+.nz-words dd {
+  margin-top: 4px;
+  font-size: 1.08rem;
+  line-height: 1.56;
+}
+.nz-words dd a,
+.nz-words-none button {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.nz-words-none {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 26px 0 60px;
+  font-size: 1.3rem;
+}
+.nz-words-none button {
+  min-height: 48px;
+}
+@media (min-width: 1000px) {
+  .nz-words section {
+    grid-template-columns: 130px minmax(0, 1fr);
+  }
+  .nz-words h2 {
+    font-size: 5.6rem;
+  }
+  .nz-words dl {
+    columns: 2;
+    column-gap: 56px;
+  }
+  .nz-words dl > div {
+    break-inside: avoid;
+  }
+}
+
+/* Larger letters: the letter stands over its words. */
+html[data-letters] {
+  .nz-words-find input {
+    height: auto;
+    min-height: 54px;
+  }
+  .nz-words-letters a {
+    height: auto;
+    min-height: 44px;
+    padding: 0 10px;
+  }
+}
+html[data-letters='huge'] {
+  .nz-words section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nz-words h2 {
+    position: static;
+  }
+}

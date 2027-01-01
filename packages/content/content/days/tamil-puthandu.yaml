@@ -1,0 +1,17 @@
+id: tamil-puthandu
+match:
+  tamil: { month: chithirai, day: 1 }
+priority: 45
+title: { en: Tamil Puthandu, ta: தமிழ் புத்தாண்டு }
+greeting: { en: 'Iniya Tamil Puthandu Vaazhthukkal!', ta: 'இனிய தமிழ் புத்தாண்டு நல்வாழ்த்துக்கள்!' }
+note:
+  en: 'The Sun enters Mesham and a new Tamil solar year begins. Homes prepare mango pachadi blending sweet, sour, bitter, tangy, salty and spicy tastes.'
+  ta: 'சூரியன் மேஷ ராசியில் நுழையும் சித்திரை முதல் நாள். அறுசுவை மாங்காய் பச்சடியுடன் புத்தாண்டை வரவேற்கும் திருநாள்.'
+paper: { ground: '#E8A825', ink: '#261100' }
+river:
+  mist: 0.35
+  drift: petals
+  lamps: 36
+sound: kalyani
+review: confirmed
+source: 'First day of Chithirai (Mesha Sankranti) from the local sidereal calendar.'

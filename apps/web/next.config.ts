@@ -17,12 +17,17 @@ const securityHeaders = [
 const config: NextConfig = {
   reactStrictMode: true,
   productionBrowserSourceMaps: false,
+  // Previews can be opened at another moment of the day with ?at=, production never.
+  env: { NEXT_PUBLIC_VERCEL_ENV: process.env.VERCEL_ENV ?? '' },
   // Workspace packages ship TypeScript source; Next compiles them with the app.
   transpilePackages: [
+    '@naazhi/ai',
     '@naazhi/audio',
     '@naazhi/content',
     '@naazhi/core',
+    '@naazhi/design',
     '@naazhi/i18n',
+    '@naazhi/kolam',
     '@naazhi/motion',
     '@naazhi/numerology',
     '@naazhi/three',

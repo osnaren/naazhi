@@ -1,0 +1,18 @@
+id: karthigai-deepam-2027
+match:
+  date: '2027-12-13'
+priority: 46
+title: { en: Karthigai Deepam, ta: திருக்கார்த்திகை தீபம் }
+greeting:
+  { en: 'Rows of clay lamps along every doorstep', ta: 'திருக்கார்த்திகை தீபத் திருநாள் நல்வாழ்த்துக்கள்!' }
+note:
+  en: 'The ancient Tamil festival of light celebrated since Sangam times: clay agal lamps glow along every threshold while the Maha Deepam rises atop Arunachala.'
+  ta: 'சங்க காலம் தொட்டுக் கொண்டாடப்படும் ஒளித் திருநாள். ஒவ்வொரு வீட்டு வாசலிலும் அகல் விளக்குகள் ஏற்றி, திருவண்ணாமலை மகா தீபத்தை நினைவுகூரும் மாலை.'
+paper: { ground: '#D45622', ink: '#1D0400' }
+river:
+  mist: 0.42
+  drift: lotus
+  lamps: 108
+sound: temple
+review: confirmed
+source: '2027 Karthigai Pournami + Karthigai star evening rule computed by local ephemeris.'

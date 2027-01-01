@@ -33,7 +33,7 @@ export function GrahaStage({
           className="absolute inset-[9%]"
         />
       </div>
-      <figcaption className="mt-3 text-center font-mono text-[0.68rem] tracking-[0.2em] text-muted uppercase lang-ta:font-sans lang-ta:text-xs lang-ta:normal-case">
+      <figcaption className="mt-3 text-center font-mono text-[0.875rem] text-muted">
         {hint}
       </figcaption>
     </figure>

@@ -1,0 +1,15 @@
+id: amavasai
+match:
+  observance: amavasai
+priority: 18
+title: { en: Amavasai, ta: அமாவாசை }
+greeting: { en: 'A quiet night to remember ancestors', ta: 'முன்னோரை நினைவுகூரும் அமாவாசை' }
+note:
+  en: 'The new Moon day when Sun and Moon meet in the same longitude. Tamil households honour ancestors with quiet remembrance and water offerings.'
+  ta: 'சூரியனும் சந்திரனும் இணையும் புது நிலவு நாள். முன்னோர்களை நன்றியோடு நினைவுகூரும் அமைதியான நாள்.'
+river:
+  mist: 0.55
+  lamps: 18
+sound: temple
+review: confirmed
+source: 'Amavasai lunar observance from the local panchangam engine.'

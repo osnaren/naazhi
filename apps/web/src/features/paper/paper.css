@@ -1,0 +1,1955 @@
+/* The paper world: coloured day sheets with light coming through them.
+   Colours come from the day. `--pp-ground` is registered so it can fade when Rahu Kalam begins. */
+@property --pp-shade {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #a3203a;
+}
+@property --pp-drain {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+html[data-paper] body {
+  background: #101828;
+  overscroll-behavior-x: none;
+}
+html[data-paper='wall'],
+html[data-paper='river'] {
+  overflow: hidden;
+}
+
+.pp-root {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  overflow-x: clip;
+  font-family: var(--font-anek), var(--font-noto-sans-tamil), system-ui, sans-serif;
+  font-stretch: 88%;
+  -webkit-tap-highlight-color: transparent;
+}
+:where(.pp-root, .pp-leaf) :where(button) {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.pp-root :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.pp-blank {
+  position: relative;
+  z-index: 2;
+  min-height: 100svh;
+  background: var(--pp-first, #a3203a);
+}
+.pp-sky,
+.pp-wall-ground,
+.pp-river-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100vw;
+  height: 100lvh;
+}
+.pp-wall-ground {
+  display: none;
+  pointer-events: none;
+  background-color: var(--nz-bg);
+  background-image:
+    radial-gradient(66% 48% at 78% 6%, rgb(255 244 208 / 0.28), transparent 70%), var(--nz-tooth);
+}
+.pp-river-canvas {
+  z-index: 1;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s;
+  pointer-events: none;
+}
+.pp-river-canvas[data-ready] {
+  opacity: 1;
+}
+
+.pp-spread {
+  position: relative;
+  z-index: 2;
+}
+
+/* ------------------------------------------------------------------ The pack of sheets */
+.pp-pack {
+  position: relative;
+  z-index: 2;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pp-layer {
+  position: relative;
+  transform-origin: 88% 0;
+}
+.pp-layer[data-role='under'],
+.pp-layer[data-role='over'] {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 100svh;
+  overflow: hidden;
+  visibility: hidden;
+  contain: layout paint;
+}
+.pp-root[data-turning='next'] .pp-layer[data-role='under'] {
+  visibility: visible;
+}
+.pp-layer[data-role='over'] {
+  z-index: 3;
+  visibility: visible;
+  will-change: transform;
+}
+.pp-root[data-turning='next'] .pp-layer[data-role='top'] {
+  height: 100svh;
+  overflow: hidden;
+  will-change: transform;
+}
+.pp-root[data-turning] .pp-layer[data-role='top']::after,
+.pp-layer[data-role='over']::after {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background:
+    linear-gradient(100deg, transparent 32%, rgb(255 255 255 / 0.22) 47%, transparent 60%),
+    linear-gradient(200deg, transparent 40%, rgb(0 0 0 / 0.34));
+  content: '';
+  opacity: var(--pp-lift, 0);
+  pointer-events: none;
+}
+.pp-root[data-turning] {
+  overflow: clip;
+}
+/* The next sheet waits in the shade of the one above. */
+.pp-root[data-turning='next'] .pp-layer[data-role='under']::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.3), transparent 30%);
+  content: '';
+  pointer-events: none;
+}
+
+.pp-sheet {
+  --pp-shade: var(--pp-ground);
+  --pp-soft: color-mix(in oklab, var(--pp-ink) 86%, var(--pp-ground));
+  --pp-hair: color-mix(in oklab, var(--pp-ink) 24%, transparent);
+  position: relative;
+  color: var(--pp-ink);
+  line-height: 1.25;
+  transition: --pp-shade 2.4s ease;
+}
+/* Rahu Kalam: the colour goes out of the paper. Ink and words stay just as clear. */
+.pp-sheet[data-tone='quiet'] {
+  --pp-shade: color-mix(in oklab, var(--pp-ground) 46%, #8d8a90);
+}
+.pp-sheet[data-tone='good'] {
+  --pp-shade: color-mix(in oklab, var(--pp-ground) 90%, #fff2c4);
+}
+.pp-pigment {
+  fill: var(--pp-shade);
+}
+.pp-body,
+.pp-turn,
+.pp-details {
+  background-color: var(--pp-shade);
+  background-image: var(--pp-grain);
+}
+
+.pp-hero {
+  position: relative;
+}
+.pp-stubs {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 24px;
+}
+.pp-stubs i {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 24px;
+  border-bottom: 1.5px solid rgb(255 255 255 / 0.42);
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.25);
+}
+.pp-stubs i:nth-child(1) {
+  z-index: 3;
+  height: 5px;
+}
+.pp-stubs i:nth-child(2) {
+  z-index: 2;
+  height: 9px;
+}
+.pp-stubs i:nth-child(3) {
+  z-index: 1;
+  height: 13px;
+}
+.pp-face {
+  position: relative;
+}
+.pp-plate {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  overflow: hidden;
+}
+/* The paper has a thickness, and throws a shadow on what lies behind it. */
+.pp-cut {
+  filter: drop-shadow(-1.2px 1.6px 0 color-mix(in oklab, var(--pp-ground) 62%, #fff))
+    drop-shadow(-3px 7px 5px rgb(6 8 28 / 0.62));
+}
+.pp-star-light circle {
+  fill: #fff0c2;
+  filter: drop-shadow(0 0 3px #ffd98a);
+  animation: pp-twinkle 5s ease-in-out infinite;
+}
+.pp-star-light polyline {
+  fill: none;
+  stroke: #fff0c2;
+  stroke-dasharray: 0.1 4;
+  stroke-linecap: round;
+  stroke-width: 1.3;
+  opacity: 0.7;
+}
+@keyframes pp-twinkle {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* ------------------------------------------------------------------ Head */
+.pp-tools {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  height: 46px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px 0 18px;
+  margin-top: 14px;
+}
+.pp-tools-end {
+  display: flex;
+  align-items: center;
+}
+.pp-tools button {
+  display: grid;
+  min-width: 44px;
+  height: 44px;
+  place-items: center;
+}
+.pp-tools .pp-lang {
+  padding: 0 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.pp-city {
+  position: relative;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.pp-city-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+}
+.pp-city select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  appearance: none;
+  background: transparent;
+  color: transparent;
+  cursor: pointer;
+  font-size: 1rem;
+  opacity: 0;
+}
+.pp-city:has(select:focus-visible) {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.pp-city option {
+  background: #fff;
+  color: #111;
+}
+.pp-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 20px;
+  height: 54px;
+}
+.pp-weekday {
+  font-size: clamp(2.2rem, 11.4vw, 3rem);
+  font-stretch: 78%;
+  font-weight: 700;
+  line-height: 1;
+}
+.pp-month {
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.16;
+  text-align: right;
+}
+.pp-face,
+.pp-crown {
+  display: flow-root;
+}
+.pp-window {
+  position: absolute;
+  inset: auto 0 0;
+  pointer-events: none;
+}
+.pp-window > * {
+  pointer-events: auto;
+}
+.pp-rail {
+  position: absolute;
+  top: 0;
+  right: 10px;
+  bottom: 0;
+}
+.pp-rail-item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  text-align: left;
+}
+.pp-rail-item strong {
+  display: block;
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.pp-rail-item small {
+  display: block;
+  color: var(--pp-soft);
+  font-size: 0.86rem;
+}
+.pp-through {
+  position: absolute;
+}
+.pp-open-river {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pp-open-river svg {
+  width: 24px;
+}
+
+/* ------------------------------------------------------------------ First screen, words */
+.pp-body {
+  position: relative;
+  padding: 5px 20px 6px;
+}
+.pp-tamil {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+}
+.pp-tamil p {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 1.34rem;
+  white-space: nowrap;
+}
+.pp-tamil b {
+  font-weight: 700;
+}
+.pp-numeral {
+  color: var(--pp-soft);
+  font-size: 1.08rem;
+  font-weight: 500;
+}
+.pp-names {
+  display: flex;
+  height: 1.86rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  overflow: hidden;
+  gap: 6px;
+}
+.pp-names[data-short] li + li {
+  display: none;
+}
+.pp-names[data-short]::after {
+  align-self: center;
+  content: '+1';
+  font-weight: 700;
+}
+.pp-names li {
+  white-space: nowrap;
+  padding: 3px 9px 2px;
+  background: var(--pp-ink);
+  color: var(--pp-ground);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.pp-name-btn {
+  display: inline;
+  padding: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.pp-now-lead {
+  font-size: 1.12rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 680;
+  line-height: 1.24;
+  text-wrap: balance;
+}
+.pp-now-body {
+  margin-top: 2px;
+  color: var(--pp-soft);
+  font-size: 0.94rem;
+  line-height: 1.24;
+  text-wrap: balance;
+}
+
+/* ------------------------------------------------------------------ Die-cut Solar Yaamam Ribbon */
+.pp-ribbon {
+  display: grid;
+  gap: 7px;
+  margin-top: 8px;
+}
+.pp-ribbon-track {
+  position: relative;
+  height: 22px;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--pp-ink) 14%, var(--pp-shade));
+  box-shadow:
+    inset 0 1.5px 3px rgb(0 0 0 / 0.24),
+    inset 0 0 0 1px color-mix(in oklab, var(--pp-ink) 28%, transparent);
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.pp-ribbon-eighths {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pp-ribbon-eighths i {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 1px;
+  background: color-mix(in oklab, var(--pp-ink) 26%, transparent);
+}
+.pp-ribbon-slot {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  border-radius: 2px;
+  pointer-events: none;
+}
+.pp-ribbon-slot[data-kind='good'] {
+  background: linear-gradient(180deg, #fff3c9, #ffbe47);
+  box-shadow:
+    inset 0 0 0 1.4px rgb(51 20 0 / 0.65),
+    0 0 8px rgb(255 213 120 / 0.45);
+}
+.pp-ribbon-slot[data-kind='gowri'] {
+  top: 6px;
+  bottom: 6px;
+  background: #ffe8a3;
+  box-shadow: inset 0 0 0 1.2px rgb(51 20 0 / 0.58);
+}
+.pp-ribbon-slot[data-kind='rahu'] {
+  z-index: 1;
+  background:
+    repeating-linear-gradient(
+      128deg,
+      transparent 0 3.5px,
+      color-mix(in oklab, var(--pp-slab) 76%, #fff) 3.5px 5px
+    ),
+    var(--pp-slab);
+  box-shadow: inset 0 0 0 1.2px var(--pp-slab);
+}
+.pp-ribbon-bead {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--pp-ink);
+  border-radius: 50%;
+  background: #fff4ce;
+  box-shadow:
+    0 0 0 2px color-mix(in oklab, var(--pp-shade) 85%, transparent),
+    0 2px 5px rgb(0 0 0 / 0.35);
+  transform: translate(-50%, -50%);
+  transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
+  pointer-events: none;
+}
+.pp-ribbon-bead[data-scrub] {
+  transform: translate(-50%, -50%) scale(1.22);
+}
+.pp-ribbon-moon {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--pp-ink);
+  border-radius: 50%;
+  background: var(--pp-shade);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.pp-ribbon-moon[data-side='start'] {
+  left: 6px;
+}
+.pp-ribbon-moon[data-side='end'] {
+  left: calc(100% - 6px);
+}
+.pp-ribbon-ends {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 620;
+  line-height: 1.15;
+}
+.pp-ribbon-ends small {
+  font-size: 0.8em;
+  opacity: 0.85;
+}
+.pp-ribbon-stretch {
+  min-height: 28px;
+  padding: 2px 6px;
+  font-size: 0.84rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 1.2px;
+  text-underline-offset: 3px;
+  opacity: 0.9;
+}
+@media (hover: hover) {
+  .pp-ribbon-stretch:hover {
+    opacity: 1;
+  }
+}
+
+.pp-answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 9px;
+}
+.pp-answers > button {
+  position: relative;
+  display: flex;
+  min-height: 120px;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: hidden;
+  padding: 9px 12px 8px;
+  container-type: inline-size;
+  text-align: left;
+}
+.pp-label {
+  display: block;
+  font-size: 1.06rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+/* The part of the day sits over its time, so the time always has the whole width. */
+.pp-time {
+  display: block;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.pp-time b {
+  display: block;
+  font-size: min(1.72rem, 19.5cqi);
+  font-stretch: 78%;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 700;
+  line-height: 1.06;
+  white-space: nowrap;
+}
+.pp-time small {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 550;
+  line-height: 1.22;
+}
+/* Good time: a slot cut in the paper with a lamp behind it, framed clearly even on yellow paper. */
+.pp-good {
+  background:
+    radial-gradient(120% 90% at 28% 108%, #fff6d6, transparent 62%),
+    linear-gradient(#ffdf8a, #ffc04d);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(51 20 0 / 0.45),
+    inset 2px 4px 7px rgb(60 20 0 / 0.28),
+    0 1.5px 0 color-mix(in oklab, var(--pp-ground) 60%, #fff);
+  color: #331400;
+}
+.pp-good .pp-time[data-state='past'] {
+  opacity: 0.68;
+}
+/* Rahu Kalam: nothing is cut. Solid ink, with the hatching of its mark on the sun's path. */
+.pp-rahu {
+  background:
+    linear-gradient(90deg, var(--pp-slab) 30%, transparent),
+    repeating-linear-gradient(
+      128deg,
+      transparent 0 5px,
+      color-mix(in oklab, var(--pp-slab) 84%, #fff) 5px 7px
+    ),
+    var(--pp-slab);
+  color: color-mix(in oklab, var(--pp-ground) 32%, #fff);
+}
+.pp-hint {
+  margin-top: auto;
+  font-size: 0.96rem;
+  line-height: 1.2;
+  opacity: 0.92;
+}
+.pp-count {
+  display: block;
+  margin-top: 2px;
+  font-size: min(2.2rem, 8.9cqi);
+  font-stretch: 78%;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 750;
+  line-height: 1.16;
+  white-space: nowrap;
+}
+.pp-drain {
+  position: absolute;
+  inset: auto 0 0;
+  height: 6px;
+  background: currentColor;
+  transform-origin: 100% 50%;
+  transition: transform 1s linear;
+}
+/* While it lasts, Rahu Kalam takes the whole width and the good times wait in a row below. */
+.pp-sheet[data-tone='quiet'] .pp-answers {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+}
+.pp-sheet[data-tone='quiet'] .pp-answers > button {
+  display: grid;
+  min-height: 0;
+  align-items: baseline;
+  column-gap: 14px;
+  grid-template-columns: 1fr auto;
+}
+.pp-sheet[data-tone='quiet'] .pp-rahu {
+  order: -1;
+  padding-bottom: 13px;
+}
+.pp-sheet[data-tone='quiet'] .pp-time {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.pp-sheet[data-tone='quiet'] .pp-time b {
+  font-size: min(1.2rem, 6.1cqi);
+}
+.pp-sheet[data-tone='quiet'] .pp-count {
+  grid-column: 1 / -1;
+}
+.pp-sheet[data-tone='quiet'] .pp-answers > .pp-good {
+  padding: 5px 12px;
+  background: linear-gradient(#d8c79b, #c7ae76);
+  grid-template-columns: 1fr auto auto;
+}
+.pp-sheet[data-tone='quiet'] .pp-good .pp-time {
+  display: block;
+}
+.pp-sheet[data-tone='quiet'] .pp-good .pp-label {
+  align-self: center;
+  font-size: min(1rem, 5.2cqi);
+}
+.pp-sheet[data-tone='good'] .pp-good {
+  animation: pp-lamp 3.4s ease-in-out infinite;
+}
+.pp-time[data-state='open'] b {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+}
+@keyframes pp-lamp {
+  50% {
+    filter: brightness(1.09);
+  }
+}
+
+/* ------------------------------------------------------------------ Turning */
+.pp-turn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 0 8px;
+  height: 52px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.pp-turn button {
+  min-height: 48px;
+  padding: 0 clamp(6px, 2.6vw, 12px);
+  font-size: clamp(0.94rem, 4vw, 1.05rem);
+  font-weight: 600;
+}
+.pp-turn .pp-turn-today {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* The corner is already lifting: tomorrow's paper shows under it. */
+.pp-turn .pp-turn-next {
+  position: relative;
+  align-self: stretch;
+  padding: 0 52px 0 6px;
+}
+.pp-turn-next::before,
+.pp-turn-next::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 46px;
+  height: 46px;
+  content: '';
+}
+.pp-turn-next::before {
+  background: var(--pp-tomorrow);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+.pp-turn-next::after {
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--pp-ground) 50%, #fff) 20%,
+    color-mix(in oklab, var(--pp-ground) 80%, #000) 50%
+  );
+  clip-path: polygon(100% 0, 0 100%, 0 0);
+  filter: drop-shadow(2px 2px 2px rgb(0 0 0 / 0.4));
+}
+
+/* ------------------------------------------------------------------ Everything else */
+.pp-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 34px;
+  padding: 20px 20px 116px;
+  border-top: 2px dashed var(--pp-hair);
+}
+.pp-h2 {
+  margin-bottom: 6px;
+  font-size: 1.5rem;
+  font-stretch: 80%;
+  font-weight: 700;
+}
+.pp-pair {
+  display: grid;
+  gap: 26px;
+}
+.pp-row {
+  display: grid;
+  grid-template-columns: minmax(6.6rem, 0.72fr) 1fr;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--pp-hair);
+}
+.pp-term {
+  position: relative;
+  padding: 4px 0;
+  font-size: 1.04rem;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--pp-hair);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+/* Room for a thumb, without pushing the rows apart. */
+.pp-term::after {
+  position: absolute;
+  inset: -9px -6px;
+  content: '';
+}
+.pp-value span {
+  display: block;
+  font-size: 1.14rem;
+  font-weight: 600;
+  line-height: 1.32;
+}
+.pp-value small {
+  color: var(--pp-soft);
+  font-size: 0.96rem;
+}
+.pp-row[data-state='past'] .pp-value {
+  opacity: 0.66;
+}
+.pp-row[data-state='open'] .pp-value span[data-open] {
+  display: inline-block;
+  padding: 1px 8px 0;
+  margin-left: -8px;
+  border-radius: 2px;
+  background: var(--pp-ink);
+  color: var(--pp-ground);
+}
+.pp-fine {
+  color: var(--pp-soft);
+  font-size: 0.94rem;
+}
+.pp-notes {
+  display: grid;
+  gap: 8px;
+  font-size: 1.1rem;
+  line-height: 1.42;
+}
+.pp-greeting {
+  font-size: 1.9rem;
+  font-stretch: 80%;
+  font-weight: 700;
+  line-height: 1.12;
+}
+.pp-travel {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  align-items: center;
+  gap: 16px;
+}
+.pp-travel p,
+.pp-facts p {
+  font-size: 1.14rem;
+  font-weight: 600;
+}
+.pp-travel small,
+.pp-facts small {
+  color: var(--pp-soft);
+  font-size: 0.96rem;
+}
+.pp-compass-ring {
+  fill: none;
+  stroke: var(--pp-ink);
+  stroke-width: 2;
+}
+.pp-compass-open {
+  fill: #ffc85a;
+  filter: drop-shadow(-1px 1.5px 0 rgb(60 20 0 / 0.5));
+}
+.pp-compass-avoid {
+  fill: var(--pp-slab);
+}
+.pp-facts {
+  display: grid;
+  gap: 18px;
+}
+.pp-sun {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  font-size: 1.14rem;
+  font-weight: 600;
+}
+.pp-sun small {
+  display: block;
+  font-weight: 500;
+}
+.pp-minis {
+  display: grid;
+  grid-auto-columns: 74px;
+  grid-auto-flow: column;
+  gap: 9px;
+  overflow-x: auto;
+  padding: 8px 20px 14px;
+  margin: 0 -20px;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+}
+.pp-minis-wide {
+  min-height: 134px;
+  grid-auto-columns: 104px;
+}
+.pp-mini {
+  position: relative;
+  display: flex;
+  min-height: 92px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 11px 9px 8px;
+  background-image: var(--pp-grain);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.2),
+    0 5px 9px rgb(0 0 0 / 0.26);
+  text-align: left;
+}
+.pp-mini::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: rgb(255 255 255 / 0.38);
+  content: '';
+}
+.pp-mini small {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.pp-mini b {
+  font-size: 2.4rem;
+  font-stretch: 75%;
+  line-height: 1;
+}
+.pp-mini span {
+  margin-top: 3px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.14;
+}
+.pp-kural p {
+  font-family: var(--nz-font-epigraph);
+  font-size: clamp(0.98rem, 3.5vw, 1.16rem);
+  font-weight: 600;
+  line-height: 1.65;
+}
+.pp-kural span {
+  display: block;
+}
+.pp-kural small {
+  display: block;
+  margin-top: 6px;
+  color: var(--pp-soft);
+  font-size: 0.98rem;
+}
+.pp-share {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--pp-ink);
+  color: var(--pp-ground);
+  font-size: 1.12rem;
+  font-weight: 600;
+}
+.pp-links {
+  display: grid;
+}
+.pp-links a {
+  padding: 13px 0;
+  border-top: 1px solid var(--pp-hair);
+  font-size: 1.06rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--pp-hair);
+  text-underline-offset: 5px;
+}
+
+/* ------------------------------------------------------------------ Palm leaf */
+.pp-leaf-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgb(10 8 6 / 0.5);
+  animation: pp-in 0.25s;
+}
+.pp-leaf {
+  position: fixed;
+  right: 10px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  left: 10px;
+  z-index: 71;
+  max-width: 640px;
+  padding: 24px 62px 24px 52px;
+  margin: 0 auto;
+  background-color: #ecd9ad;
+  border-radius: 10px 6px 12px 7px;
+  box-shadow: 0 22px 50px rgb(0 0 0 / 0.5);
+  color: #2a1808;
+  font-family: var(--font-anek), var(--font-noto-sans-tamil), sans-serif;
+  animation: pp-rise 0.42s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.pp-leaf-hole {
+  position: absolute;
+  top: 50%;
+  left: 20px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  margin-top: -7px;
+  background: #1a0f06;
+  box-shadow: inset 1px 2px 3px #000;
+}
+.pp-leaf-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.pp-leaf-body {
+  margin: 6px 0 12px;
+  font-size: 1.12rem;
+  line-height: 1.5;
+}
+.pp-leaf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+.pp-leaf-cta {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 16px;
+  border-radius: 4px;
+  background: #8a2c1c;
+  color: #fff3dc;
+  font-weight: 650;
+}
+.pp-leaf-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pp-leaf-wide {
+  max-width: 780px;
+  max-height: calc(100svh - 36px);
+  overflow-y: auto;
+}
+.pp-leaf-close {
+  position: absolute;
+  top: 10px;
+  right: 8px;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+}
+@keyframes pp-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(60%) rotate(1.4deg);
+  }
+}
+
+/* ------------------------------------------------------------------ The river */
+.pp-river {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  color: #fff;
+  outline: none;
+  /* It is there at once for the keyboard, and seen when the river has opened. */
+  animation: pp-in 0.5s 0.6s backwards;
+}
+/* Where the controls stand at the side, dusk gathers behind them in that corner. It has no edge. */
+.pp-river::after {
+  position: absolute;
+  z-index: 0;
+  bottom: 0;
+  left: 0;
+  display: none;
+  background: radial-gradient(
+    ellipse 100% 100% at 0 100%,
+    rgb(8 14 34 / 0.86),
+    rgb(8 14 34 / 0.76) 38%,
+    rgb(8 14 34 / 0.52) 58%,
+    rgb(8 14 34 / 0.22) 78%,
+    transparent
+  );
+  content: '';
+  pointer-events: none;
+}
+.pp-river-foot {
+  z-index: 1;
+}
+.pp-river-water {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+}
+/* The hour stands on the near stone, below the kolam, so nothing is written over the scene. */
+.pp-river-time {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.pp-river-time b {
+  font-size: 2.5rem;
+  font-stretch: 75%;
+  line-height: 1;
+}
+.pp-river-time small {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.pp-river-state {
+  line-height: 1.3;
+  font-size: 1.14rem;
+  font-weight: 600;
+}
+.pp-river-state[data-tone='quiet'],
+.pp-river-state[data-tone='good'] {
+  padding: 5px 12px 4px;
+  background: #0b1020;
+  text-shadow: none;
+}
+.pp-river-state[data-tone='good'] {
+  background: #ffc452;
+  color: #331400;
+}
+.pp-river-close {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  right: 12px;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgb(8 14 34 / 0.55);
+  place-items: center;
+}
+.pp-river-foot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 26px 18px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent 12px, rgb(8 14 34 / 0.5) 50px, rgb(8 14 34 / 0.62));
+  pointer-events: none;
+}
+/* On its side with large letters the column scrolls, and the focus ring still needs room. */
+.pp-river-foot :is(button, input) {
+  scroll-margin: 8px;
+}
+.pp-river-foot > * {
+  pointer-events: auto;
+}
+/* The day again, but told flat: a line drawn in rice flour, a stroke for each hour, gold cut in
+   where the time is good and hatched ink for Rahu Kalam. The sun, or a lamp, is what you hold. */
+.pp-river-range {
+  position: relative;
+  display: block;
+  height: 48px;
+  border-radius: 4px;
+}
+.pp-river-range:has(:focus-visible) .pp-river-now {
+  border-radius: 50%;
+  outline: 3px solid #fff;
+  outline-offset: 1px;
+}
+.pp-river-line {
+  position: absolute;
+  inset: 0 22px;
+  color: #fff3dc;
+  filter: drop-shadow(0 1px 1.5px rgb(4 8 24 / 0.85));
+  pointer-events: none;
+}
+.pp-river-line::before {
+  position: absolute;
+  inset: 23px -14px auto;
+  height: 2px;
+  background: currentColor;
+  content: '';
+}
+.pp-river-line i {
+  position: absolute;
+}
+.pp-river-line .pp-river-day {
+  top: 21.5px;
+  height: 5px;
+  background: currentColor;
+}
+.pp-river-hour {
+  top: 16px;
+  width: 1.6px;
+  height: 7px;
+  margin-left: -0.8px;
+  background: currentColor;
+}
+.pp-river-hour[data-long] {
+  top: 10px;
+  width: 2.6px;
+  height: 13px;
+  margin-left: -1.3px;
+}
+.pp-river-line i[data-tone] {
+  top: 17px;
+  height: 14px;
+}
+.pp-river-line i[data-tone='good'] {
+  background: linear-gradient(#fff0bd, #ffb63d);
+  box-shadow: inset 1px 2px 2px rgb(90 40 0 / 0.55);
+}
+.pp-river-line i[data-tone='quiet'] {
+  z-index: 1;
+  border: 1.6px solid currentColor;
+  background: repeating-linear-gradient(128deg, #0b1020 0 3px, currentColor 3px 5px);
+}
+.pp-river-now {
+  position: absolute;
+  z-index: 2;
+  top: 5px;
+  width: 38px;
+  height: 38px;
+  margin-left: -19px;
+  overflow: visible;
+}
+.pp-river-now-clear {
+  fill: #14203f;
+}
+.pp-river-range input {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: grab;
+  outline: none;
+}
+.pp-river-range input:focus-visible {
+  outline: none;
+}
+.pp-river-range input:active {
+  cursor: grabbing;
+}
+/* What is drawn above it is the handle; this is only where a finger can take hold. */
+.pp-river-range input::-webkit-slider-thumb {
+  width: 44px;
+  height: 48px;
+  appearance: none;
+  background: transparent;
+}
+.pp-river-range input::-moz-range-thumb {
+  width: 44px;
+  height: 48px;
+  border: 0;
+  background: transparent;
+}
+.pp-river-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  /* What does not fit beside the rest takes a line of its own. */
+  gap: 6px 12px;
+}
+.pp-river-acts {
+  display: flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pp-river-floated {
+  font-size: 1.04rem;
+  font-weight: 600;
+}
+.pp-river-acts button,
+.pp-river-back {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  background: #ffc452;
+  color: #331400;
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+.pp-river-back {
+  background: rgb(8 14 34 / 0.78);
+  color: #fff;
+}
+
+/* A phone on its side: the controls stand in a column on the left, and the scene has the rest. */
+@media (orientation: landscape) and (max-height: 519px) {
+  .pp-river-foot {
+    top: auto;
+    right: auto;
+    overflow-y: auto;
+    width: calc(min(300px, 37vw) + env(safe-area-inset-left));
+    max-height: 100%;
+    padding: 14px 14px 12px calc(16px + env(safe-area-inset-left));
+    background: none;
+  }
+  .pp-river::after {
+    display: block;
+    width: min(470px, 60vw);
+    height: 128%;
+  }
+}
+
+/* ------------------------------------------------------------------ The wall */
+.pp-wall-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  visibility: hidden;
+}
+.pp-wall {
+  /* The painted nail, and the painting's own shape, decide where everything else hangs. */
+  --room: 100svh;
+  --nail-x: 72.5vw;
+  --nail-y: calc(var(--room) * 0.112);
+  --paint-w: calc(var(--room) * 0.6667);
+  --paint-x: calc(var(--nail-x) - var(--paint-w) * 0.495);
+  --pad-hang-w: 43vw;
+  --pane-x: 7vw;
+  --pane-y: calc(var(--room) * 0.115);
+  --pane-w: 35vw;
+  --pane-h: calc(var(--room) * 0.27);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* The plaster leaves the window open, so the river shows through it. */
+.pp-wall-plaster {
+  position: absolute;
+  inset: 0;
+  background: #7fa594;
+  /* The window is a real hole in the wall. */
+  mask:
+    linear-gradient(#000 0 0) var(--pane-x) var(--pane-y) / var(--pane-w) var(--pane-h) no-repeat,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.pp-wall-plaster i {
+  position: absolute;
+  top: 0;
+  height: var(--room);
+  background-size: auto 100%;
+}
+.pp-wall-plaster i:nth-child(1) {
+  right: calc(100% - var(--paint-x) - 18px);
+  left: 0;
+  background-image: linear-gradient(90deg, #749a89, transparent 78%), var(--nz-tooth);
+  opacity: 0.72;
+}
+.pp-wall-plaster i:nth-child(2) {
+  left: var(--paint-x);
+  width: var(--paint-w);
+  background: url('/art/home-wall.webp') 0 0 / 100% 100%;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 10% 90%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 10% 90%, transparent);
+}
+.pp-wall-plaster i:nth-child(3) {
+  right: 0;
+  left: calc(var(--paint-x) + var(--paint-w) - 18px);
+  background-image: linear-gradient(270deg, #6b9080, transparent 78%), var(--nz-tooth);
+  opacity: 0.72;
+}
+/* The room is lit by the hour: the light falls in from the window side. */
+.pp-wall-plaster::after {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    90% 80% at 34% 32%,
+    color-mix(in srgb, var(--pp-lit) 70%, #fff) 25%,
+    color-mix(in srgb, var(--pp-lit) 62%, #2a2438) 130%
+  );
+  content: '';
+  mix-blend-mode: multiply;
+}
+.pp-wall-floor {
+  position: absolute;
+  inset: calc(var(--room) * 0.85) 0 0;
+}
+.pp-wall-kolam {
+  position: absolute;
+  top: -58px;
+  left: 2vw;
+  width: min(60vw, 290px);
+  color: #f5efe0;
+  opacity: 0.9;
+  transform: perspective(520px) rotateX(68deg);
+  transform-origin: 50% 60%;
+}
+.pp-wall-pane {
+  position: absolute;
+  top: var(--pane-y);
+  left: var(--pane-x);
+  width: var(--pane-w);
+  height: var(--pane-h);
+}
+/* A Tamil house window: a heavy wooden frame with upright bars and a crossbar. */
+.pp-wall-pane::before {
+  position: absolute;
+  inset: -12px;
+  border: 12px solid;
+  border-color: #7a4c2b #57331b #462713 #6a4024;
+  box-shadow:
+    inset 0 0 0 2px #2c170a,
+    inset 5px 9px 14px rgb(0 0 0 / 0.62),
+    3px 10px 20px rgb(0 0 0 / 0.42),
+    0 0 0 1.5px #3a2010,
+    0 0 0 4px #8a5b36;
+  content: '';
+}
+.pp-wall-pane::after {
+  position: absolute;
+  inset: 48% 0 auto;
+  height: 8px;
+  background: linear-gradient(#7d5231, #3a2010);
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.4);
+  content: '';
+}
+.pp-wall-pane i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  margin-left: -3px;
+  background: linear-gradient(90deg, #14161a, #6a6d73 38%, #14161a);
+}
+.pp-wall-pane i:nth-child(1) {
+  left: 25%;
+}
+.pp-wall-pane i:nth-child(2) {
+  left: 50%;
+}
+.pp-wall-pane i:nth-child(3) {
+  left: 75%;
+}
+.pp-tag {
+  position: absolute;
+  bottom: -46px;
+  left: 50%;
+  z-index: 2;
+  padding: 5px 13px 4px;
+  background: #fbf4e2;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.3);
+  color: #2a1808;
+  font-size: 1.04rem;
+  font-weight: 600;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.pp-wall-pad {
+  position: absolute;
+  top: calc(var(--nail-y) + 24px);
+  left: calc(var(--nail-x) - var(--pad-hang-w) / 2);
+  width: var(--pad-hang-w);
+  height: calc(var(--pad-hang-w) * var(--pack-shape, 2));
+}
+/* A loop of red thread from the nail to the top of the pad. */
+.pp-wall-cord {
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  width: 64px;
+  height: 28px;
+  margin-left: -32px;
+  background:
+    linear-gradient(to bottom right, transparent 48.5%, #a3261a 49.5% 52%, transparent 53%) 0 0 /
+      50% 100% no-repeat,
+    linear-gradient(to bottom left, transparent 48.5%, #a3261a 49.5% 52%, transparent 53%) 100% 0 /
+      50% 100% no-repeat;
+  filter: drop-shadow(2px 4px 2px rgb(0 0 0 / 0.35));
+}
+.pp-wall-stack {
+  position: absolute;
+  inset: 0 calc(var(--pp-thick) * -0.5) calc(var(--pp-thick) * -1) 0;
+  background: repeating-linear-gradient(0deg, #f3e9d2 0 1.4px, #cdbf9f 1.4px 2.4px);
+  box-shadow: 10px 22px 34px rgb(0 0 0 / 0.42);
+}
+.pp-wall-item {
+  position: absolute;
+  display: block;
+}
+.pp-wall-item svg {
+  width: 100%;
+  filter: drop-shadow(4px 9px 7px rgb(0 0 0 / 0.36));
+}
+.pp-wall-learn {
+  top: calc(var(--room) * 0.475);
+  left: 4vw;
+  width: 41vw;
+}
+.pp-wall-olai,
+.pp-wall-olai img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* The bracket the bundle rests on. */
+.pp-wall-olai > i {
+  position: absolute;
+  inset: 88% -3% auto;
+  height: 8px;
+  background: linear-gradient(#8a5a33, #3f2210);
+  box-shadow: 0 10px 14px rgb(0 0 0 / 0.42);
+}
+.pp-wall-learn .pp-tag,
+.pp-wall-tools .pp-tag,
+.pp-wall-cal .pp-tag {
+  bottom: -26px;
+}
+.pp-wall-tools {
+  top: calc(var(--room) * 0.63);
+  left: 3vw;
+  width: 44vw;
+}
+.pp-wall-cal {
+  top: calc(var(--room) * 0.62);
+  left: calc(var(--nail-x) - 19vw);
+  width: 38vw;
+}
+.pp-wall-month {
+  display: block;
+  padding: 7px 7px 12px;
+  background: #fbf4e2;
+  box-shadow: 4px 9px 14px rgb(0 0 0 / 0.34);
+  color: #2a1808;
+}
+.pp-wall-month b {
+  display: block;
+  padding: 0 2px 4px;
+  font-size: 0.98rem;
+}
+.pp-wall-month > span {
+  display: grid;
+  gap: 1.5px;
+  grid-template-columns: repeat(7, 1fr);
+}
+.pp-wall-month i {
+  aspect-ratio: 1;
+  font-size: 0.62rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.7;
+  text-align: center;
+}
+.pp-wall-month i[data-today] {
+  outline: 2.5px solid #2a1808;
+  outline-offset: -1px;
+}
+.pp-wall-pins {
+  position: absolute;
+  right: 4vw;
+  bottom: 9svh;
+  left: 4vw;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.pp-wall-pins .pp-mini {
+  width: 58px;
+  min-height: 66px;
+  padding: 8px 6px 5px;
+}
+.pp-wall-pins .pp-mini b {
+  font-size: 1.6rem;
+}
+.pp-wall-pins .pp-mini span {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 0.76rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pp-wall-keep {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  margin-left: auto;
+  background: rgb(42 24 8 / 0.72);
+  color: #fff;
+  font-size: 0.98rem;
+}
+.pp-wall-back {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  display: none;
+}
+.pp-pack-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  height: 100svh;
+}
+.pp-root[data-view='wall'] .pp-pack,
+.pp-root:not([data-settled='sheet']) .pp-pack {
+  height: 100svh;
+  overflow: hidden;
+}
+.pp-root[data-view='wall'] .pp-pack .pp-turn,
+.pp-root[data-view='wall'] .pp-pack .pp-details {
+  visibility: hidden;
+}
+
+/* ------------------------------------------------------------------ A wide screen: Wall & Verandah Spread */
+@media (min-width: 900px) {
+  .pp-root[data-view='sheet'] .pp-wall-ground {
+    display: block;
+  }
+  .pp-root[data-view='sheet'] .pp-sky {
+    display: none;
+  }
+  .pp-spread {
+    display: grid;
+    max-width: 1320px;
+    align-items: start;
+    padding: 84px clamp(24px, 3vw, 48px) 64px;
+    margin: 0 auto;
+    gap: clamp(24px, 3.2vw, 48px);
+    grid-template-columns: clamp(388px, 33vw, 444px) minmax(0, 1fr);
+  }
+  .pp-pack {
+    position: sticky;
+    top: 84px;
+    width: var(--pack-w, 420px);
+    margin-left: 0;
+  }
+  .pp-root[data-view='wall'] .pp-verandah-col,
+  .pp-root[data-view='river'] .pp-verandah-col {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 280ms ease;
+  }
+  /* The pad has weight: the sheets under it show at its side, and it casts a soft shadow on the wall. */
+  .pp-layer[data-role='top'] .pp-sheet,
+  .pp-layer[data-role='over'] .pp-sheet,
+  .pp-layer[data-role='under'] .pp-sheet {
+    box-shadow:
+      4px 0 0 color-mix(in oklab, var(--pp-ground) 72%, #000),
+      0 22px 46px -14px rgb(10 18 14 / 0.48);
+  }
+  .pp-verandah-col {
+    display: grid;
+    min-width: 0;
+    gap: 28px;
+  }
+  .pp-verandah-frame {
+    display: grid;
+    gap: 10px;
+  }
+  /* Carved dark-teak Tamil verandah window looking live onto the Kaveri river. */
+  .pp-verandah {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border: 10px solid;
+    border-color: #6b4123 #4e2d16 #3e220f #5d371d;
+    border-radius: 3px;
+    background: transparent;
+    box-shadow:
+      inset 0 0 0 2px #261207,
+      inset 4px 8px 18px rgb(0 0 0 / 0.48),
+      0 18px 36px -16px rgb(0 0 0 / 0.48);
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .pp-verandah-bar {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 28px 14px 12px;
+    background: linear-gradient(transparent, rgb(8 14 34 / 0.72));
+    color: #fff6e2;
+  }
+  .pp-verandah-meta {
+    font-size: 0.92rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  .pp-verandah-acts {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pp-verandah-acts button {
+    display: inline-flex;
+    min-height: 38px;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    border-radius: 3px;
+    background: rgb(8 14 34 / 0.74);
+    box-shadow: inset 0 0 0 1px rgb(255 243 220 / 0.25);
+    color: #fff6e2;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: background-color 180ms;
+  }
+  .pp-verandah-acts button:first-child {
+    background: #ffc452;
+    box-shadow: none;
+    color: #331400;
+  }
+  .pp-verandah-hint {
+    color: var(--nz-ink-soft);
+    font-size: 0.94rem;
+  }
+  .pp-desktop-details .pp-details {
+    --pp-shade: var(--nz-surface);
+    --pp-ink: var(--nz-ink);
+    --pp-soft: var(--nz-ink-soft);
+    --pp-hair: var(--nz-line);
+    --pp-ground: var(--nz-surface);
+    --pp-slab: var(--nz-ink);
+    border-top: 0;
+    border-radius: 4px;
+    padding: 28px 30px 32px;
+    background: var(--nz-surface);
+    box-shadow:
+      0 1px 0 var(--nz-line),
+      0 16px 32px -18px rgb(0 0 0 / 0.32);
+    color: var(--nz-ink);
+  }
+  .pp-desktop-details .pp-pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px 32px;
+  }
+  .pp-desktop-details .pp-pair > .pp-fine {
+    grid-column: 1 / -1;
+  }
+  .pp-desktop-details .pp-row[data-state='open'] .pp-value span[data-open] {
+    background: var(--nz-lamp);
+    color: var(--nz-lamp-ink);
+  }
+  .pp-desktop-details .pp-share {
+    background: var(--nz-lamp);
+    color: var(--nz-lamp-ink);
+    border-radius: 4px;
+  }
+  .pp-desktop-details .pp-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 28px;
+  }
+  .pp-weekday {
+    font-size: 3rem;
+  }
+  .pp-river-foot {
+    right: auto;
+    bottom: 24px;
+    left: 24px;
+    width: 460px;
+    background: none;
+  }
+  .pp-river::after {
+    display: block;
+    width: 780px;
+    height: 460px;
+  }
+  .pp-wall {
+    --nail-x: 50vw;
+    --pad-hang-w: calc(var(--room) * 0.36);
+    --pane-x: 6vw;
+    --pane-y: calc(var(--room) * 0.13);
+    --pane-w: 26vw;
+    --pane-h: calc(var(--room) * 0.38);
+  }
+  .pp-wall-kolam {
+    left: calc(50vw - 170px);
+    width: 340px;
+  }
+  .pp-wall-tools {
+    left: 8vw;
+    width: calc(var(--room) * 0.34);
+  }
+  .pp-wall-learn {
+    top: calc(var(--room) * 0.16);
+    right: 6vw;
+    left: auto;
+    width: min(23vw, calc(var(--room) * 0.42));
+  }
+  .pp-wall-cal {
+    top: calc(var(--room) * 0.42);
+    right: 7vw;
+    left: auto;
+    width: calc(var(--room) * 0.3);
+  }
+}
+
+/* ------------------------------------------------------------------ Larger letters
+   The sheet grows and scrolls. Words leave the number's side, and answers stand one under the other. */
+.pp-root[data-letters] {
+  .pp-tools {
+    height: auto;
+    min-height: 46px;
+    flex-wrap: wrap;
+  }
+  .pp-tools .pp-lang {
+    height: auto;
+    min-height: 44px;
+  }
+  .pp-head {
+    height: auto;
+    flex-wrap: wrap;
+    align-items: baseline;
+    padding-bottom: 4px;
+    gap: 0 14px;
+  }
+  .pp-month {
+    display: flex;
+    gap: 0.4em;
+  }
+  .pp-month br {
+    display: none;
+  }
+  .pp-said {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 26px;
+    padding: 4px 0 10px;
+  }
+  .pp-said button {
+    min-height: 44px;
+    line-height: 1.24;
+    text-align: left;
+  }
+  .pp-said strong,
+  .pp-said small {
+    display: block;
+  }
+  .pp-said strong {
+    font-size: 1.12rem;
+  }
+  .pp-said small {
+    color: var(--pp-soft);
+    font-size: 0.86rem;
+  }
+  .pp-tamil {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .pp-names,
+  .pp-names[data-short] {
+    height: auto;
+    justify-content: flex-start;
+  }
+  .pp-names[data-short] li + li {
+    display: list-item;
+  }
+  .pp-names[data-short]::after {
+    display: none;
+  }
+  .pp-names li {
+    list-style: none;
+    white-space: normal;
+  }
+  .pp-ribbon-ends {
+    flex-wrap: wrap;
+  }
+  .pp-answers,
+  .pp-sheet[data-tone='quiet'] .pp-answers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pp-answers > button,
+  .pp-sheet[data-tone='quiet'] .pp-answers > button,
+  .pp-sheet[data-tone='quiet'] .pp-answers > .pp-good {
+    display: block;
+    min-height: 0;
+    padding-bottom: 14px;
+  }
+  .pp-sheet[data-tone='quiet'] .pp-time {
+    display: block;
+  }
+  .pp-time b,
+  .pp-sheet[data-tone='quiet'] .pp-time b {
+    font-size: min(1.72rem, 15cqi);
+  }
+  .pp-sheet[data-tone='quiet'] .pp-good .pp-label {
+    font-size: 1.06rem;
+  }
+  .pp-count {
+    font-size: 1.9rem;
+    white-space: normal;
+  }
+  .pp-turn {
+    display: grid;
+    height: auto;
+    padding: 6px 0 0 8px;
+    grid-template-columns: auto 1fr auto;
+    white-space: normal;
+  }
+  .pp-row,
+  .pp-sun {
+    gap: 2px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pp-minis {
+    grid-auto-columns: minmax(74px, max-content);
+  }
+  .pp-share {
+    padding: 10px 14px;
+  }
+}
+.pp-root[data-letters='huge'] {
+  /* Yesterday and tomorrow keep the two corners; the river has the line above them. */
+  .pp-turn {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+  }
+  .pp-turn > :nth-child(2) {
+    order: -1;
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .pp-travel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pp-travel > svg {
+    max-width: 120px;
+  }
+  .pp-details {
+    padding-inline: 16px;
+  }
+}
+/* The palm leaf and the wall hang outside the sheet, so they ask the page. */
+.pp-leaf {
+  overflow-y: auto;
+  max-height: calc(100svh - 28px);
+  overscroll-behavior: contain;
+}
+html[data-letters] .pp-leaf {
+  padding: 20px 20px 24px 44px;
+}
+html[data-letters] .pp-leaf-title {
+  padding-right: 44px;
+}
+html[data-letters] .pp-leaf-hole {
+  left: 16px;
+}
+
+html[data-motion='reduced'] .pp-root * {
+  animation: none !important;
+}

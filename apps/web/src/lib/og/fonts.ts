@@ -4,12 +4,12 @@
  */
 export async function loadGoogleFont(
   family: string,
-  weight: number,
+  axes: string,
   text: string,
 ): Promise<ArrayBuffer | null> {
   try {
     const url = new URL('https://fonts.googleapis.com/css2');
-    url.searchParams.set('family', `${family}:wght@${weight}`);
+    url.searchParams.set('family', `${family}:${axes}`);
     url.searchParams.set('text', text);
     const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(4000) });
     if (!response.ok) return null;

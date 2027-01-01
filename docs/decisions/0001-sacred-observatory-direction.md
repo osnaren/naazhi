@@ -1,6 +1,6 @@
 # 0001. Sacred Observatory Cinema direction and Tamil craft system
 
-**Status:** Decided · **Date:** 2026-12-25
+**Status:** Decided, its materials replaced by [0005](0005-light-through-paper.md) and [0006](0006-four-grounds.md) · **Date:** 2026-12-25
 
 ## Context
 

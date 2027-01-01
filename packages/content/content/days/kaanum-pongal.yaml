@@ -1,0 +1,15 @@
+id: kaanum-pongal
+match:
+  tamil: { month: thai, day: 3 }
+priority: 36
+title: { en: Kaanum Pongal, ta: காணும் பொங்கல் }
+greeting: { en: 'A day for elders, kin and riverbanks', ta: 'காணும் பொங்கல் நல்வாழ்த்துக்கள்!' }
+note:
+  en: 'Families visit elders, share leftover harvest rice with birds at dawn and gather by rivers and parks.'
+  ta: 'பெரியோரை வணங்கி, உறவுகளைக் கண்டு, நதிக்கரைகளிலும் தோப்புகளிலும் கூடி மகிழும் நாள்.'
+river:
+  mist: 0.25
+  drift: petals
+sound: mohanam
+review: confirmed
+source: 'Third day of Thai from the Tamil solar calendar.'

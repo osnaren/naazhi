@@ -1,0 +1,17 @@
+id: deepavali-2027
+match:
+  date: '2027-10-29'
+priority: 48
+title: { en: Deepavali, ta: தீபாவளி }
+greeting: { en: 'Iniya Deepavali Vaazhthukkal!', ta: 'இனிய தீபாவளி நல்வாழ்த்துக்கள்!' }
+note:
+  en: 'Tamil households begin before dawn with sesame-oil bath (Ganga Snanam), new clothes, homemade sweets and warm rows of clay lamps.'
+  ta: 'அதிகாலை எண்ணெய் நீராடல், புத்தாடை, இனிப்பு, வரிசை வரிசையான அகல் விளக்குகளுடன் கொண்டாடப்படும் தீபாவளித் திருநாள்.'
+paper: { ground: '#9B1D36', ink: '#FFF0E3' }
+river:
+  mist: 0.35
+  drift: petals
+  lamps: 108
+sound: kalyani
+review: confirmed
+source: '2027 Aippasi Naraka Chaturdasi dawn rule computed by local ephemeris.'

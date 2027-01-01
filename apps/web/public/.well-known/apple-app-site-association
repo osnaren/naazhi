@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["TEAMID.now.naazhi.app"],
+        "components": [
+          { "/": "/ta*", "comment": "Tamil locale routes on naazhi.now" },
+          { "/": "/en*", "comment": "English locale routes on naazhi.now" }
+        ]
+      }
+    ]
+  }
+}

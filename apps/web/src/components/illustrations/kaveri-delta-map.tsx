@@ -1,293 +1,76 @@
-'use client';
-
 import type { GrahaId } from '@naazhi/core';
-import { cn } from '@naazhi/ui';
-import { Link } from '@/i18n/navigation';
+import { pick, type Locale } from '@naazhi/i18n';
 
-interface DeltaTown {
-  readonly graha: GrahaId;
-  readonly townEn: string;
-  readonly townTa: string;
-  readonly grahaEn: string;
-  readonly grahaTa: string;
-  /** Approximate relative position across the Kaveri delta (viewBox 0 0 640 340). */
-  readonly x: number;
-  readonly y: number;
-  readonly labelOffset?: 'top' | 'bottom' | 'left' | 'right';
-}
-
-/**
- * Real relative geography of the nine Kumbakonam-area Navagraha temples across the Kaveri delta
- * (Thingalur west-southwest, Vaitheeswaran Koil & Thiruvenkadu northeast toward Poompuhar,
- * Thirunallar southeast in Karaikal).
- */
-export const KAVERI_SHRINE_TOWNS: readonly DeltaTown[] = [
-  {
-    graha: 'chandran',
-    townEn: 'Thingalur',
-    townTa: 'திங்களூர்',
-    grahaEn: 'Moon',
-    grahaTa: 'சந்திரன்',
-    x: 112,
-    y: 214,
-    labelOffset: 'bottom',
-  },
-  {
-    graha: 'guru',
-    townEn: 'Alangudi',
-    townTa: 'ஆலங்குடி',
-    grahaEn: 'Jupiter',
-    grahaTa: 'குரு',
-    x: 248,
-    y: 266,
-    labelOffset: 'bottom',
-  },
-  {
-    graha: 'rahu',
-    townEn: 'Thirunageswaram',
-    townTa: 'திருநாகேஸ்வரம்',
-    grahaEn: 'Rahu',
-    grahaTa: 'ராகு',
-    x: 278,
-    y: 196,
-    labelOffset: 'bottom',
-  },
-  {
-    graha: 'suriyan',
-    townEn: 'Suryanar Kovil',
-    townTa: 'சூரியனார் கோயில்',
-    grahaEn: 'Sun',
-    grahaTa: 'சூரியன்',
-    x: 324,
-    y: 152,
-    labelOffset: 'top',
-  },
-  {
-    graha: 'sukran',
-    townEn: 'Kanjanur',
-    townTa: 'கஞ்சனூர்',
-    grahaEn: 'Venus',
-    grahaTa: 'சுக்கிரன்',
-    x: 368,
-    y: 132,
-    labelOffset: 'top',
-  },
-  {
-    graha: 'sevvai',
-    townEn: 'Vaitheeswaran Koil',
-    townTa: 'வைத்தீஸ்வரன் கோயில்',
-    grahaEn: 'Mars',
-    grahaTa: 'செவ்வாய்',
-    x: 462,
-    y: 74,
-    labelOffset: 'top',
-  },
-  {
-    graha: 'budhan',
-    townEn: 'Thiruvenkadu',
-    townTa: 'திருவெண்காடு',
-    grahaEn: 'Mercury',
-    grahaTa: 'புதன்',
-    x: 544,
-    y: 102,
-    labelOffset: 'right',
-  },
-  {
-    graha: 'kethu',
-    townEn: 'Keezhaperumpallam',
-    townTa: 'கீழப்பெரும்பள்ளம்',
-    grahaEn: 'Kethu',
-    grahaTa: 'கேது',
-    x: 548,
-    y: 156,
-    labelOffset: 'right',
-  },
-  {
-    graha: 'sani',
-    townEn: 'Thirunallar',
-    townTa: 'திருநள்ளாறு',
-    grahaEn: 'Saturn',
-    grahaTa: 'சனி',
-    x: 492,
-    y: 258,
-    labelOffset: 'bottom',
-  },
+/** Where the nine temples stand to one another. The box is 560 by 300. */
+const TEMPLES: readonly { graha: GrahaId; en: string; ta: string; x: number; y: number }[] = [
+  { graha: 'chandran', en: 'Thingalur', ta: 'திங்களூர்', x: 112, y: 214 },
+  { graha: 'guru', en: 'Alangudi', ta: 'ஆலங்குடி', x: 248, y: 266 },
+  { graha: 'rahu', en: 'Thirunageswaram', ta: 'திருநாகேஸ்வரம்', x: 278, y: 196 },
+  { graha: 'suriyan', en: 'Suryanar Kovil', ta: 'சூரியனார் கோயில்', x: 324, y: 152 },
+  { graha: 'sukran', en: 'Kanjanur', ta: 'கஞ்சனூர்', x: 368, y: 132 },
+  { graha: 'sevvai', en: 'Vaitheeswaran Koil', ta: 'வைத்தீஸ்வரன் கோயில்', x: 462, y: 74 },
+  { graha: 'budhan', en: 'Thiruvenkadu', ta: 'திருவெண்காடு', x: 544, y: 102 },
+  { graha: 'kethu', en: 'Keezhaperumpallam', ta: 'கீழப்பெரும்பள்ளம்', x: 548, y: 156 },
+  { graha: 'sani', en: 'Thirunallar', ta: 'திருநள்ளாறு', x: 492, y: 258 },
 ];
 
-export interface KaveriDeltaMapProps {
-  /** Highlights one temple town with a pulsing ghee-lamp beacon. */
-  activeGraha?: GrahaId | null;
-  locale: 'en' | 'ta';
-  /** When false, renders as a static decorative constellation without links. */
-  interactive?: boolean;
-  className?: string;
-}
+const WORDS = {
+  sea: { en: 'Sea', ta: 'கடல்' },
+  town: { en: 'Kumbakonam', ta: 'கும்பகோணம்' },
+  map: {
+    en: 'Map: the nine temples lie along the Kaveri near Kumbakonam',
+    ta: 'வரைபடம்: கும்பகோணம் அருகே காவிரிக் கரையில் ஒன்பது கோயில்கள்',
+  },
+};
 
-/**
- * Stylus-etched architectural map of the Kaveri Delta showing the nine Chola-era Navagraha
- * shrine towns around Kumbakonam and the Bay of Bengal coast.
- */
-export function KaveriDeltaMap({
-  activeGraha = null,
-  locale,
-  interactive = true,
-  className,
-}: KaveriDeltaMapProps) {
+/** The Kaveri delta with nine lamps, and the one this page is about lit and named. */
+export function KaveriDeltaMap({ lit, locale }: { lit: GrahaId; locale: Locale }) {
+  const here = TEMPLES.find((t) => t.graha === lit)!;
+  const right = here.x > 330;
   return (
-    <div className={cn('relative w-full', className)}>
-      <svg
-        viewBox="0 0 640 340"
-        fill="none"
-        role="img"
-        aria-label={
-          locale === 'ta'
-            ? 'காவிரி டெல்டாவின் ஒன்பது நவகிரகத் தலங்களின் வரைபடம்'
-            : 'Map of the nine Navagraha shrine towns across the Kaveri Delta'
-        }
-        className="h-auto w-full overflow-visible"
-      >
-        {/* Subtle cardinal compass lines */}
-        <g stroke="currentColor" strokeOpacity="0.08" strokeDasharray="3 5">
-          <line x1="20" y1="170" x2="620" y2="170" />
-          <line x1="320" y1="20" x2="320" y2="320" />
-        </g>
-
-        {/* Bay of Bengal eastern coastline */}
-        <path
-          d="M578 24 C592 78 588 134 574 190 C562 240 552 286 544 324"
-          stroke="var(--nz-patina)"
-          strokeOpacity="0.55"
-          strokeWidth="1.2"
-          strokeDasharray="4 4"
-        />
-        <text
-          x="592"
-          y="224"
-          fill="var(--nz-patina)"
-          fillOpacity="0.72"
-          fontSize="9"
-          className="font-mono uppercase"
-          transform="rotate(-76 592 224)"
-        >
-          {locale === 'ta' ? 'வங்காள விரிகுடா' : 'Bay of Bengal'}
+    <svg
+      viewBox="40 30 580 290"
+      role="img"
+      aria-label={pick(WORDS.map, locale)}
+      className="h-auto w-full"
+    >
+      <path
+        d="M578 24C598 78 588 134 574 190S552 286 544 330H640V24Z"
+        fill="#2f7fa6"
+        fillOpacity=".55"
+      />
+      <g fill="none" stroke="#4aa3c4" strokeLinecap="round">
+        <path d="M20 197C118 188 198 158 292 162S462 128 584 138" strokeWidth="11" />
+        <path d="M150 176C248 130 356 106 462 94S552 94 588 96" strokeWidth="6" />
+        <path d="M210 174C290 218 378 238 566 250" strokeWidth="6" />
+      </g>
+      <g fill="var(--nz-ink)">
+        <rect x="232" y="192" width="13" height="13" />
+        <text x="222" y="150" textAnchor="middle" fontSize="23" fontWeight="600">
+          {pick(WORDS.town, locale)}
         </text>
-
-        {/* Kaveri & Kollidam distributaries flowing east toward Poompuhar */}
-        <path
-          d="M28 196 C118 188 198 158 292 162 C384 166 462 128 576 138"
-          stroke="var(--nz-patina)"
-          strokeOpacity="0.65"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-        />
-        <path
-          d="M150 176 C248 130 356 106 462 94 C514 88 552 94 584 96"
-          stroke="var(--nz-patina)"
-          strokeOpacity="0.38"
-          strokeWidth="1.1"
-          strokeLinecap="round"
-        />
-        <path
-          d="M210 174 C290 218 378 238 560 250"
-          stroke="var(--nz-patina)"
-          strokeOpacity="0.34"
-          strokeWidth="1.1"
-          strokeLinecap="round"
-        />
-
-        {/* Delicate golden circuit lines connecting the nine shrines through Suryanar Kovil */}
-        <g stroke="var(--nz-gold)" strokeOpacity="0.24" strokeWidth="0.9">
-          {KAVERI_SHRINE_TOWNS.filter((t) => t.graha !== 'suriyan').map((t) => (
-            <line key={`link-${t.graha}`} x1="324" y1="152" x2={t.x} y2={t.y} />
-          ))}
-        </g>
-
-        {/* Kumbakonam anchor marker */}
-        <g opacity="0.65">
-          <rect
-            x="236"
-            y="181"
-            width="6"
-            height="6"
-            transform="rotate(45 239 184)"
-            stroke="var(--nz-gold)"
-            strokeWidth="1"
-          />
-          <text
-            x="228"
-            y="174"
-            textAnchor="end"
-            fill="var(--nz-muted)"
-            fontSize="9"
-            className={locale === 'ta' ? 'font-sans' : 'font-mono uppercase'}
-          >
-            {locale === 'ta' ? 'கும்பகோணம்' : 'Kumbakonam'}
-          </text>
-        </g>
-
-        {/* Nine shrine town pins */}
-        {KAVERI_SHRINE_TOWNS.map((t) => {
-          const isActive = activeGraha === t.graha;
-          const town = locale === 'ta' ? t.townTa : t.townEn;
-          const gName = locale === 'ta' ? t.grahaTa : t.grahaEn;
-          const dx = t.labelOffset === 'right' ? 12 : t.labelOffset === 'left' ? -12 : 0;
-          const dy = t.labelOffset === 'top' ? -14 : t.labelOffset === 'bottom' ? 20 : 4;
-          const anchor =
-            t.labelOffset === 'right' ? 'start' : t.labelOffset === 'left' ? 'end' : 'middle';
-
-          const pin = (
-            <g className={interactive ? 'group cursor-pointer' : undefined}>
-              {isActive && (
-                <circle
-                  cx={t.x}
-                  cy={t.y}
-                  r="14"
-                  fill="var(--nz-gold)"
-                  fillOpacity="0.18"
-                  className="animate-pulse"
-                />
-              )}
-              <circle
-                cx={t.x}
-                cy={t.y}
-                r={isActive ? 5.5 : 3.8}
-                fill={isActive ? 'var(--nz-kungumam)' : 'var(--nz-gold-bright)'}
-                stroke="var(--nz-bg)"
-                strokeWidth="1.5"
-              />
-              <text
-                x={t.x + dx}
-                y={t.y + dy}
-                textAnchor={anchor}
-                fill={isActive ? 'var(--nz-gold-bright)' : 'var(--nz-ink)'}
-                fontSize={isActive ? '11.5' : '10'}
-                fontWeight={isActive ? '600' : '400'}
-                className="transition-colors"
-              >
-                {town}
-              </text>
-              <text
-                x={t.x + dx}
-                y={t.y + dy + 12}
-                textAnchor={anchor}
-                fill="var(--nz-muted)"
-                fontSize="8.5"
-                className={locale === 'ta' ? 'font-sans' : 'font-mono uppercase'}
-              >
-                {gName}
-              </text>
-            </g>
-          );
-
-          if (!interactive) return <g key={t.graha}>{pin}</g>;
-
-          return (
-            <Link key={t.graha} href={`/grahas/${t.graha}`}>
-              {pin}
-            </Link>
-          );
-        })}
-      </svg>
-    </div>
+        <text x="614" y="210" textAnchor="end" fontSize="23" fontWeight="600">
+          {pick(WORDS.sea, locale)}
+        </text>
+      </g>
+      {TEMPLES.filter((t) => t !== here).map((t) => (
+        <circle key={t.graha} cx={t.x} cy={t.y} r="6.5" fill="#ffc766" fillOpacity=".7" />
+      ))}
+      <circle cx={here.x} cy={here.y} r="34" fill="#ffc766" fillOpacity=".25" />
+      <circle cx={here.x} cy={here.y} r="13" fill="#ffd98a" />
+      <text
+        x={here.x + (right ? -24 : 24)}
+        y={here.y + 34}
+        textAnchor={right ? 'end' : 'start'}
+        fontSize="31"
+        fontWeight="750"
+        fill="var(--nz-gold-bright)"
+        stroke="var(--nz-bg)"
+        strokeWidth="6"
+        paintOrder="stroke"
+      >
+        {pick(here, locale)}
+      </text>
+    </svg>
   );
 }
