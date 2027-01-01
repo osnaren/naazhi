@@ -1903,6 +1903,11 @@ html[data-paper='river'] {
     background: var(--nz-lamp);
     color: var(--nz-lamp-ink);
   }
+  /* Gold means good. A time to avoid is ink, also while it lasts. */
+  .pp-desktop-details .pp-list-avoid .pp-row[data-state='open'] .pp-value span[data-open] {
+    background: #241309;
+    color: #fff4d3;
+  }
   .pp-desktop-details .pp-share {
     background: var(--nz-lamp);
     color: var(--nz-lamp-ink);
