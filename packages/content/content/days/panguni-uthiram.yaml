@@ -1,0 +1,17 @@
+id: panguni-uthiram
+match:
+  observance: panguni-uthiram
+priority: 41
+title: { en: Panguni Uthiram, ta: பங்குனி உத்திரம் }
+greeting: { en: 'Panguni Uthiram Vaazhthukkal!', ta: 'உத்திரத் திருநாள் வாழ்த்துக்கள்!' }
+note:
+  en: 'The Uthiram star comes beside the full Moon. Many temples hold a divine wedding.'
+  ta: 'பௌர்ணமியை ஒட்டி உத்திர நட்சத்திரம் வரும் நாள். பல கோயில்களில் தெய்வத் திருக்கல்யாணம்.'
+paper: { ground: '#6E3B78', ink: '#FBEFFF' }
+river:
+  mist: 0.45
+  drift: petals
+  lamps: 54
+sound: kalyani
+review: needs-check
+source: 'Rule: the Uthiram star beside the full moon of Panguni. Checked against the Palani festival of 2022 and 2023 and published Tamil calendars for 2026 to 2028.'

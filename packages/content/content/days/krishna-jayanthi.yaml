@@ -1,0 +1,17 @@
+id: krishna-jayanthi
+match:
+  observance: krishna-jayanthi
+priority: 42
+title: { en: Krishna Jayanthi, ta: கிருஷ்ண ஜெயந்தி }
+greeting: { en: 'Krishna Jayanthi Vaazhthukkal!', ta: 'கிருஷ்ண ஜெயந்தி நல்வாழ்த்துக்கள்!' }
+note:
+  en: 'Small rice-flour footprints lead to the shrine, where seedai, murukku and butter wait for Kannan.'
+  ta: 'மாவால் சின்னப் பாதங்கள் வரைந்து, சீடை, முறுக்கு, வெண்ணெய் படைத்துக் கண்ணனை வரவேற்கும் நாள்.'
+paper: { ground: '#1F5C6B', ink: '#EFFBF7' }
+river:
+  mist: 0.45
+  drift: lotus
+  lamps: 48
+sound: mohanam
+review: needs-check
+source: "Rule: waning Ashtami at dusk in the lunar month before Aavani's new moon. Checked against the Tamil Nadu government holidays of 2022 to 2027."

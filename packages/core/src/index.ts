@@ -5,6 +5,7 @@ export * from './naazhigai';
 export * from './panchangam';
 export * from './ephemeris';
 export * from './household';
+export * from './festivals';
 export * from './observances';
 export * from './vakya';
 export * from './vakya-lunar';

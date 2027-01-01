@@ -1,0 +1,17 @@
+id: vijayadasami
+match:
+  observance: vijayadasami
+priority: 42
+title: { en: Vijayadasami, ta: விஜயதசமி }
+greeting: { en: 'Vijayadasami Vaazhthukkal!', ta: 'விஜயதசமி நல்வாழ்த்துக்கள்!' }
+note:
+  en: 'Children write their first letters today, and new lessons begin.'
+  ta: 'குழந்தைகளுக்கு எழுத்தறிவித்து, புதிய கல்வி தொடங்கும் நாள்.'
+paper: { ground: '#7A2E5D', ink: '#FFEFF8' }
+river:
+  mist: 0.45
+  drift: petals
+  lamps: 48
+sound: hamsadhwani
+review: needs-check
+source: 'Rule: the day after Ayudha Pooja, as in the Tamil Nadu government holidays of 2022 to 2027.'

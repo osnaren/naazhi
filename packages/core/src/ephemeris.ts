@@ -13,6 +13,7 @@
  *  - Soolam & Parigaram, Abhijit Muhurtham, independent IST household tables
  *  - 12-Rasi Chandra Bala (daily Moon transit summary) & 7-Day Panchangam generator
  */
+import { festivalsOn } from './festivals';
 import { householdTimes, type HouseholdTimes } from './household';
 import {
   pradoshamEvening,
@@ -180,6 +181,37 @@ export const TAMIL_60_YEARS: readonly Localized[] = [
   { en: 'Krodhana', ta: 'குரோதன' },
   { en: 'Akshaya', ta: 'அட்சய' },
 ];
+
+/** The names every page uses. The content package checks that its own stay the same. */
+export const NAKSHATRA_NAMES: Readonly<Record<NakshatraId, Localized>> = {
+  aswini: { en: 'Aswini', ta: 'அஸ்வினி' },
+  bharani: { en: 'Bharani', ta: 'பரணி' },
+  karthigai: { en: 'Karthigai', ta: 'கார்த்திகை' },
+  rohini: { en: 'Rohini', ta: 'ரோகிணி' },
+  mirugasirisham: { en: 'Mirugasirisham', ta: 'மிருகசீரிடம்' },
+  thiruvathirai: { en: 'Thiruvathirai', ta: 'திருவாதிரை' },
+  punarpoosam: { en: 'Punarpoosam', ta: 'புனர்பூசம்' },
+  poosam: { en: 'Poosam', ta: 'பூசம்' },
+  ayilyam: { en: 'Ayilyam', ta: 'ஆயில்யம்' },
+  magam: { en: 'Magam', ta: 'மகம்' },
+  pooram: { en: 'Pooram', ta: 'பூரம்' },
+  uthiram: { en: 'Uthiram', ta: 'உத்திரம்' },
+  hastham: { en: 'Hastham', ta: 'அஸ்தம்' },
+  chithirai: { en: 'Chithirai', ta: 'சித்திரை' },
+  swathi: { en: 'Swathi', ta: 'சுவாதி' },
+  visakam: { en: 'Visakam', ta: 'விசாகம்' },
+  anusham: { en: 'Anusham', ta: 'அனுஷம்' },
+  kettai: { en: 'Kettai', ta: 'கேட்டை' },
+  moolam: { en: 'Moolam', ta: 'மூலம்' },
+  pooradam: { en: 'Pooradam', ta: 'பூராடம்' },
+  uthiradam: { en: 'Uthiradam', ta: 'உத்திராடம்' },
+  thiruvonam: { en: 'Thiruvonam', ta: 'திருவோணம்' },
+  avittam: { en: 'Avittam', ta: 'அவிட்டம்' },
+  sadhayam: { en: 'Sadhayam', ta: 'சதயம்' },
+  poorattathi: { en: 'Poorattathi', ta: 'பூரட்டாதி' },
+  uthirattathi: { en: 'Uthirattathi', ta: 'உத்திரட்டாதி' },
+  revathi: { en: 'Revathi', ta: 'ரேவதி' },
+};
 
 export const THITHI_NAMES: readonly Localized[] = [
   { en: 'Prathamai', ta: 'பிரதமை' },
@@ -413,8 +445,8 @@ function elongation(ms: number) {
   return mod360(siderealMoonLongitude(d) - siderealSunLongitude(d));
 }
 
-const thithiIndexAt = (ms: number) => Math.floor(elongation(ms) / 12) % 30;
-const starIndexAt = (ms: number) =>
+export const thithiIndexAt = (ms: number) => Math.floor(elongation(ms) / 12) % 30;
+export const starIndexAt = (ms: number) =>
   Math.floor(siderealMoonLongitude(new Date(ms)) / (360 / 27)) % 27;
 const yogamIndexAt = (ms: number) => {
   const d = new Date(ms);
@@ -1034,28 +1066,41 @@ export function computeDailyPanchangam(
     const after = solarEvents(addDays(civilDate, 2), coords, timeZone);
     return after ? { start: tomorrow.sunset, end: after.sunrise } : null;
   }, thithiIndexAt);
-  const observances = detectSpecialObservances(
-    evening,
-    monthlyFasts(
-      { sunrise, sunset },
-      tomorrow,
-      () => solarEvents(addDays(civilDate, -1), coords, timeZone),
-      () => solarEvents(addDays(civilDate, 2), coords, timeZone),
-      coords,
-      thithiIndexAt,
-    ),
-    {
-      yesterday: () => {
-        const prior = solarEvents(addDays(civilDate, -1), coords, timeZone);
-        return prior ? thithiIndexAt(+prior.sunrise) : null;
-      },
-      today: tIdx,
-      tomorrow: thithiIndexAt(endMs),
-    },
-    sIdx,
-    sunRasiIdx,
-    tamilDay,
+  const fasts = monthlyFasts(
+    { sunrise, sunset },
+    tomorrow,
+    () => solarEvents(addDays(civilDate, -1), coords, timeZone),
+    () => solarEvents(addDays(civilDate, 2), coords, timeZone),
+    coords,
+    thithiIndexAt,
   );
+  const observances = [
+    ...festivalsOn({
+      day: (offset) => {
+        if (offset === 0) return { sunrise, sunset };
+        return offset === 1 ? tomorrow : solarEvents(addDays(civilDate, offset), coords, timeZone);
+      },
+      tamilMonth: sunRasiIdx,
+      waxingEkadasi: isWaxing && fasts.some((fast) => fast.id === 'ekadasi'),
+      thithiAt: thithiIndexAt,
+      starAt: starIndexAt,
+    }),
+    ...detectSpecialObservances(
+      evening,
+      fasts,
+      {
+        yesterday: () => {
+          const prior = solarEvents(addDays(civilDate, -1), coords, timeZone);
+          return prior ? thithiIndexAt(+prior.sunrise) : null;
+        },
+        today: tIdx,
+        tomorrow: thithiIndexAt(endMs),
+      },
+      sIdx,
+      sunRasiIdx,
+      tamilDay,
+    ),
+  ];
   const grahaTransits = computeDailyGrahaPositions(sunrise);
   const kural = dailyThirukkural(date);
 
@@ -1081,10 +1126,11 @@ export function computeDailyPanchangam(
     nakshatram: {
       index: sIdx,
       id: NAKSHATRA_IDS[sIdx]!,
-      name: { en: NAKSHATRA_IDS[sIdx]!, ta: NAKSHATRA_IDS[sIdx]! },
+      name: NAKSHATRA_NAMES[NAKSHATRA_IDS[sIdx]!],
       endsAt: sTrans.endsAt,
       nextId: sTrans.nextIndex !== null ? NAKSHATRA_IDS[sTrans.nextIndex]! : null,
-      nextName: null,
+      nextName:
+        sTrans.nextIndex !== null ? NAKSHATRA_NAMES[NAKSHATRA_IDS[sTrans.nextIndex]!] : null,
     },
     yogam: {
       index: yIdx,

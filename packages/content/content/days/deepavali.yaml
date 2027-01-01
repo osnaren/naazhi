@@ -1,6 +1,6 @@
-id: deepavali-2027
+id: deepavali
 match:
-  date: '2027-10-28'
+  observance: deepavali
 priority: 48
 title: { en: Deepavali, ta: தீபாவளி }
 greeting: { en: 'Iniya Deepavali Vaazhthukkal!', ta: 'இனிய தீபாவளி நல்வாழ்த்துக்கள்!' }
@@ -14,4 +14,4 @@ river:
   lamps: 108
 sound: kalyani
 review: confirmed
-source: 'Tamil Nadu Government Gazette 437, public holidays for 2027 (Thursday 28 October). Chaturdasi holds at dawn on that day.'
+source: 'Rule: waning Chaturdasi at sunrise before the Aippasi new moon. Checked against the Tamil Nadu government holidays of 2022 to 2027 and ePanchang to 2050.'

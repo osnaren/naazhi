@@ -22,21 +22,33 @@ function factsFor(date: string): DayFacts {
 }
 
 /** Published dates, so a day file can never be its own evidence. */
-const PUBLISHED_2027 = {
+const PUBLISHED = [
   // Tamil Nadu Government Gazette 437, public holidays for 2027
-  '2027-01-15': 'thai-pongal',
-  '2027-04-14': 'tamil-puthandu',
-  '2027-09-04': 'vinayagar-chaturthi-2027',
-  '2027-10-28': 'deepavali-2027',
-  // ePanchang, Tamil festivals 2027, Chennai
-  '2027-01-22': 'thai-poosam-2027',
-  '2027-03-06': 'mahashivaratri-2027',
-  '2027-12-11': 'karthigai-deepam-2027',
-};
+  ['2027-01-15', 'thai-pongal'],
+  ['2027-01-22', 'thai-poosam'],
+  ['2027-04-14', 'tamil-puthandu'],
+  ['2027-08-25', 'krishna-jayanthi'],
+  ['2027-09-04', 'vinayagar-chaturthi'],
+  ['2027-10-08', 'ayudha-pooja'],
+  ['2027-10-09', 'vijayadasami'],
+  ['2027-10-28', 'deepavali'],
+  // Published Tamil calendars for Chennai
+  ['2027-03-06', 'mahashivaratri'],
+  ['2027-03-22', 'panguni-uthiram'],
+  ['2027-12-11', 'karthigai-deepam'],
+  ['2028-01-08', 'vaikunta-ekadasi'],
+  ['2028-10-17', 'deepavali'],
+  ['2028-12-01', 'karthigai-deepam'],
+] as const;
 
 describe('special days', () => {
-  it.each(Object.entries(PUBLISHED_2027))('puts %s on the published day', (date, id) => {
+  it.each(PUBLISHED)('puts %s on the published day of %s', (date, id) => {
     expect(dayLook(factsFor(date)).days.map((d) => d.id)).toContain(id);
+  });
+
+  it('leaves no festival tied to a single year', () => {
+    const dated = DAYS.filter((d) => d.match.date !== undefined).map((d) => d.id);
+    expect(dated).toEqual(['muhurtham-2027-03-04']);
   });
 });
 
