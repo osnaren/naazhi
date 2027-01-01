@@ -159,7 +159,7 @@ export function framing(view: Box, shape: PictureShape, art: readonly DayArt[] =
     // Feet and kolam first, then the head of the tower; a god in the sky is shown whole.
     const people = peopleOn(art);
     const sky = art.some((a) => a.place === 'sky');
-    top = people ? 0.905 - fy : sky ? 0.05 : Math.min(0.225, 0.92 - fy);
+    top = people ? 0.905 - fy : sky ? 0.05 : Math.min(0.2, 0.92 - fy);
     top = clamp(top, 0, 1 - fy);
   }
   const usual = KOLAM_SPOT[shape];

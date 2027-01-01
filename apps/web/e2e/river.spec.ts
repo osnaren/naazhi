@@ -245,3 +245,19 @@ test('the mark for now never covers the time the sun rises or sets', async ({ pa
     expect(now.x + now.width).toBeLessThanOrEqual(ends.x + ends.width + now.width);
   }
 });
+
+test('a phone held sideways sees the tower to its very top, and her whole kolam', ({
+  isMobile,
+}) => {
+  test.skip(isMobile, 'plain sums, done once');
+  for (const [w, h] of [
+    [844, 390],
+    [932, 430],
+    [740, 360],
+    [667, 375],
+  ] as const) {
+    const f = framing({ x: 0, y: 0, w, h }, 'wide');
+    expect(f.at(0, 0.205).y, `${w}x${h}`).toBeGreaterThanOrEqual(0);
+    expect(f.at(0, 0.88).y, `${w}x${h}`).toBeLessThanOrEqual(h);
+  }
+});

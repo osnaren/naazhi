@@ -133,3 +133,22 @@ test('Q09 preview and cancellation exclude birth data', async ({ page }) => {
     } else expect(value).toBeNull();
   }
 });
+
+test('every kind of page brings its own picture when shared', async ({ request, isMobile }) => {
+  test.skip(isMobile, 'the same for both');
+  for (const path of [
+    '/ta',
+    '/ta/porutham',
+    '/en/learn/what-is-josiyam',
+    '/ta/rasis/mesham',
+    '/en/grahas/guru',
+    '/ta/numbers/3',
+  ]) {
+    const html = await (await request.get(path)).text();
+    const image = /property="og:image" content="([^"]+)"/.exec(html)?.[1];
+    expect(image, path).toBeTruthy();
+    const picture = await request.get(new URL(image!).pathname);
+    expect(picture.status(), image).toBe(200);
+    expect(picture.headers()['content-type']).toMatch(/^image\/(jpeg|png)/);
+  }
+});

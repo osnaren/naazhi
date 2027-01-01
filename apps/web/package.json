@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
     "art": "node scripts/art.mjs",
+    "cards": "node scripts/share-cards.mjs",
     "portraits": "node scripts/capture-portraits.mjs",
     "weight": "node scripts/weight.mjs"
   },
