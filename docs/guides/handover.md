@@ -31,7 +31,7 @@ pnpm dev                                  # http://localhost:3000
 | `pnpm --filter @naazhi/web exec playwright install chromium` | Once, before the browser tests                      |
 | `pnpm build && pnpm test:e2e`                                | Playwright smoke tests against the production build |
 
-Nothing runs on GitHub, by choice, so no credits are spent there. Before merging, run `pnpm check` and then
+No tests run on GitHub, by choice, so no credits are spent on them. Before merging, run `pnpm check` and then
 `pnpm test:e2e` on your own computer. `pnpm check` alone is not enough: it skips the browser tests.
 
 ## Environment variables
