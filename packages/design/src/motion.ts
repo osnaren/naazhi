@@ -24,6 +24,20 @@ export const VERBS = {
   drift: { ms: 24000, ease: [0.4, 0, 0.6, 1], means: 'Time is passing' },
   /** Passing through an opening: number to river, sheet to wall, paper to planets. */
   pass: { ms: 1150, ease: [0.65, 0, 0.2, 1], means: 'You went somewhere' },
+  /** Tactile 2.5D corner curl and cylindrical paper peel under a pointer or finger. */
+  peel: {
+    ms: 540,
+    ease: [0.22, 0.85, 0.28, 1],
+    means: 'Paper lifts and reveals what lies beneath',
+  },
+  /** Damped horological scrubbing across daylight eighths, dasa years or sky degrees. */
+  scrub: { ms: 220, ease: [0.2, 0, 0, 1], means: 'Time moves directly under your hand' },
+  /** Shared-element expansion from a quiet answer into a working instrument. */
+  unfold: { ms: 460, ease: [0.22, 1, 0.36, 1], means: 'An answer opens into how it works' },
+  /** Inertial celestial glide for 3D planets, eclipse nodes and orbital cameras. */
+  orbit: { ms: 900, ease: [0.32, 0.72, 0, 1], means: 'Bodies move along the sky' },
+  /** Fine rice-flour grain scatter trailing the drawing hand of a kolam. */
+  sprinkle: { ms: 680, ease: [0.16, 1, 0.3, 1], means: 'Flour settles onto damp stone' },
 } as const satisfies Record<string, Verb>;
 
 export type VerbName = keyof typeof VERBS;
