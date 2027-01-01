@@ -1,4 +1,7 @@
-import { OBSERVATORY_CITIES, type Locale } from '@naazhi/core';
+// Tanglish spellings and the pieces of words the patterns below match.
+// cspell:ignore bdas indru innaikku jath marunaal muhurth murtham prave tamizh agam ithi
+// cspell:ignore ukku nesday rsday sday urday tirupati
+import { OBSERVATORY_CITIES, addDays, type Locale } from '@naazhi/core';
 
 export type CalendarIntent =
   | 'nalla-neram'
@@ -6,19 +9,31 @@ export type CalendarIntent =
   | 'daily-summary'
   | 'next-observance'
   | 'dasa-workbench'
+  | 'jathagam'
+  | 'porutham'
+  | 'muhurtham'
+  | 'naming'
   | 'kolam-guide'
-  | 'live-sky';
+  | 'live-sky'
+  /** Nothing in the question is about the calendar. Say so instead of answering for today. */
+  | 'unknown';
+
+export type ObservanceQueryId = 'ekadasi' | 'pradosham' | 'amavasai' | 'pournami';
 
 export interface RoutedQuery {
   readonly intent: CalendarIntent;
   readonly locale: Locale;
   readonly cityId: string | null;
+  /** A place the question names that Naazhi has no readings for. Never answer for another city. */
+  readonly unknownPlace: string | null;
   /** Offset in days from today when relative wording ("tomorrow", "நாளை") is detected. */
   readonly dayOffset: number;
-  /** Explicit ISO date if present in the question. */
+  /** The civil date the question names, as YYYY-MM-DD. */
   readonly explicitDate: string | null;
+  /** The question names a date that does not exist, such as 30 February. */
+  readonly invalidDate: boolean;
   /** Named observance if the user asked "next Ekadasi / Pradosham / Amavasai / Pournami". */
-  readonly observanceId: 'ekadasi' | 'pradosham' | 'amavasai' | 'pournami' | null;
+  readonly observanceId: ObservanceQueryId | null;
   /** Deep-link route on naazhi.now corresponding to this intent. */
   readonly route: string;
 }
@@ -50,7 +65,7 @@ const CITY_ALIASES: Readonly<Record<string, readonly string[]>> = {
   puducherry: ['puducherry', 'pondicherry', 'pondy', 'புதுச்சேரி', 'பாண்டி'],
   bengaluru: ['bengaluru', 'bangalore', 'பெங்களூரு'],
   mumbai: ['mumbai', 'bombay', 'மும்பை'],
-  'new-delhi': ['delhi', 'new delhi', 'தில்லி'],
+  'new-delhi': ['new delhi', 'delhi', 'தில்லி'],
   hyderabad: ['hyderabad', 'ஹைதராபாத்'],
   kochi: ['kochi', 'cochin', 'கொச்சி'],
   jaffna: ['jaffna', 'yazhpanam', 'யாழ்ப்பாணம்'],
@@ -70,61 +85,204 @@ const CITY_ALIASES: Readonly<Record<string, readonly string[]>> = {
   melbourne: ['melbourne', 'மெல்போர்ன்'],
 };
 
+const TAMIL = /[\u0B80-\u0BFF]/;
+
+/**
+ * A pattern that finds a whole word, never letters inside another one ("weekly" is not "kl").
+ * Tamil endings change the last letter of a name: சேலம் → சேலத்தில், ஈரோடு → ஈரோட்டில்.
+ */
+function wordPattern(term: string): RegExp {
+  if (!TAMIL.test(term)) return new RegExp(`\\b${term}(?:la|le|il|yil|kku|ukku)?\\b`);
+  const stems = [term.replace(/்$/, '')];
+  if (term.endsWith('ம்')) stems.push(`${term.slice(0, -2)}த்த`);
+  if (term.endsWith('டு')) stems.push(`${term.slice(0, -1)}்ட`);
+  return new RegExp(`(?<![\\u0B80-\\u0BFF])(?:${stems.join('|')})`);
+}
+
+const CITY_PATTERNS = Object.entries(CITY_ALIASES)
+  .filter(([id]) => OBSERVATORY_CITIES.some((c) => c.id === id))
+  .flatMap(([id, terms]) =>
+    terms.map((term) => ({ id, length: term.length, at: wordPattern(term) })),
+  )
+  // The longest name first, so "New Delhi" is not read as another "new".
+  .sort((a, b) => b.length - a.length);
+
+const MONTHS: readonly (readonly string[])[] = [
+  ['january', 'jan', 'ஜனவரி'],
+  ['february', 'feb', 'பிப்ரவரி'],
+  ['march', 'mar', 'மார்ச்'],
+  ['april', 'apr', 'ஏப்ரல்'],
+  ['may', 'மே'],
+  ['june', 'jun', 'ஜூன்'],
+  ['july', 'jul', 'ஜூலை'],
+  ['august', 'aug', 'ஆகஸ்ட்'],
+  ['september', 'sept', 'sep', 'செப்டம்பர்'],
+  ['october', 'oct', 'அக்டோபர்'],
+  ['november', 'nov', 'நவம்பர்'],
+  ['december', 'dec', 'டிசம்பர்'],
+];
+const MONTH_WORDS = MONTHS.flat().join('|');
+const WEEKDAYS = [
+  /\bsun(?:day)?\b|ஞாயிற்றுக்கிழமை/,
+  /\bmon(?:day)?\b|திங்கட்கிழமை|திங்கள்கிழமை/,
+  /\btue(?:s|sday)?\b|செவ்வாய்க்கிழமை/,
+  /\bwed(?:nesday)?\b|புதன்கிழமை/,
+  /\bthu(?:rs|rsday)?\b|வியாழக்கிழமை/,
+  /\bfri(?:day)?\b|வெள்ளிக்கிழமை/,
+  /\bsat(?:urday)?\b|சனிக்கிழமை/,
+] as const;
+
+const iso = (y: number, m: number, d: number): string | null => {
+  const date = new Date(Date.UTC(y, m - 1, d));
+  const text = `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  return date.getUTCMonth() === m - 1 && date.getUTCDate() === d ? text : null;
+};
+
+/** A day and month without a year is the next one to come. */
+function nextOccurrence(m: number, d: number, today: string): string | null {
+  const year = Number(today.slice(0, 4));
+  const candidates = [0, 1, 2, 3, 4].map((add) => iso(year + add, m, d));
+  return candidates.find((c) => c !== null && c >= today) ?? null;
+}
+
+/**
+ * Reads a written date. Day comes before month, as Tamil Nadu writes it.
+ * Undefined means the question has no date. Null means it has one that does not exist.
+ */
+function readDate(q: string, today: string): string | null | undefined {
+  const plain = q.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/);
+  if (plain) return iso(Number(plain[1]), Number(plain[2]), Number(plain[3]));
+  const numeric = q.match(/\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})\b/);
+  if (numeric) return iso(Number(numeric[3]), Number(numeric[2]), Number(numeric[1]));
+
+  const month = (word: string) => MONTHS.findIndex((names) => names.includes(word)) + 1;
+  const edge = '(?![a-z])';
+  const dayFirst = q.match(
+    new RegExp(
+      `(?<!\\d)(\\d{1,2})(?:st|nd|rd|th)?\\s*(?:of\\s+)?(${MONTH_WORDS})${edge},?\\s*(\\d{4})?`,
+    ),
+  );
+  const monthFirst = q.match(
+    new RegExp(`(?<![a-z])(${MONTH_WORDS})\\s*(\\d{1,2})(?!\\d)(?:st|nd|rd|th)?,?\\s*(\\d{4})?`),
+  );
+  const [d, m, y] = dayFirst
+    ? [dayFirst[1], dayFirst[2], dayFirst[3]]
+    : monthFirst
+      ? [monthFirst[2], monthFirst[1], monthFirst[3]]
+      : [];
+  if (d && m) {
+    return y ? iso(Number(y), month(m), Number(d)) : nextOccurrence(month(m), Number(d), today);
+  }
+
+  const weekday = WEEKDAYS.findIndex((pattern) => pattern.test(q));
+  if (weekday < 0) return undefined;
+  const ahead = (weekday - new Date(`${today}T00:00:00Z`).getUTCDay() + 7) % 7;
+  return addDays(today, ahead);
+}
+
+/** Words that can follow "in" or "for" without naming a place. */
+const NOT_A_PLACE = new RegExp(
+  `^(?:${MONTH_WORDS}|the|a|an|my|me|our|this|that|next|last|today|tomorrow|yesterday|tonight|now|general|tamil|tamizh|english|calendar|morning|evening|night|week|month|year|wedding|marriage|baby|new|full|good|nalla|rahu|ekadasi|ekadashi|pradosham|amavasai|amavasya|pournami|purnima|pongal|sunday|monday|tuesday|wednesday|thursday|friday|saturday|which|what|all|each|every|ist|india|tamilnadu)$`,
+);
+
+function findUnknownPlace(q: string): string | null {
+  for (const match of q.matchAll(/\b(?:in|at|near|for)\s+([a-z]{3,})/g)) {
+    const word = match[1]!;
+    if (!NOT_A_PLACE.test(word)) return word;
+  }
+  return null;
+}
+
+/** Today on this device. The caller passes the chosen city's day when it knows the city. */
+function deviceToday(): string {
+  const now = new Date();
+  return iso(now.getFullYear(), now.getMonth() + 1, now.getDate())!;
+}
+
 /**
  * Deterministic Tamil / Tanglish / English query router.
  * Runs 100% locally in <1 ms with zero external network or LLM calls.
  */
-export function routeCalendarQuery(input: string, defaultLocale: Locale = 'en'): RoutedQuery {
-  const raw = input.trim();
-  const q = raw.toLowerCase();
-  const hasTamil = /[\u0B80-\u0BFF]/.test(raw);
-  const locale: Locale = hasTamil ? 'ta' : defaultLocale;
+export function routeCalendarQuery(
+  input: string,
+  defaultLocale: Locale = 'en',
+  today: string = deviceToday(),
+): RoutedQuery {
+  const q = input.trim().toLowerCase();
+  const locale: Locale = TAMIL.test(q) ? 'ta' : defaultLocale;
 
-  // Match city aliases
-  let cityId: string | null = null;
-  for (const [id, terms] of Object.entries(CITY_ALIASES)) {
-    if (OBSERVATORY_CITIES.some((c) => c.id === id) && terms.some((t) => q.includes(t))) {
-      cityId = id;
-      break;
-    }
-  }
+  const cityId = CITY_PATTERNS.find(({ at }) => at.test(q))?.id ?? null;
+  const unknownPlace = cityId ? null : findUnknownPlace(q);
 
-  // Match explicit ISO date or relative day words
-  const isoMatch = raw.match(/\b(\d{4}-\d{2}-\d{2})\b/);
-  const explicitDate = isoMatch?.[1] ?? null;
+  const written = readDate(q, today);
+  const explicitDate = written ?? null;
+  const invalidDate = written === null;
   let dayOffset = 0;
-  if (/tomorrow|naalai|nalai|நாளை/.test(q)) dayOffset = 1;
+  if (/day after tomorrow|naalai\s*marunaal|நாளை\s*மறுநாள்|நாளை\s*மறுதினம்/.test(q)) dayOffset = 2;
+  else if (/tomorrow|naalai|nalai|நாளை/.test(q)) dayOffset = 1;
   else if (/yesterday|netru|nethu|நேற்று/.test(q)) dayOffset = -1;
 
-  // Detect observance lookups
   let observanceId: RoutedQuery['observanceId'] = null;
   if (/ekadasi|ekadashi|ஏகாதசி/.test(q)) observanceId = 'ekadasi';
-  else if (/pradosham|pradosh|பிரதோஷம்/.test(q)) observanceId = 'pradosham';
+  else if (/pradosham|pradosh|பிரதோஷ/.test(q)) observanceId = 'pradosham';
   else if (/amavasai|amavasya|new moon|அமாவாசை/.test(q)) observanceId = 'amavasai';
-  else if (/pournami|purnima|full moon|பௌர்ணமி/.test(q)) observanceId = 'pournami';
+  else if (/pournami|purnima|full moon|பௌர்ணமி|பவுர்ணமி/.test(q)) observanceId = 'pournami';
 
-  // Route primary intent
-  let intent: CalendarIntent = 'daily-summary';
+  const tools: readonly (readonly [CalendarIntent, string, RegExp])[] = [
+    [
+      'muhurtham',
+      '/muhurtham',
+      /muhurth?[ao]?m|murtham|wedding|marriage|gr[ih]+a\s*prave|முகூர்த்த|முஹூர்த்த|திருமண|கல்யாண|கிரகப்பிரவேச/,
+    ],
+    ['porutham', '/porutham', /porutham|horoscope match|பொருத்த/],
+    ['naming', '/naming', /baby name|naming|பெயர் சூட்ட|பெயர் வை|குழந்தைப் பெயர்/],
+    ['jathagam', '/jathagam', /jath?agam|horoscope|birth chart|ஜாதக/],
+    [
+      'dasa-workbench',
+      '/dasa',
+      /\bdas(?:a|ha|ai)\b|bhukti|bukthi|antharam|\b120[\s-]*year|120\s*(?:ஆண்டு|வருட)|தசை|தசா|புக்தி|அந்தரம்/,
+    ],
+    ['kolam-guide', '/kolam', /kolam|\bpulli\b|கோல(?:ம்|த்)|புள்ளி/],
+    [
+      'live-sky',
+      '/sky',
+      /peyarchi|\beclipses?\b|\bsky\b|\bplanets?\b|\bgrahas?\b|பெயர்ச்சி|கிரகண|வான(?:ம்|த்)/,
+    ],
+  ];
+
+  let intent: CalendarIntent = 'unknown';
   let route = `/${locale}`;
-  if (/dasa|dasha|bhukti|bukthi|antharam|120|தசை|தசா|புக்தி|அந்தரம்/.test(q)) {
-    intent = 'dasa-workbench';
-    route = `/${locale}/dasa`;
-  } else if (/kolam|pulli|கோலம்|புள்ளி/.test(q)) {
-    intent = 'kolam-guide';
-    route = `/${locale}/kolam`;
-  } else if (/peyarchi|eclipse|sky|planet|graha|பெயர்ச்சி|கிரகணம்|வானம்/.test(q)) {
-    intent = 'live-sky';
-    route = `/${locale}/sky`;
+  const tool = tools.find(([, , pattern]) => pattern.test(q));
+  if (tool) {
+    intent = tool[0];
+    route = `/${locale}${tool[1]}`;
   } else if (observanceId) {
     intent = 'next-observance';
     route = `/${locale}/calendar`;
   } else if (/rahu|ராகு/.test(q)) {
     intent = 'rahu-kalam';
-    route = `/${locale}`;
-  } else if (/nalla\s*neram|good\s*time|நல்ல\s*நேரம்/.test(q)) {
+  } else if (/nalla\s*n[ea]+ram|good\s*time|நல்ல\s*நேர/.test(q)) {
     intent = 'nalla-neram';
-    route = `/${locale}`;
+  } else if (
+    cityId ||
+    explicitDate ||
+    dayOffset !== 0 ||
+    /\btoday\b|indru|innaikku|calendar|panchang|th?ithi|nakshatra|\bstar\b|sunrise|sunset|yamagandam|kuligai|இன்று|இன்றைய|இன்னைக்கு|நாட்காட்டி|பஞ்சாங்க|திதி|நட்சத்திர|சூரிய|எமகண்ட|குளிகை/.test(
+      q,
+    )
+  ) {
+    intent = 'daily-summary';
   }
 
-  return { intent, locale, cityId, dayOffset, explicitDate, observanceId, route };
+  return {
+    intent,
+    locale,
+    cityId,
+    unknownPlace,
+    dayOffset,
+    explicitDate,
+    invalidDate,
+    observanceId,
+    route,
+  };
 }
