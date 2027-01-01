@@ -31,8 +31,12 @@ pnpm dev                                  # http://localhost:3000
 | `pnpm --filter @naazhi/web exec playwright install chromium` | Once, before the browser tests                      |
 | `pnpm build && pnpm test:e2e`                                | Playwright smoke tests against the production build |
 
-CI (`.github/workflows/ci.yml`) runs, in order: install, `format:check`, `lint`, `typecheck`, `test`,
-`build`, then the Playwright tests. Run the same before pushing.
+CI (`.github/workflows/ci.yml`) runs `pnpm check` on every pull request and on `develop` and `main`. Then it runs the
+Playwright tests against that same build, in four parallel parts. When one fails, its traces are on the run's page for a
+week. Run the same before pushing.
+
+The runs cost nothing while the repository is public. A private repository on GitHub's free plan has 2,000 minutes a
+month, shared by every private repository in the account.
 
 ## Environment variables
 
@@ -52,7 +56,8 @@ No secrets are needed to run the site locally.
 - `main` is production; `develop` is where work lands. Branch from `develop`, open pull requests into
   `develop`, and merge with a merge commit, never a squash.
 - The Vercel project is linked to the GitHub repository. `main` deploys to production and `develop` to a
-  fixed preview address; every other push gets its own preview, which needs a Vercel sign-in to open.
+  fixed preview address; every other push gets its own preview. Anyone with the address can open one until protection is
+  turned on in the hosting project's settings.
   Production updates only once `develop` is merged into `main`.
 - `archive/html-calculator` holds the original three-file app. Pointing GitHub Pages at it is a repository
   setting that still needs to be checked.
