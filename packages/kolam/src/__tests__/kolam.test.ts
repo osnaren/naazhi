@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { drawingAt, kolamForDate, makeKolam, pointOn, strandPath } from '..';
+import {
+  KOLAM_FAMILIES,
+  ORAM_VARIANTS,
+  drawingAt,
+  kolamForContext,
+  kolamForDate,
+  makeKolam,
+  makeKolamByFamily,
+  makeOramFrieze,
+  pointOn,
+  strandPath,
+} from '..';
 
 const year = Array.from({ length: 365 }, (_, i) =>
   new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10),
@@ -85,5 +96,41 @@ describe('drawingAt', () => {
     expect(pointOn(s, 0)).toEqual(s.points[0]);
     const end = pointOn(s, 1);
     expect(Math.hypot(end.x - s.points[0]!.x, end.y - s.points[0]!.y)).toBeLessThan(0.01);
+  });
+});
+
+describe('8-family Tamil kolam grammar (v2)', () => {
+  it.each(KOLAM_FAMILIES)('generates valid closed geometry for %s', (family) => {
+    const k = makeKolamByFamily(family, 42);
+    expect(k.dots.length).toBeGreaterThan(0);
+    expect(k.strands.length).toBeGreaterThan(0);
+    expect(k.reach).toBeGreaterThan(0.5);
+    for (const s of k.strands) {
+      expect(s.points[0]).toEqual(s.points.at(-1));
+    }
+  });
+
+  it('assigns distinct kolam families across weekdays and contexts', () => {
+    const fridayDaily = kolamForContext('daily', '2027-01-01');
+    const saturdayDaily = kolamForContext('daily', '2027-01-02');
+    const floorHeader = kolamForContext('floor-header', '2027-01-01');
+    const pongalDaily = kolamForContext('daily', '2027-01-15', { special: true });
+    expect(fridayDaily.family).toBe('padi-kolam');
+    expect(saturdayDaily.family).toBe('koor-munai-kambi');
+    expect(floorHeader.family).toBe('chuzhi-kolam');
+    expect(pongalDaily.family).toBe('thiruvizha-vasal');
+    expect(fridayDaily.family).not.toBe(floorHeader.family);
+  });
+
+  it.each(ORAM_VARIANTS)('generates finite threshold frieze %s with clean bounds', (variant) => {
+    const frieze = makeOramFrieze(variant, 8);
+    expect(frieze.width).toBeGreaterThan(frieze.height);
+    expect(frieze.strands.length).toBeGreaterThan(0);
+    for (const s of frieze.strands) {
+      for (const p of s.points) {
+        expect(p.x).toBeGreaterThanOrEqual(0);
+        expect(p.x).toBeLessThanOrEqual(frieze.width);
+      }
+    }
   });
 });
