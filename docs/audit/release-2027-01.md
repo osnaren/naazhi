@@ -34,16 +34,14 @@ healthy. The path from a green build to a live site that someone is watching doe
 
 These are Naren's steps.
 
-### R2 · High · Nothing runs the tests
+### R2 · High · Nothing makes anyone run the browser tests
 
-In [pull request 5](https://github.com/osnaren/naazhi/pull/5): one workflow with `pnpm check`, then the browser tests in four parts. Still to do: require it on the branches,
-and one browser test for each tool.
+`pnpm check` runs everything except the browser tests, which are the ones failing. The app in `apps/web` and the `ui`
+package have no unit tests at all. Naren chose to run no tests on GitHub, so that no credits are spent there. The tests
+therefore run on the computer of whoever merges.
 
-There is no `.github/workflows` folder, although the handover guide says there is. `pnpm check` runs everything except the
-browser tests, which are the ones failing. The app in `apps/web` and the `ui` package have no unit tests at all.
-
-- Add one workflow for pull requests: `pnpm check`, then the browser tests in four parallel parts.
-- Require it on `develop` and `main`.
+- Before every merge into `develop` or `main`, run `pnpm check` and then `pnpm test:e2e`, and write in the pull request
+  what they showed.
 - Add one browser test for each tool that types a real birth date, reads the answer, and clears the field again. Those
   tests would have caught B1, B2, B4 and B7.
 
@@ -92,7 +90,7 @@ Naren is thinking of making the repository private. It protects the source from 
 | The calculations         | The app runs them in the reader's browser, so their built code can still be read there, whatever the repository is. Copies and forks made while it was public stay out |
 | The old calculator       | GitHub Pages is unpublished on a free plan. It needs GitHub Pro, or a move to the hosting project, if it should stay up                                                |
 | R4, the licence          | No open licence is needed. "All rights reserved" in the footer and the README is enough                                                                                |
-| R2, the tests            | 2,000 free minutes a month instead of no limit, and no required checks or branch protection on a free plan                                                             |
+| R2, the tests            | Nothing changes, because no tests run on GitHub                                                                                                                        |
 | S5, GitHub's protections | Secret scanning is off for a private repository on a free plan. Dependency alerts stay                                                                                 |
 | Previews and going live  | [The free hosting plan](https://vercel.com/docs/git#using-hobby-teams) deploys a private repository of a personal account when its owner wrote the commit              |
 | CodeRabbit's reviews     | Free for open source only                                                                                                                                              |

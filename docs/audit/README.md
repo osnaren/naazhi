@@ -28,13 +28,14 @@ a later release.
 | B10 | On small phones and with large letters, words break in two or run off the page. 14 browser tests fail                            | Web                       | [Web W5](web-2027-01.md)                       |
 | B11 | `naazhi.now` does not point at the site, and there is no production deployment                                                   | Naren                     | [Release R1](release-2027-01.md)               |
 
-[Pull request 4](https://github.com/osnaren/naazhi/pull/4) holds the calendar and Ask Naazhi fixes. [Pull request 5](https://github.com/osnaren/naazhi/pull/5) runs the tests and prepares the
-fault reports.
+[Pull request 4](https://github.com/osnaren/naazhi/pull/4) holds the calendar and Ask Naazhi fixes. [Pull request 5](https://github.com/osnaren/naazhi/pull/5) prepares the fault
+reports.
 
 ## Fix list, in order
 
 1. **The blockers above.** B1 to B4, B7 and B10 are web work. B6, B8 and B9 are in pull request 4.
-2. **Run the browser tests on every pull request.** In pull request 5. Every step of `pnpm check` was green while these blockers were live.
+2. **Run the browser tests before every merge.** Every step of `pnpm check` was green while these blockers were live. Naren
+   chose to run nothing on GitHub, so this is done on a computer, by hand.
    [Release R2](release-2027-01.md)
 3. **Stop downloading the whole site on the first visit.** At 244 files each, about 4,000 new visitors use up the hosting
    plan's monthly requests. [Web W6](web-2027-01.md)
@@ -68,7 +69,7 @@ fault reports.
 - [Mobile app](mobile-2027-01.md): what exists, what is missing, and the order to build it in
 - [AI](ai-2027-01.md): Ask Naazhi, on-device models, and the limits to keep
 - [Security and privacy](security-and-privacy-2027-01.md): saved charts, headers, dependencies, promises
-- [Release](release-2027-01.md): tests, CI, hosting, domain, licences, rollback
+- [Release](release-2027-01.md): tests, hosting, domain, licences, rollback
 
 ## How it was done
 
