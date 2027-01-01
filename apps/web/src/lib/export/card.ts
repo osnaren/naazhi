@@ -196,6 +196,24 @@ export async function drawNameCard(card: NameCard): Promise<Blob> {
   return finish(canvas);
 }
 
+/** A kolam drawn on a red floor, as it stands on the page. */
+export async function drawKolamCard(
+  kolam: CanvasImageSource,
+  title: string,
+  under: string,
+): Promise<Blob> {
+  const { canvas, ctx, text } = await board('#8e2f21', '#fff3dc');
+  ctx.shadowColor = 'rgb(50 8 2 / 0.5)';
+  ctx.shadowBlur = 5;
+  ctx.shadowOffsetY = 3;
+  ctx.drawImage(kolam, 50, 50, W - 100, W - 100);
+  ctx.shadowColor = 'transparent';
+  text(title, W / 2, 1180, 64, { align: 'center', weight: 700 });
+  text(under, W / 2, 1244, 40, { align: 'center', colour: '#f3cfa8' });
+  text('naazhi.now', W / 2, H - 40, 32, { align: 'center', colour: '#f3cfa8' });
+  return finish(canvas);
+}
+
 export function saveBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

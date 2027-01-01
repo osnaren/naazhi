@@ -12,6 +12,7 @@ export function PageHeader({
   lead,
   locale,
   back,
+  plain = false,
   children,
 }: {
   title: string;
@@ -19,11 +20,13 @@ export function PageHeader({
   locale: string;
   /** The way back to the list this page belongs to. */
   back?: { href: string; label: string };
+  /** For a page whose own work is a kolam, so there are never two at once. */
+  plain?: boolean;
   children?: ReactNode;
 }) {
   return (
     <header className="nz-opening">
-      <TodayKolam className="nz-mark-floor" />
+      {!plain && <TodayKolam className="nz-mark-floor" />}
       <i className="nz-mark-leaf" aria-hidden />
       <Container size="wide" className="nz-opening-in">
         {back && <Crumb href={back.href}>{back.label}</Crumb>}

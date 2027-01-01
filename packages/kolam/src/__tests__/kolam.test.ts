@@ -134,3 +134,20 @@ describe('8-family Tamil kolam grammar (v2)', () => {
     }
   });
 });
+
+describe('kolam on dots set between dots', () => {
+  it('winds round every dot, closes every line and never touches a dot', () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const k = makeKolamByFamily('oodu-pulli-sikku', seed);
+      for (const s of k.strands) {
+        expect(s.points[0]).toEqual(s.points.at(-1));
+        for (const p of s.points)
+          for (const d of k.dots) expect(Math.hypot(p.x - d.x, p.y - d.y)).toBeGreaterThan(0.2);
+      }
+      for (const d of k.dots)
+        expect(
+          k.strands.some((s) => s.points.some((p) => Math.hypot(p.x - d.x, p.y - d.y) < 0.62)),
+        ).toBe(true);
+    }
+  });
+});

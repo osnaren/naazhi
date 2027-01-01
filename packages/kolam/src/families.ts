@@ -1,3 +1,4 @@
+import { hexKolam } from './lattice';
 import { hashText, makeKolam, seeded, type Kolam, type Point, type Strand } from './kolam';
 
 export const KOLAM_FAMILIES = [
@@ -33,66 +34,66 @@ export interface KolamFamilyMeta {
 export const KOLAM_FAMILY_INFO: readonly KolamFamilyMeta[] = [
   {
     id: 'ner-pulli-sikku',
-    name: { en: 'Ner-Pulli Sikku', ta: 'நேர்ப் புள்ளி சிக்குக் கோலம்' },
+    name: { en: 'Straight dots', ta: 'நேர்ப் புள்ளி' },
     note: {
-      en: 'Continuous loops woven round a straight rectangular dot lattice.',
+      en: 'Ner pulli sikku: dots in straight rows, and a line that loops round them without lifting the hand.',
       ta: 'நேர் வரிசைப் புள்ளிகளைச் சுற்றி கை எடுக்காமல் பின்னும் தொடர் கோலம்.',
     },
   },
   {
     id: 'oodu-pulli-sikku',
-    name: { en: 'Oodu-Pulli (Idai-Pulli)', ta: 'ஊடு புள்ளி சிக்குக் கோலம்' },
+    name: { en: 'Dots between dots', ta: 'ஊடு புள்ளி' },
     note: {
-      en: 'Staggered triangular dots creating organic six-fold floral loops.',
-      ta: 'இடைவெளி மாறிய முக்கோணப் புள்ளிகளில் மலரும் அறுகோண வளையக் கோலம்.',
+      en: 'Oodu pulli sikku: each row of dots sits in the gaps of the last, so the loops open like a flower.',
+      ta: 'ஒரு வரிசையின் இடைவெளியில் அடுத்த வரிசைப் புள்ளிகள். வளையங்கள் பூப்போல விரியும்.',
     },
   },
   {
     id: 'koor-munai-kambi',
-    name: { en: 'Koor-Munai Kambi', ta: 'கூறுமுனைக் கம்பிக் கோலம்' },
+    name: { en: 'Pointed lines', ta: 'கம்பி' },
     note: {
-      en: 'Crisp diagonal kambi lines meeting in pointed diamond tips.',
-      ta: 'கூர்மையான வைர முனைகளுடன் நேரான கோடுகளால் பின்னும் கம்பிக் கோலம்.',
+      en: 'Kambi kolam: long straight lines that meet in sharp points, like a diamond.',
+      ta: 'நீண்ட நேர்க்கோடுகள் கூர்மையான முனைகளில் சந்திக்கும் கோலம்.',
     },
   },
   {
     id: 'padi-kolam',
-    name: { en: 'Padi Kolam', ta: 'படிக் கோலம்' },
+    name: { en: 'Steps', ta: 'படி' },
     note: {
-      en: 'Stepped temple-mandapam squares with cardinal lotus finials and kaavi borders, traditional on Fridays.',
-      ta: 'வெள்ளிக்கிழமைகளுக்கும் திருநாட்களுக்கும் உரிய படிக்கட்டு & தாமரை முனைக் கோலம்.',
+      en: 'Padi kolam: steps like those of a temple tank, edged with red earth. Often drawn on Fridays.',
+      ta: 'கோயில் குளத்தின் படிகள் போல, செம்மண் ஓரத்துடன். வெள்ளிக்கிழமைகளில் போடுவது வழக்கம்.',
     },
   },
   {
     id: 'chuzhi-kolam',
-    name: { en: 'Chuzhi Swirl', ta: 'சுழிக் கோலம்' },
+    name: { en: 'Swirl', ta: 'சுழி' },
     note: {
-      en: 'Four-fold rotational pinwheel scrolls drawn in one rhythmic turn.',
-      ta: 'நான்கு திசையும் சுழலும் நந்தாவர்த்த சுழல் வடிவக் கோலம்.',
+      en: 'Chuzhi kolam: a line whose bends all turn the same way, like a wheel.',
+      ta: 'வளைவுகள் எல்லாம் சக்கரம் போல ஒரே திசையில் சுழலும்.',
     },
   },
   {
     id: 'thamarai-hridaya',
-    name: { en: 'Thamarai & Hridayakamalam', ta: 'தாமரை & இதயகமலம்' },
+    name: { en: 'Lotus', ta: 'தாமரை' },
     note: {
-      en: 'Sweeping double-embrace lotus arcs and radial star-knot mandalas.',
-      ta: 'இதய வடிவத் தாமரை இதழ்களும் ஆருத்ரா நட்சத்திரச் சுழலும் இணைந்த கோலம்.',
+      en: 'Thamarai kolam: petals that open round the middle, the seat of Lakshmi.',
+      ta: 'நடுவைச் சுற்றி விரியும் இதழ்கள். லட்சுமியின் இருக்கை.',
     },
   },
   {
     id: 'thiruvizha-vasal',
-    name: { en: 'Thiruvizha Vasal', ta: 'திருவிழா வாசல் கோலம்' },
+    name: { en: 'Festival doorway', ta: 'திருவிழா வாசல்' },
     note: {
-      en: 'Framed courtyard border enclosing festive corner knots and marigold accents.',
-      ta: 'வாசல் சதுரச் சட்டத்திற்குள் அமைந்த திருவிழா & பொங்கல் கோலம்.',
+      en: 'Vasal kolam: a frame for the whole doorway, with flowers, for Pongal and temple festivals.',
+      ta: 'வாசல் முழுவதும் அடைக்கும் சட்டம், பூக்களுடன். பொங்கலுக்கும் கோயில் திருவிழாக்களுக்கும்.',
     },
   },
   {
     id: 'oram-frieze',
-    name: { en: 'Oram & Thoranam Border', ta: 'ஓரம் & தோரணக் கோலம்' },
+    name: { en: 'Doorstep border', ta: 'ஓரம்' },
     note: {
-      en: 'Running threshold borders and hanging temple festoons with finished ends.',
-      ta: 'வாசற்படி மற்றும் சுவர் விளிம்புகளுக்கான முழுமையான ஓரக் கோலம்.',
+      en: 'Lines that run along a doorstep or the foot of a wall.',
+      ta: 'வாசற்படியிலும் சுவரோரத்திலும் ஓடும் கோடுகள்.',
     },
   },
 ];
@@ -146,50 +147,14 @@ const rot = (p: Point, angle: number): Point => {
   return { x: p.x * c - p.y * s, y: p.x * s + p.y * c };
 };
 
-/** 1. Oodu-Pulli / Idai-Pulli: staggered hexagonal triangular lattice with 6-fold floral loops. */
+/** 1. Oodu pulli: each row of dots in the gaps of the last, and a line that winds round them all. */
 export function makeOoduPulliKolam(seed: number, rings = 2): RichKolam {
-  const rand = seeded(seed);
   const r = Math.min(4, Math.max(2, rings));
-  const dots: Point[] = [];
-  const dy = Math.sqrt(3) / 2;
-  for (let row = -r; row <= r; row++) {
-    const count = 2 * r + 1 - Math.abs(row);
-    const startX = -((count - 1) / 2);
-    for (let i = 0; i < count; i++) {
-      dots.push({ x: startX + i, y: row * dy });
-    }
-  }
-  const petals = rand() > 0.45 ? 6 : 12;
-  const amp = 0.46 + rand() * 0.24;
-  const outer = sampleCurve((t) => {
-    const a = t * Math.PI * 2;
-    const rad = r * 0.94 + amp * Math.cos(petals * a) + 0.18 * Math.cos(6 * a);
-    return { x: rad * Math.cos(a), y: rad * Math.sin(a) };
-  }, 240);
-  const weave = sampleCurve((t) => {
-    const a = t * Math.PI * 2;
-    const rad = r * 0.62 + 0.42 * Math.sin(6 * a);
-    return { x: rad * Math.cos(a + Math.PI / 6), y: rad * Math.sin(a + Math.PI / 6) };
-  }, 180);
-  const core = sampleCurve((t) => {
-    const a = t * Math.PI * 2;
-    const rad = 0.52 + 0.16 * Math.cos(6 * a);
-    return { x: rad * Math.cos(a), y: rad * Math.sin(a) };
-  }, 96);
-  const strands = [outer, weave, core];
-  const kaavi = [
-    sampleCurve((t) => {
-      const a = t * Math.PI * 2;
-      const rad = r * 0.94 + amp * Math.cos(petals * a) + 0.18 * Math.cos(6 * a) + 0.24;
-      return { x: rad * Math.cos(a), y: rad * Math.sin(a) };
-    }, 240),
-  ];
-  const accents: Point[] = [{ x: 0, y: 0 }];
-  for (let i = 0; i < 6; i++) {
-    const a = (i * Math.PI) / 3;
-    accents.push({ x: Math.cos(a) * r * 0.78, y: Math.sin(a) * r * 0.78 });
-  }
-  const formula = `${2 * r + 1}-${2 * r}-${r + 1} ஊடு`;
+  const { dots, strands } = hexKolam(seed, r);
+  // Flowers lie in the six bays between the corners.
+  const accents = Array.from({ length: 6 }, (_, i) =>
+    rot({ x: 0, y: -(r * 0.866 + 0.92) }, (i * Math.PI) / 3),
+  );
   return {
     family: 'oodu-pulli-sikku',
     shape: 'flower',
@@ -198,10 +163,9 @@ export function makeOoduPulliKolam(seed: number, rings = 2): RichKolam {
     symmetry: 'mirror8',
     dots,
     strands,
-    kaavi,
     accents,
-    formula,
-    reach: reachOf([...strands, ...kaavi], dots),
+    formula: `${2 * r + 1}-${2 * r}-${r + 1}`,
+    reach: reachOf(strands, [...dots, ...accents.map((a) => ({ x: a.x * 0.95, y: a.y * 0.95 }))]),
     length: strands.reduce((s, x) => s + x.length, 0),
   };
 }
@@ -321,9 +285,9 @@ export function makePadiKolam(seed: number, rings = 3): RichKolam {
   const outer = measureStrand(buildStepped(0));
   const inner = measureStrand(buildStepped(-0.34));
   // Central auspicious lotus cross
+  const petals = rand() > 0.5 ? 8 : 4;
   const lotus = sampleCurve((t) => {
     const a = t * Math.PI * 2;
-    const petals = rand() > 0.5 ? 8 : 4;
     const rad = s * 0.42 + 0.32 * Math.abs(Math.cos((petals * a) / 2));
     return { x: rad * Math.cos(a), y: rad * Math.sin(a) };
   }, 144);
@@ -352,49 +316,16 @@ export function makePadiKolam(seed: number, rings = 3): RichKolam {
   };
 }
 
-/** 4. Chuzhi Kolam: 4-fold rotational pinwheel scrolls & calligraphic teardrop flourishes. */
-export function makeChuzhiKolam(seed: number, rings = 2): RichKolam {
-  const rand = seeded(seed);
+/** 4. Chuzhi: curls that all turn the same way round the middle, like a wheel. */
+export function makeChuzhiKolam(seed: number, rings = 3): RichKolam {
   const r = Math.min(4, Math.max(2, rings));
-  const dots: Point[] = [{ x: 0, y: 0 }];
-  for (let q = 0; q < 4; q++) {
-    const a = (q * Math.PI) / 2;
-    for (let k = 1; k <= r; k++) {
-      dots.push(rot({ x: k, y: 0 }, a));
-      if (k < r) dots.push(rot({ x: k, y: k * 0.65 }, a));
-    }
-  }
-  const twist = (rand() > 0.5 ? 1 : -1) * (0.45 + rand() * 0.25);
-  const scroll = sampleCurve((t) => {
-    const a = t * Math.PI * 2;
-    const lobe = Math.sin(4 * a);
-    const rad = r * 0.72 + r * 0.42 * Math.cos(4 * a) + 0.22 * Math.sin(8 * a);
-    const swirl = a + twist * lobe;
-    return { x: rad * Math.cos(swirl), y: rad * Math.sin(swirl) };
-  }, 240);
-  const counter = sampleCurve((t) => {
-    const a = t * Math.PI * 2;
-    const rad = r * 0.42 + 0.28 * Math.cos(4 * a + Math.PI / 4);
-    const swirl = a - twist * 0.5 * Math.sin(4 * a);
-    return { x: rad * Math.cos(swirl), y: rad * Math.sin(swirl) };
-  }, 144);
-  const strands = [scroll, counter];
-  const accents: Point[] = [
-    { x: 0, y: 0 },
-    ...Array.from({ length: 4 }, (_, q) => rot({ x: r * 0.85, y: 0 }, (q * Math.PI) / 2)),
-  ];
+  const kolam = makeKolam({ shape: 'diamond', rings: r, seed, symmetry: 'turn' });
+  const out = r * 0.5 + 0.95;
   return {
+    ...kolam,
     family: 'chuzhi-kolam',
-    shape: 'flower',
-    rings: r,
-    seed,
-    symmetry: 'turn',
-    dots,
-    strands,
-    accents,
-    formula: `4-சுழி · ${dots.length} புள்ளி`,
-    reach: reachOf(strands, dots),
-    length: strands.reduce((sum, x) => sum + x.length, 0),
+    accents: [0, 1, 2, 3].map((q) => rot({ x: out, y: out }, (q * Math.PI) / 2)),
+    formula: `${kolam.dots.length}`,
   };
 }
 
@@ -687,7 +618,7 @@ export function makeKolamByFamily(
   const rings = options.rings ?? 3;
   switch (family) {
     case 'oodu-pulli-sikku':
-      return makeOoduPulliKolam(seed, rings);
+      return makeOoduPulliKolam(seed, seed % 3 === 0 ? rings : 2);
     case 'koor-munai-kambi':
       return makeKoorMunaiKolam(seed, rings);
     case 'padi-kolam':
