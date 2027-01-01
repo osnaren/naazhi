@@ -1,226 +1,273 @@
 'use client';
 
 import {
-  OBSERVATORY_CITIES,
-  TAMIL_MONTHS,
   addDays,
   computeDailyPanchangam,
+  localDay,
+  NAKSHATRA_IDS,
+  siderealMoonLongitude,
+  siderealSunLongitude,
+  TAMIL_MONTHS,
+  THITHI_NAMES,
   type NakshatraId,
 } from '@naazhi/core';
 import { pick, type Locale } from '@naazhi/i18n';
-import { AdhishthanaRule, Segmented } from '@naazhi/ui';
+import { Button, Segmented } from '@naazhi/ui';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { dateWords } from '@/features/paper/words';
-import { Link } from '@/i18n/navigation';
+import { Waiting } from '@/components/shared/waiting';
+import { placeOf, useBirth, useNatal } from '@/features/birth/birth';
+import { BirthLeaf } from '@/features/birth/birth-leaf';
+import { cityById } from '@/features/paper/day';
+import { DaySlip } from '@/features/paper/day-slip';
+import { useNow } from '@/features/paper/use-now';
+import { awayWords } from '@/features/paper/words';
+import { savedCity } from '@/features/today/selection';
 import { useFeedback } from '@/lib/settings/use-feedback';
+import { useDaySearch } from './use-day-search';
 import '@/features/tools/workbenches.css';
 
-export interface StarChoice {
-  readonly id: NakshatraId;
-  readonly index: number;
-  readonly name: string;
+type Kind = 'star' | 'thithi';
+/** What comes round: a Tamil month, and the star and thithi that stood in it. */
+interface Mark {
+  readonly month: string;
+  readonly star: number;
+  readonly thithi: number;
 }
+interface Found {
+  readonly date: string;
+  readonly tamilDay: number;
+  /** The star or thithi had not begun at sunrise, and is over by the next one. */
+  readonly during: boolean;
+}
+const YEARS = 40;
 
-const THITHIS = [
-  { n: 0, en: 'Prathamai', ta: 'பிரதமை' },
-  { n: 1, en: 'Dwithiyai', ta: 'துவிதியை' },
-  { n: 2, en: 'Thrithiyai', ta: 'திருதியை' },
-  { n: 3, en: 'Chaturthi', ta: 'சதுர்த்தி' },
-  { n: 4, en: 'Panchami', ta: 'பஞ்சமி' },
-  { n: 5, en: 'Sashti', ta: 'சஷ்டி' },
-  { n: 6, en: 'Sapthami', ta: 'சப்தமி' },
-  { n: 7, en: 'Ashtami', ta: 'அஷ்டமி' },
-  { n: 8, en: 'Navami', ta: 'நவமி' },
-  { n: 9, en: 'Dasami', ta: 'தசமி' },
-  { n: 10, en: 'Ekadasi', ta: 'ஏகாதசி' },
-  { n: 11, en: 'Dwadasi', ta: 'துவாதசி' },
-  { n: 12, en: 'Trayodasi', ta: 'திரயோதசி' },
-  { n: 13, en: 'Chaturdasi', ta: 'சதுர்தசி' },
-  { n: 14, en: 'Pournami / Amavasai', ta: 'பௌர்ணமி / அமாவாசை' },
-] as const;
+const thithiAt = (at: Date) =>
+  Math.floor(((((siderealMoonLongitude(at) - siderealSunLongitude(at)) % 360) + 360) % 360) / 12);
 
-/**
- * Household Star Birthday (Janma Nakshatram) & Annual Remembrance Thithi Finder.
- * Scans the target Tamil solar month (~35-day window) locally in milliseconds.
- */
+/** When a birth star, or the thithi of a day, comes round again in its own Tamil month. */
 export function StarDatesFinder({
   locale,
-  stars,
+  starNames,
 }: {
   locale: Locale;
-  stars: readonly StarChoice[];
+  starNames: Readonly<Record<NakshatraId, string>>;
 }) {
   const t = useTranslations('starDatesPage');
   const feedback = useFeedback();
+  const now = useNow();
+  const { birth } = useBirth();
+  const natal = useNatal(birth);
+  const [kind, setKind] = useState<Kind>('star');
+  const [byHand, setByHand] = useState<Mark | null>(null);
 
-  const [kind, setKind] = useState<'star' | 'thithi'>('star');
-  const [monthId, setMonthId] = useState<string>('aavani');
-  const [starIndex, setStarIndex] = useState<number>(3); // Rohini
-  const [paksham, setPaksham] = useState<'waxing' | 'waning'>('waxing');
-  const [thithiOffset, setThithiOffset] = useState<number>(10); // Ekadasi
-  const [year, setYear] = useState<number>(2027);
-  const [cityId, setCityId] = useState<string>('chennai');
+  const fromLeaf = useMemo((): Mark | null => {
+    if (!birth || !natal) return null;
+    const place = placeOf(birth.placeId);
+    return {
+      month: computeDailyPanchangam(birth.day, place.coords, undefined, place.timeZone).tamilMonth
+        .id,
+      star: NAKSHATRA_IDS.indexOf(natal.chart.planets.find((p) => p.graha === 'chandran')!.star),
+      thithi: thithiAt(natal.instant),
+    };
+  }, [birth, natal]);
+  const mark = byHand ?? fromLeaf;
+  const ready = mark !== null;
+  // The day is kept where the family lives now, so the town is the one the calendar is set to.
+  const city = ready ? savedCity() : cityById('chennai');
+  const today = ready ? localDay(new Date(now), city.timeZone) : '';
 
-  const city = OBSERVATORY_CITIES.find((c) => c.id === cityId) ?? OBSERVATORY_CITIES[0]!;
+  const born = byHand ? '' : birth?.day;
+  const size = kind === 'star' ? 27 : 30;
+  const target = mark ? (kind === 'star' ? mark.star : mark.thithi) : 0;
 
-  const results = useMemo(() => {
-    // Approximate start Gregorian month for each Tamil solar month (Chithirai≈Apr..Panguni≈Mar)
-    const monthIdx = TAMIL_MONTHS.findIndex((m) => m.id === monthId);
-    const approxGregMonth = ((monthIdx + 3) % 12) + 1;
-    const scanStart = `${year}-${String(approxGregMonth).padStart(2, '0')}-01`;
-    const targetThithi = paksham === 'waxing' ? thithiOffset : 15 + thithiOffset;
-    const found: {
-      date: string;
-      tamilDay: number;
-      tamilMonth: string;
-      star: string;
-      thithi: string;
-    }[] = [];
-
-    for (let i = -10; i <= 50; i++) {
-      const civilDate = addDays(scanStart, i);
-      if (!civilDate.startsWith(String(year))) continue;
-      const r = computeDailyPanchangam(civilDate, city.coords, undefined, city.timeZone);
-      if (r.tamilMonth.id !== monthId) continue;
-      const matched =
-        kind === 'star' ? r.nakshatram.index === starIndex : r.thithi.index === targetThithi;
-      if (matched) {
-        found.push({
-          date: civilDate,
-          tamilDay: r.tamilDay,
-          tamilMonth: pick(r.tamilMonth.name, locale),
-          star: pick(r.nakshatram.name, locale),
-          thithi: pick(r.thithi.name, locale),
-        });
+  const { found, looking, over, more } = useDaySearch<Found>(
+    mark ? `${kind}${mark.month}${target}${today}${city.id}${born}` : '',
+    function* () {
+      // A Tamil month begins in the middle of an English one and can run into the next year.
+      const at = TAMIL_MONTHS.findIndex((m) => m.id === mark!.month);
+      const begins = ((at + 3) % 12) + 1;
+      const first = Number(today.slice(0, 4)) - 1;
+      for (let y = first; y < first + YEARS; y++) {
+        const start = `${y}-${String(begins).padStart(2, '0')}-11`;
+        for (let i = 0; i < 38; i++) {
+          const date = addDays(start, i);
+          // The day of the birth itself is not its anniversary.
+          if (date >= today && date !== born) yield date;
+        }
       }
-    }
-    return found;
-  }, [city.coords, city.timeZone, kind, locale, monthId, paksham, starIndex, thithiOffset, year]);
+    },
+    (date) => {
+      const read = (d: string) => {
+        const r = computeDailyPanchangam(d, city.coords, undefined, city.timeZone);
+        return { r, i: kind === 'star' ? r.nakshatram.index : r.thithi.index };
+      };
+      const { r, i } = read(date);
+      if (r.tamilMonth.id !== mark!.month) return null;
+      if (i === target) return { date, tamilDay: r.tamilDay, during: false };
+      // A short one can begin and end between two sunrises: it belongs to the day it ran in.
+      const skipped = (i + 1) % size === target && read(addDays(date, 1)).i === (i + 2) % size;
+      return skipped ? { date, tamilDay: r.tamilDay, during: true } : null;
+    },
+  );
+
+  if (!mark)
+    return (
+      <div className="tb" aria-busy>
+        <BirthLeaf />
+        <div className="min-h-[70svh]" />
+      </div>
+    );
+
+  const monthName = pick(TAMIL_MONTHS.find((m) => m.id === mark.month)!.name, locale);
+  const thithiWords = (i: number) =>
+    t('thithiWords', {
+      paksham: t(i < 15 ? 'waxing' : 'waning'),
+      thithi: pick(THITHI_NAMES[i]!, locale),
+    });
+  const note = (f: Found) => (
+    <>
+      {t('tamilDate', { month: monthName, day: f.tamilDay })}
+      {f.during && ` · ${t('during')}`}
+    </>
+  );
+  const [next, ...later] = found;
 
   return (
-    <div className="space-y-12">
-      <section className="wb-panel nz-panel">
-        <Segmented<'star' | 'thithi'>
-          label={t('kind')}
-          value={kind}
-          onChange={(v) => {
-            feedback.play('toggle');
-            setKind(v);
-          }}
-          options={[
-            { value: 'star', label: t('byStar') },
-            { value: 'thithi', label: t('byThithi') },
-          ]}
-        />
+    <div className="tb">
+      <div className="tb-hero">
+        <div className="tb-who space-y-5">
+          <BirthLeaf onWritten={() => setByHand(null)} />
+          <Segmented<Kind>
+            label={t('kind')}
+            value={kind}
+            options={[
+              { value: 'star', label: t('byStar') },
+              { value: 'thithi', label: t('byThithi') },
+            ]}
+            onChange={(v) => {
+              feedback.play('toggle');
+              setKind(v);
+            }}
+          />
+        </div>
 
-        <div className="wb-grid">
-          <label className="wb-field">
-            <span>{t('tamilMonth')}</span>
-            <select value={monthId} onChange={(e) => setMonthId(e.target.value)}>
-              {TAMIL_MONTHS.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {pick(m.name, locale)}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          {kind === 'star' ? (
-            <label className="wb-field">
-              <span>{t('star')}</span>
-              <select value={starIndex} onChange={(e) => setStarIndex(Number(e.target.value))}>
-                {stars.map((s) => (
-                  <option key={s.id} value={s.index}>
-                    {s.index + 1}. {s.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+        <section className="tb-drawn sd-next" aria-live="polite">
+          <div>
+            <h2 className="tb-h">{t(kind === 'star' ? 'nextStar' : 'nextThithi')}</h2>
+            <p className="tb-note">
+              {t('what', {
+                month: monthName,
+                what:
+                  kind === 'star' ? starNames[NAKSHATRA_IDS[mark.star]!] : thithiWords(mark.thithi),
+              })}
+            </p>
+          </div>
+          {next ? (
+            <ul className="ds-slips !grid-cols-1" key={next.date + kind}>
+              <li>
+                <DaySlip
+                  big
+                  date={next.date}
+                  city={city.id}
+                  locale={locale}
+                  note={
+                    <>
+                      {note(next)}
+                      <br />
+                      {awayWords(next.date, today, locale)}
+                    </>
+                  }
+                />
+              </li>
+            </ul>
           ) : (
-            <>
-              <label className="wb-field">
-                <span>{t('paksham')}</span>
+            <Waiting label={t('looking')} />
+          )}
+        </section>
+
+        <details className="tb-fold">
+          <summary>{t(kind === 'star' ? 'byHand' : 'byHandThithi')}</summary>
+          <div>
+            <div className="tb-form">
+              <label className="tb-field">
+                <span>{t('month')}</span>
                 <select
-                  value={paksham}
-                  onChange={(e) => setPaksham(e.target.value as 'waxing' | 'waning')}
+                  value={mark.month}
+                  onChange={(e) => setByHand({ ...mark, month: e.target.value })}
                 >
-                  <option value="waxing">{t('waxing')}</option>
-                  <option value="waning">{t('waning')}</option>
-                </select>
-              </label>
-              <label className="wb-field">
-                <span>{t('thithi')}</span>
-                <select
-                  value={thithiOffset}
-                  onChange={(e) => setThithiOffset(Number(e.target.value))}
-                >
-                  {THITHIS.map((th) => (
-                    <option key={th.n} value={th.n}>
-                      {pick(th, locale)}
+                  {TAMIL_MONTHS.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {pick(m.name, locale)}
                     </option>
                   ))}
                 </select>
               </label>
-            </>
-          )}
+              {kind === 'star' ? (
+                <label className="tb-field">
+                  <span>{t('star')}</span>
+                  <select
+                    value={mark.star}
+                    onChange={(e) => setByHand({ ...mark, star: Number(e.target.value) })}
+                  >
+                    {NAKSHATRA_IDS.map((id, i) => (
+                      <option key={id} value={i}>
+                        {starNames[id]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : (
+                <label className="tb-field">
+                  <span>{t('thithi')}</span>
+                  <select
+                    value={mark.thithi}
+                    onChange={(e) => setByHand({ ...mark, thithi: Number(e.target.value) })}
+                  >
+                    {THITHI_NAMES.map((_, i) => (
+                      <option key={i} value={i}>
+                        {thithiWords(i)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
+            {byHand && (
+              <Button
+                variant="outline"
+                className="justify-self-start"
+                onClick={() => setByHand(null)}
+              >
+                {t('fromLeaf')}
+              </Button>
+            )}
+          </div>
+        </details>
+      </div>
 
-          <label className="wb-field">
-            <span>{t('year')}</span>
-            <input
-              type="number"
-              min={1950}
-              max={2060}
-              value={year}
-              onChange={(e) => setYear(Number(e.target.value) || 2027)}
-            />
-          </label>
-
-          <label className="wb-field">
-            <span>{t('city')}</span>
-            <select value={cityId} onChange={(e) => setCityId(e.target.value)}>
-              {OBSERVATORY_CITIES.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {pick(c.name, locale)}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-      </section>
-
-      <section className="space-y-5">
-        <AdhishthanaRule label={t('matches', { count: results.length, year })} />
-        {results.length === 0 ? (
-          <p className="nz-panel p-6 text-ink-soft">{t('none', { year })}</p>
-        ) : (
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {results.map((r) => (
-              <li key={r.date} className="nz-panel flex flex-col justify-between gap-3 p-6">
-                <div>
-                  <h3 className="font-display text-2xl text-ink">
-                    {dateWords(r.date, locale, {
-                      weekday: 'long',
-                      day: 'numeric',
-                      month: 'long',
-                      year: 'numeric',
-                    })}
-                  </h3>
-                  <p className="mt-1 font-semibold text-gold-bright">
-                    {r.tamilMonth} {r.tamilDay} · {r.star} · {r.thithi}
-                  </p>
-                </div>
-                <Link
-                  href={{ pathname: '/', query: { date: r.date, city: city.id } }}
-                  className="inline-flex min-h-10 items-center text-sm font-semibold text-ink underline underline-offset-4"
-                >
-                  {t('openSheet')} →
-                </Link>
+      {later.length > 0 && (
+        <section className="space-y-4">
+          <h2 className="tb-h">{t('later')}</h2>
+          <ul className="ds-slips">
+            {later.map((f) => (
+              <li key={f.date}>
+                <DaySlip date={f.date} city={city.id} locale={locale} note={note(f)} />
               </li>
             ))}
           </ul>
-        )}
-      </section>
+          <p className="tb-note">{t('twice')}</p>
+          {looking ? (
+            <Waiting label={t('looking')} />
+          ) : (
+            !over && (
+              <Button variant="outline" onClick={more}>
+                {t('more')}
+              </Button>
+            )
+          )}
+        </section>
+      )}
     </div>
   );
 }

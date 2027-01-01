@@ -1,137 +1,123 @@
 'use client';
 
-import { tamilNamingLetters, type NakshatraId, type Pada } from '@naazhi/core';
-import type { Locale } from '@naazhi/i18n';
-import { AdhishthanaRule, Button, Segmented } from '@naazhi/ui';
+import { NAKSHATRA_IDS, tamilNamingLetters, type NakshatraId, type Pada } from '@naazhi/core';
+import { Button } from '@naazhi/ui';
 import { ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useBirth, useNatal } from '@/features/birth/birth';
+import { BirthLeaf } from '@/features/birth/birth-leaf';
 import { queueName } from '@/features/numerology/handoff';
 import { useRouter } from '@/i18n/navigation';
 import { useFeedback } from '@/lib/settings/use-feedback';
 import '@/features/tools/workbenches.css';
+import './naming.css';
 
-export interface NamingStar {
-  readonly id: NakshatraId;
-  readonly name: string;
-}
+const QUARTERS: readonly Pada[] = [1, 2, 3, 4];
 
-/** 108 Nakshatra Padam Tamil naming syllables with seamless handoff to Name Numerology. */
-export function NamingWorkbench({ stars }: { locale: Locale; stars: readonly NamingStar[] }) {
+/** The letter a child's name begins with, written large on the floor in rice flour. */
+export function NamingWorkbench({
+  starNames,
+}: {
+  starNames: Readonly<Record<NakshatraId, string>>;
+}) {
   const t = useTranslations('namingPage');
   const router = useRouter();
   const feedback = useFeedback();
+  const { birth } = useBirth();
+  const natal = useNatal(birth);
+  const [picked, setPicked] = useState<NakshatraId | null>(null);
+  const [name, setName] = useState('');
+  const field = useRef<HTMLInputElement>(null);
 
-  const [star, setStar] = useState<NakshatraId>('rohini');
-  const [pada, setPada] = useState<Pada>(1);
-
-  const selectedStar = stars.find((s) => s.id === star) ?? stars[0]!;
-  const reading = useMemo(() => tamilNamingLetters(star, pada), [pada, star]);
-  const allFour = useMemo(
-    () => ([1, 2, 3, 4] as const).map((p) => tamilNamingLetters(star, p)),
-    [star],
-  );
-
-  const openInNumerology = (syllable: string) => {
-    feedback.play('reveal');
-    queueName(syllable);
-    router.push('/numerology');
-  };
+  const moon = natal?.chart.planets.find((p) => p.graha === 'chandran');
+  const star = picked ?? moon?.star;
+  if (!star)
+    return (
+      <div className="tb" aria-busy>
+        <BirthLeaf />
+        <div className="min-h-[70svh]" />
+      </div>
+    );
+  const mine = moon && star === moon.star ? moon.pada : null;
 
   return (
-    <div className="space-y-12">
-      <section className="wb-panel nz-panel">
-        <div className="wb-grid">
-          <label className="wb-field">
-            <span>{t('star')}</span>
+    <div className="tb">
+      <div className="nm">
+        <div className="space-y-6">
+          <BirthLeaf onWritten={() => setPicked(null)} />
+          <label className="tb-field max-w-md">
+            <span>{t('starLabel')}</span>
             <select
               value={star}
               onChange={(e) => {
                 feedback.play('tick');
-                setStar(e.target.value as NakshatraId);
+                setPicked(e.target.value as NakshatraId);
               }}
             >
-              {stars.map((s, idx) => (
-                <option key={s.id} value={s.id}>
-                  {idx + 1}. {s.name}
+              {NAKSHATRA_IDS.map((id) => (
+                <option key={id} value={id}>
+                  {starNames[id]}
                 </option>
               ))}
             </select>
           </label>
-
-          <div className="wb-field">
-            <span>{t('pada')}</span>
-            <Segmented<string>
-              label={t('pada')}
-              value={String(pada)}
-              onChange={(v) => {
-                feedback.play('toggle');
-                setPada(Number(v) as Pada);
-              }}
-              options={[1, 2, 3, 4].map((p) => ({ value: String(p), label: `${t('pada')} ${p}` }))}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Featured Selected Quarter */}
-      <section className="nz-panel flex flex-wrap items-center justify-between gap-6 p-6 sm:p-8">
-        <div className="space-y-2">
-          <p className="text-sm font-semibold text-muted">
-            {selectedStar.name} · {t('pada')} {pada}
-          </p>
-          <div className="flex flex-wrap items-baseline gap-5">
-            {reading.options.map((opt) => (
-              <span key={opt.id} lang="ta" className="wb-syllable">
-                {opt.letters}
-              </span>
-            ))}
-          </div>
-          <p className="text-sm text-ink-soft">
-            {reading.sameSpelling ? t('sameSpelling') : t('diffSpelling')}
-          </p>
         </div>
 
-        <Button
-          type="button"
-          variant="primary"
-          onClick={() => openInNumerology(reading.options[0]!.letters)}
-        >
-          {t('tryNumerology', { syllable: reading.options[0]!.letters })}
-          <ArrowRight className="size-4" aria-hidden />
-        </Button>
-      </section>
-
-      {/* All 4 Quarters Grid */}
-      <section className="space-y-5">
-        <AdhishthanaRule label={t('allQuarters', { star: selectedStar.name })} />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {allFour.map((q) => (
-            <button
-              key={q.pada}
-              type="button"
-              className="nz-panel flex flex-col items-start gap-2 p-5 text-left"
-              style={q.pada === pada ? { boxShadow: 'inset 0 0 0 2px var(--nz-gold)' } : undefined}
-              onClick={() => {
-                feedback.play('tick');
-                setPada(q.pada);
-              }}
-            >
-              <span className="text-xs font-semibold text-muted">
-                {t('pada')} {q.pada}
-              </span>
-              <span lang="ta" className="font-display text-4xl text-gold-bright">
-                {q.options[0]!.letters}
-              </span>
-              {!q.sameSpelling && (
-                <span lang="ta" className="text-sm text-ink-soft">
-                  / {q.options[1]!.letters}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-      </section>
+        <section className="nm-letters">
+          <h2 className="tb-h">{t('four', { star: starNames[star] })}</h2>
+          <p className="tb-note">{t('tap')}</p>
+          <ul key={star}>
+            {QUARTERS.map((pada) => {
+              const { options, sameSpelling } = tamilNamingLetters(star, pada);
+              const letters = options[0]!.letters;
+              return (
+                <li key={pada} data-mine={pada === mine || undefined}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      feedback.play('reveal');
+                      setName(letters);
+                      field.current?.focus();
+                      field.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                    }}
+                  >
+                    <b lang="ta">{letters}</b>
+                    <span>{t('padam', { n: pada })}</span>
+                    {pada === mine && <em>{t('mine')}</em>}
+                    {!sameSpelling && <small>{t('also', { letters: options[1]!.letters })}</small>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <form
+            className="nm-name"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!name.trim()) return field.current?.focus();
+              queueName(name.trim());
+              router.push('/numerology');
+            }}
+          >
+            <label className="tb-field">
+              <span>{t('nameLabel')}</span>
+              <input
+                ref={field}
+                value={name}
+                maxLength={60}
+                autoComplete="off"
+                enterKeyHint="go"
+                onChange={(e) => setName(e.target.value)}
+              />
+            </label>
+            <Button type="submit" icon={<ArrowRight className="size-5" aria-hidden />}>
+              {t('check')}
+            </Button>
+          </form>
+          <p className="tb-note">{t('source')}</p>
+        </section>
+      </div>
     </div>
   );
 }

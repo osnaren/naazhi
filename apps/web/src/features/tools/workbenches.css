@@ -1,93 +1,409 @@
-/* Shared tactile styling for Naazhi's practitioner workbenches (/jathagam, /porutham, /muhurtham, /naming, /calendar/star-dates) */
-.wb-panel {
+/*
+ * What the tools share. They stand on the red floor: answers are set large straight on it, charts
+ * are drawn on palm leaf, and lists are ledgers ruled with a line of rice flour. Nothing is boxed.
+ */
+.tb {
   display: grid;
-  gap: 18px;
-  padding: clamp(18px, 3vw, 28px);
+  gap: 34px;
+  padding-bottom: 16px;
 }
-.wb-grid {
+.tb > * {
+  min-width: 0;
+}
+.tb-h {
+  font-size: clamp(1.55rem, 5.4vw, 2.1rem);
+  font-stretch: 78%;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.tb-note {
+  max-width: 44rem;
+  margin-top: 6px;
+  color: var(--nz-ink-soft);
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+.tb-more {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 8px;
+  color: var(--nz-gold-bright);
+  font-size: 1.1rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 50%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.tb-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* Three answers side by side, in the largest letters on the page. */
+.tb-says {
   display: grid;
-  gap: 14px 18px;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 4px 14px;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
 }
-.wb-field {
+.tb-says > div {
+  min-width: min-content;
+}
+.tb-says dt {
+  color: var(--nz-muted);
+  font-size: 1.02rem;
+  font-weight: 550;
+}
+.tb-says dd {
+  font-size: clamp(1.3rem, 6.3vw, 2.7rem);
+  font-stretch: 76%;
+  overflow-wrap: normal;
+  font-weight: 700;
+  line-height: 1.16;
+}
+.tb-says dd small {
+  display: block;
+  color: var(--nz-ink-soft);
+  font-size: 1.02rem;
+  font-stretch: 90%;
+  font-weight: 500;
+}
+.tb-says a {
+  text-decoration: underline;
+  text-decoration-color: var(--nz-line-strong);
+  text-decoration-skip-ink: none;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 7px;
+}
+
+/* A ledger: one thing to a row, ruled in flour. It stacks itself where there is no room. */
+.tb-ledger {
+  border-top: 1.5px solid var(--nz-line-strong);
+  margin-top: 12px;
+}
+.tb-ledger > li {
   display: grid;
-  gap: 6px;
-  font-size: 0.94rem;
-  font-weight: 600;
+  min-height: 64px;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--nz-line);
+  gap: 2px 14px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
 }
-.wb-field :is(input, select) {
-  min-height: 44px;
-  padding: 6px 10px;
-  border: 1.5px solid var(--nz-line-strong);
-  border-radius: 4px;
-  background: var(--nz-bg-deep);
-  color: var(--nz-ink);
-  font-size: 1rem;
-  font-variant-numeric: tabular-nums;
+.tb-ledger img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
 }
-.wb-field option {
-  background: #24100a;
-  color: #fff3dc;
+.tb-ledger b {
+  display: block;
+  font-size: 1.24rem;
+  font-stretch: 84%;
+  font-weight: 700;
+  line-height: 1.25;
 }
-.wb-two {
+.tb-ledger small {
+  display: block;
+  color: var(--nz-ink-soft);
+  font-size: 1.02rem;
+  line-height: 1.35;
+}
+.tb-ledger .tb-end {
+  font-variant-numeric: lining-nums tabular-nums;
+  text-align: right;
+}
+
+/*
+ * The top of a tool that draws a chart. On a phone: whose birth, the answers, the chart, what a
+ * house says. On a wide screen the chart rises beside the title, and everything is on one screen.
+ */
+.tb-hero {
   display: grid;
-  align-items: start;
-  gap: 28px;
-  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
 }
-@media (min-width: 900px) {
-  .wb-two {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+.tb-hero > * {
+  min-width: 0;
+}
+.tb-drawn {
+  display: grid;
+  gap: 14px;
+}
+.tb-drawn > fieldset {
+  justify-self: start;
+}
+.tb-suzhi {
+  font-size: clamp(1.1rem, 5cqi, 1.6rem);
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+}
+.tb-drawn .nz-chart-middle b {
+  font-size: clamp(1.5rem, 8cqi, 2.6rem);
+}
+/* Each graha comes to rest in its house, going round the chart. */
+.tb-drawn .nz-chart-in {
+  animation: tb-rest 520ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+@keyframes tb-rest {
+  from {
+    opacity: 0;
+    transform: translateY(-0.6em) scale(1.25);
   }
 }
-.wb-table-wrap {
-  overflow-x: auto;
-  border-radius: 4px;
-  background: var(--nz-surface);
-  box-shadow: inset 0 0 0 1px var(--nz-line);
+.tb-drawn .nz-chart > :nth-child(3n + 1) .nz-chart-in {
+  animation-delay: 120ms;
 }
-.wb-table {
+.tb-drawn .nz-chart > :nth-child(3n + 2) .nz-chart-in {
+  animation-delay: 230ms;
+}
+.tb-drawn .nz-chart > :nth-child(3n) .nz-chart-in {
+  animation-delay: 340ms;
+}
+.tb-strong {
+  margin-top: 4px;
+  font-size: 1.3rem;
+  font-stretch: 86%;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.tb-read {
+  min-height: 9.5rem;
+}
+.tb-read h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  font-size: clamp(1.5rem, 5.4vw, 2.1rem);
+  font-stretch: 78%;
+  font-weight: 700;
+  gap: 0 12px;
+  line-height: 1.22;
+}
+.tb-read :is(h2, li) small {
+  color: var(--nz-ink-soft);
+  font-size: 1.1rem;
+  font-stretch: 90%;
+  font-weight: 500;
+}
+.tb-read p {
+  margin-top: 4px;
+  color: var(--nz-ink-soft);
+  font-size: 1.08rem;
+  line-height: 1.5;
+}
+.tb-read ul {
+  margin-top: 6px;
+}
+.tb-read li {
+  display: flex;
+  align-items: baseline;
+  font-size: 1.2rem;
+  font-weight: 600;
+  gap: 10px;
+  line-height: 1.6;
+}
+.tb-read li i {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.22);
+}
+@media (min-width: 900px) {
+  .tb {
+    gap: 52px;
+  }
+  .tb-hero {
+    align-items: start;
+    gap: 30px clamp(36px, 5vw, 84px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(50%, 640px));
+    grid-template-rows: auto auto auto 1fr;
+  }
+  .tb-hero > * {
+    grid-column: 1;
+  }
+  .tb-hero > .tb-drawn {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    margin-top: calc(-1 * var(--tb-rise, 168px));
+  }
+  /* The chart stands where today's kolam would be. */
+  main:has(.tb-hero) .nz-opening .nz-mark-floor {
+    display: none;
+  }
+  main:has(.tb-hero) .nz-opening-in > :is(h1, p) {
+    max-width: min(46%, 34rem);
+  }
+  .tb-split {
+    display: grid;
+    align-items: start;
+    gap: 40px clamp(36px, 5vw, 76px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .tb-split > * {
+    min-width: 0;
+  }
+  .tb-says {
+    justify-content: start;
+    gap: 4px clamp(28px, 4vw, 56px);
+  }
+}
+
+/* Fields that are not on a leaf: a slot pressed into the floor. */
+.tb-field {
+  display: grid;
+  gap: 5px;
+  font-weight: 600;
+}
+.tb-field > span {
+  color: var(--nz-ink-soft);
+  font-size: 1.02rem;
+}
+.tb-field :is(select, input) {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 0.95rem;
+  min-height: 52px;
+  padding: 4px 34px 2px 12px;
+  border: 0;
+  border-radius: 4px;
+  appearance: none;
+  background:
+    linear-gradient(45deg, transparent 50%, currentColor 50%) right 18px center / 7px 7px no-repeat,
+    linear-gradient(-45deg, transparent 50%, currentColor 50%) right 11px center / 7px 7px no-repeat,
+    color-mix(in oklab, var(--nz-bg-deep) 88%, transparent);
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.34);
+  color: var(--nz-ink);
+  font-size: 1.2rem;
+  font-stretch: 86%;
   font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 650;
 }
-.wb-table :is(th, td) {
-  padding: 10px 12px;
-  border-top: 1px solid var(--nz-line);
-  text-align: left;
-  white-space: nowrap;
+.tb-field input {
+  padding-right: 12px;
+  background: color-mix(in oklab, var(--nz-bg-deep) 88%, transparent);
 }
-.wb-table thead th {
-  border-top: 0;
-  color: var(--nz-muted);
-  font-size: 0.86rem;
+.tb-field :is(select, input):focus {
+  outline: 3px solid var(--nz-gold);
 }
-.wb-badge {
+.tb-field option {
+  background: var(--nz-bg-deep);
+  color: var(--nz-ink);
+}
+/* Questions that most people never need, folded away but never hidden. */
+.tb-fold > summary {
   display: inline-flex;
+  min-height: 48px;
   align-items: center;
-  padding: 3px 9px;
-  border-radius: 3px;
-  font-size: 0.82rem;
+  cursor: pointer;
+  font-size: 1.08rem;
+  font-weight: 600;
+  gap: 10px;
+  list-style: none;
+  text-decoration: underline;
+  text-decoration-color: var(--nz-line-strong);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.tb-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.tb-fold > summary::after {
+  width: 9px;
+  height: 9px;
+  border: solid currentColor;
+  border-width: 0 2.5px 2.5px 0;
+  margin-top: -5px;
+  content: '';
+  transform: rotate(45deg);
+  transition: transform 180ms;
+}
+.tb-fold[open] > summary::after {
+  margin-top: 5px;
+  transform: rotate(-135deg);
+}
+.tb-fold > div {
+  display: grid;
+  gap: 20px;
+  padding: 12px 0 6px;
+}
+/* The answer comes up as if flour were being drawn: quickly, and only once. */
+.tb-in {
+  animation: tb-in 460ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+@keyframes tb-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+html[data-motion='reduced'] :is(.tb-in, .tb-drawn .nz-chart-in) {
+  animation: none;
+}
+html[data-letters] {
+  .tb-says {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .tb-ledger > li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .tb-ledger .tb-end {
+    grid-column: 2;
+    text-align: left;
+  }
+}
+@media print {
+  .tb-fold,
+  .tb-acts {
+    display: none;
+  }
+}
+/* A few questions in a row: under each other on a phone, side by side where there is room. */
+.tb-form {
+  display: grid;
+  align-items: end;
+  gap: 16px 20px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+}
+/* The main question on a line of its own on a phone, and the two after it share one. */
+@media (max-width: 639px) {
+  html:not([data-letters]) .tb-form[data-pairs] {
+    gap: 14px 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tb-form[data-pairs] > :is(:first-child, [role='switch']) {
+    grid-column: 1 / -1;
+  }
+}
+.tb-form > [role='switch'] {
+  min-height: 52px;
+}
+/* A word of care on a coloured slip. */
+.ds-slip-in .tb-mind {
+  margin-top: 4px;
   font-weight: 700;
 }
-.wb-badge[data-tone='meets'] {
-  background: color-mix(in oklab, var(--nz-patina) 24%, transparent);
-  color: var(--nz-patina);
-}
-.wb-badge[data-tone='does-not-meet'] {
-  background: color-mix(in oklab, var(--nz-kungumam) 22%, transparent);
-  color: var(--nz-kungumam);
-}
-.wb-badge[data-tone='mixed'],
-.wb-badge[data-tone='review'] {
-  background: color-mix(in oklab, var(--nz-gold) 22%, transparent);
-  color: var(--nz-gold-bright);
-}
-.wb-syllable {
-  font-size: clamp(2.8rem, 8vw, 4.4rem);
-  font-stretch: 82%;
-  font-weight: 800;
+.lg-rising {
+  font-size: clamp(2.7rem, 13vw, 4.6rem);
+  font-stretch: 76%;
+  font-weight: 700;
   line-height: 1.1;
-  color: var(--nz-gold-bright);
+}
+.lg-chart .nz-chart .nz-chart-in small {
+  font-size: clamp(1.3rem, 7.4cqi, 2.3rem);
+  font-variant-numeric: lining-nums;
+}
+.lg-chart .nz-chart-middle b {
+  font-size: clamp(1.3rem, 6.6cqi, 2.1rem);
+}
+/* Between the paragraphs of a lesson nothing rises beside a title, and the column is narrow. */
+.tb[data-lesson] {
+  padding-bottom: 0;
+}
+@media (min-width: 900px) {
+  .tb[data-lesson] .tb-hero > .tb-drawn {
+    margin-top: 0;
+  }
 }

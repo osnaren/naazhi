@@ -1,91 +1,36 @@
 'use client';
 
 import {
-  OBSERVATORY_CITIES,
-  VIMSHOTTARI_DASA,
   dasaBalanceAtBirth,
   datedVimshottari,
   datedVimshottariFromBalance,
-  natalChartAtLocalTime,
-  type FixedDasaYear,
+  VIMSHOTTARI_DASA,
   type GrahaId,
   type NakshatraId,
 } from '@naazhi/core';
-import { pick, type Locale } from '@naazhi/i18n';
-import { AdhishthanaRule, Button, GRAHA_WORLDS, Segmented } from '@naazhi/ui';
+import type { Locale } from '@naazhi/i18n';
+import { Button, Segmented } from '@naazhi/ui';
 import { Copy, Printer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { showToast } from '@/components/ui/olai-toast';
+import { useBirth, useNatal } from '@/features/birth/birth';
+import { BirthLeaf } from '@/features/birth/birth-leaf';
 import { useNow } from '@/features/paper/use-now';
+import { dateWords } from '@/features/paper/words';
 import { Link } from '@/i18n/navigation';
 import type { GrahaCard } from '@/lib/content/graha-cards';
-import { useSettings } from '@/lib/settings/store';
+import { useSettings, type DasaYearPreference } from '@/lib/settings/store';
 import { useFeedback } from '@/lib/settings/use-feedback';
+import { Life } from './life';
+import { DASA_YEARS, relationBetween, runningAt } from './periods';
+import '@/features/tools/workbenches.css';
 import './dasa.css';
 
-type Mode = 'birth' | 'balance' | 'explore';
-type YearRuleId = 'solar' | 'gregorian' | 'savana';
+type From = 'leaf' | 'balance' | 'star';
+const DEGREES_IN_STAR = 40 / 3;
 
-const YEAR_RULES: Record<YearRuleId, FixedDasaYear> = {
-  solar: { id: 'solar-365.25', days: 365.25 },
-  gregorian: { id: 'gregorian-365.2425', days: 365.2425 },
-  savana: { id: 'savana-360', days: 360 },
-};
-
-const FRIENDS: Record<GrahaId, { friends: readonly GrahaId[]; enemies: readonly GrahaId[] }> = {
-  suriyan: { friends: ['chandran', 'sevvai', 'guru'], enemies: ['sukran', 'sani'] },
-  chandran: { friends: ['suriyan', 'budhan'], enemies: [] },
-  sevvai: { friends: ['suriyan', 'chandran', 'guru'], enemies: ['budhan'] },
-  budhan: { friends: ['suriyan', 'sukran'], enemies: ['chandran'] },
-  guru: { friends: ['suriyan', 'chandran', 'sevvai'], enemies: ['budhan', 'sukran'] },
-  sukran: { friends: ['budhan', 'sani'], enemies: ['suriyan', 'chandran'] },
-  sani: { friends: ['budhan', 'sukran'], enemies: ['suriyan', 'chandran', 'sevvai'] },
-  rahu: { friends: ['sukran', 'sani', 'budhan'], enemies: ['suriyan', 'chandran'] },
-  kethu: { friends: ['sevvai', 'guru', 'sukran'], enemies: ['suriyan', 'chandran'] },
-};
-
-function relationBetween(a: GrahaId, b: GrahaId): 'same' | 'friend' | 'enemy' | 'neutral' {
-  if (a === b) return 'same';
-  const row = FRIENDS[a];
-  if (row.friends.includes(b)) return 'friend';
-  if (row.enemies.includes(b)) return 'enemy';
-  return 'neutral';
-}
-
-export interface StarOption {
-  readonly id: NakshatraId;
-  readonly name: string;
-}
-
-const fmtDate = (d: Date, locale: Locale) =>
-  new Intl.DateTimeFormat(locale === 'ta' ? 'ta-IN' : 'en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(d);
-
-function spanLabel(
-  start: Date,
-  end: Date,
-  t: ReturnType<typeof useTranslations<'dasaPage'>>,
-): string {
-  const days = Math.max(1, Math.round((+end - +start) / 86_400_000));
-  const y = Math.floor(days / 365);
-  const m = Math.floor((days % 365) / 30);
-  const d = days % 30;
-  const parts: string[] = [];
-  if (y > 0) parts.push(t('yearsShort', { n: y }));
-  if (m > 0) parts.push(t('monthsShort', { n: m }));
-  if (y === 0 && d > 0) parts.push(t('daysShort', { n: d }));
-  return parts.join(' ') || t('daysShort', { n: 1 });
-}
-
-/**
- * Dedicated 120-Year Vimshottari Mahadasa · Bhukti · Antharam Workbench.
- * Serves both families exploring the 120-year cycle and practicing Tamil astrologers reading charts.
- */
+/** Which dasa a life is in now, and every turn of its 120 years. */
 export function DasaWorkbench({
   locale,
   grahas,
@@ -93,600 +38,265 @@ export function DasaWorkbench({
 }: {
   locale: Locale;
   grahas: readonly GrahaCard[];
-  stars: readonly StarOption[];
+  stars: readonly { readonly id: NakshatraId; readonly name: string }[];
 }) {
   const t = useTranslations('dasaPage');
-  const toastT = useTranslations('toast');
   const feedback = useFeedback();
-  const preferredYear = useSettings((s) => s.dasaYear);
-  const byGraha = useMemo(() => new Map(grahas.map((g) => [g.id, g])), [grahas]);
+  const names = useMemo(() => new Map(grahas.map((g) => [g.id, g.name])), [grahas]);
+  const name = (id: GrahaId) => names.get(id) ?? id;
+  const now = useNow();
+  const { birth } = useBirth();
+  const natal = useNatal(birth);
 
-  const [mode, setMode] = useState<Mode>('birth');
-  const [yearRule, setYearRule] = useState<YearRuleId>(preferredYear);
-  const [birthDate, setBirthDate] = useState('1996-05-14');
-  const [birthTime, setBirthTime] = useState('07:30');
-  const [cityId, setCityId] = useState('chennai');
-  const [fold, setFold] = useState<'earlier' | 'later'>('earlier');
+  const preferred = useSettings((s) => s.dasaYear);
+  const [yearRule, setYearRule] = useState<DasaYearPreference | null>(null);
+  const rule = yearRule ?? preferred;
+  const [from, setFrom] = useState<From>('leaf');
+  const [balance, setBalance] = useState({ lord: 'guru' as GrahaId, y: 8, m: 4, d: 15 });
+  const [star, setStar] = useState({ index: 3, pada: 1 });
 
-  // Direct Dasa Balance inputs (for written Tamil jathagams)
-  const [balanceLord, setBalanceLord] = useState<GrahaId>('guru');
-  const [balYears, setBalYears] = useState(8);
-  const [balMonths, setBalMonths] = useState(4);
-  const [balDays, setBalDays] = useState(15);
+  const full = VIMSHOTTARI_DASA.find((x) => x.graha === balance.lord)!.years;
 
-  // Explore-by-star inputs
-  const [exploreStarIndex, setExploreStarIndex] = useState(3); // Rohini
-  const [exploreTravel, setExploreTravel] = useState(0.35);
-
-  const [selectedMaha, setSelectedMaha] = useState<number | null>(null);
-  const [selectedBhukti, setSelectedBhukti] = useState<number | null>(null);
-  const [copied, setCopied] = useState(false);
-
-  const nowMs = useNow();
-  const city = OBSERVATORY_CITIES.find((c) => c.id === cityId) ?? OBSERVATORY_CITIES[0]!;
-  const maxBalanceForLord = VIMSHOTTARI_DASA.find((x) => x.graha === balanceLord)?.years ?? 20;
-
-  const computed = useMemo(() => {
-    const rule = YEAR_RULES[yearRule];
-    try {
-      if (mode === 'birth') {
-        const res = natalChartAtLocalTime(
-          { day: birthDate, time: birthTime, timeZone: city.timeZone, coords: city.coords },
-          fold,
-        );
-        if (res.kind !== 'chart') {
-          return { error: res.kind as 'ambiguous' | 'nonexistent' };
-        }
-        const moon = res.chart.planets.find((p) => p.graha === 'chandran')!;
-        const bal = dasaBalanceAtBirth(moon.longitude);
-        const dated = datedVimshottari(res.instant, moon.longitude, rule);
-        return {
-          birth: res.instant,
-          star: moon.star,
-          pada: moon.pada,
-          moonDeg: moon.longitude % 30,
-          balance: bal,
-          periods: dated.periods,
-        };
-      }
-      if (mode === 'balance') {
-        const birth = new Date(`${birthDate}T00:00:00Z`);
-        const rem = Math.min(
-          maxBalanceForLord,
-          Math.max(0, balYears + balMonths / 12 + balDays / 360),
-        );
-        const dated = datedVimshottariFromBalance(birth, balanceLord, rem, rule);
-        return {
-          birth,
-          star: null,
-          pada: null,
-          moonDeg: null,
-          balance: {
-            lord: balanceLord,
-            years: balYears,
-            months: balMonths,
-            days: balDays,
-            remainingYears: rem,
-          },
-          periods: dated.periods,
-        };
-      }
-      // Explore mode
-      const birth = new Date(`${birthDate}T00:00:00Z`);
-      const moonLon = (exploreStarIndex + exploreTravel) * (40 / 3);
-      const bal = dasaBalanceAtBirth(moonLon);
-      const dated = datedVimshottari(birth, moonLon, rule);
+  const life = useMemo(() => {
+    if (!birth || !natal) return null;
+    const year = DASA_YEARS[rule];
+    const day = new Date(`${birth.day}T00:00:00Z`);
+    if (from === 'balance') {
+      const left = Math.min(full, balance.y + balance.m / 12 + balance.d / 360);
       return {
-        birth,
-        star: stars[exploreStarIndex]!.id,
-        pada: (Math.min(3, Math.floor(exploreTravel * 4)) + 1) as 1 | 2 | 3 | 4,
-        moonDeg: moonLon % 30,
-        balance: bal,
-        periods: dated.periods,
+        born: day,
+        left: { lord: balance.lord, years: balance.y, months: balance.m, days: balance.d },
+        periods: datedVimshottariFromBalance(day, balance.lord, left, year).periods,
       };
-    } catch {
-      return { error: 'invalid' as const };
     }
-  }, [
-    balDays,
-    balMonths,
-    balYears,
-    balanceLord,
-    birthDate,
-    birthTime,
-    city.coords,
-    city.timeZone,
-    exploreStarIndex,
-    exploreTravel,
-    fold,
-    maxBalanceForLord,
-    mode,
-    stars,
-    yearRule,
-  ]);
+    // A star and a padam say where the Moon was to within a quarter of a star: take its middle.
+    const moon =
+      from === 'star'
+        ? (star.index + (star.pada - 0.5) / 4) * DEGREES_IN_STAR
+        : natal.chart.planets.find((p) => p.graha === 'chandran')!.longitude;
+    const born = from === 'star' ? day : natal.instant;
+    return {
+      born,
+      left: dasaBalanceAtBirth(moon),
+      periods: datedVimshottari(born, moon, year).periods,
+    };
+  }, [balance, birth, from, full, natal, rule, star]);
 
-  const running = useMemo(() => {
-    if ('error' in computed) return null;
-    const mIdx = computed.periods.findIndex((p) => +p.start <= nowMs && nowMs < +p.end);
-    if (mIdx < 0) return null;
-    const m = computed.periods[mIdx]!;
-    const bIdx = m.bhukti.findIndex((b) => +b.start <= nowMs && nowMs < +b.end);
-    const b = m.bhukti[Math.max(0, bIdx)]!;
-    const aIdx = b.antharam.findIndex((a) => +a.start <= nowMs && nowMs < +a.end);
-    const a = b.antharam[Math.max(0, aIdx)]!;
-    return { mIdx, bIdx: Math.max(0, bIdx), aIdx: Math.max(0, aIdx), m, b, a };
-  }, [computed, nowMs]);
+  if (!life)
+    return (
+      <div className="tb" aria-busy>
+        <BirthLeaf />
+        <div className="min-h-[70svh]" />
+      </div>
+    );
 
-  const activeMahaIndex = selectedMaha ?? running?.mIdx ?? 0;
-  const activeMaha = !('error' in computed) ? computed.periods[activeMahaIndex] : null;
-  const activeBhuktiIndex = Math.min(
-    8,
-    selectedBhukti ?? (running && running.mIdx === activeMahaIndex ? running.bIdx : 0),
-  );
-  const activeBhukti = activeMaha ? activeMaha.bhukti[activeBhuktiIndex] : null;
+  const running = runningAt(life.periods, Math.max(now, +life.born));
+  const day = (d: Date, short = false) =>
+    dateWords(d.toISOString().slice(0, 10), locale, {
+      day: 'numeric',
+      month: short ? 'short' : 'long',
+      year: 'numeric',
+    });
+  const span = (y: number, m: number, d: number) =>
+    t('span', { y, m, d }).replace(/\s+/g, ' ').trim();
 
-  const copySummary = async () => {
-    if ('error' in computed) return;
+  const copy = async () => {
     const lines = [
-      `${t('title')} (${YEAR_RULES[yearRule].id})`,
-      `${t('birthDate')}: ${birthDate}`,
-      `${t('dasaBalance')}: ${byGraha.get(computed.balance.lord)?.name ?? computed.balance.lord} — ${computed.balance.years}y ${computed.balance.months}m ${computed.balance.days}d`,
-      ...(running
-        ? [
-            `${t('runningNow')}: ${byGraha.get(running.m.lord)?.name} · ${byGraha.get(running.b.lord)?.name} · ${byGraha.get(running.a.lord)?.name} (${fmtDate(running.a.start, locale)} – ${fmtDate(running.a.end, locale)})`,
-          ]
-        : []),
-      '',
-      ...computed.periods.map(
-        (p) =>
-          `${byGraha.get(p.lord)?.name}: ${fmtDate(p.start, locale)} – ${fmtDate(p.end, locale)}`,
-      ),
-      '',
-      'https://naazhi.now',
+      t('title'),
+      t('birthBalance', {
+        name: name(life.left.lord),
+        span: span(life.left.years, life.left.months, life.left.days),
+      }),
+      ...life.periods.flatMap((p) => [
+        '',
+        `${t('mahaOf', { name: name(p.lord) })}: ${day(p.start)} – ${day(p.end)}`,
+        ...p.bhukti
+          .filter((b) => +b.end > +life.born)
+          .map((b) => `  ${name(b.lord)}: ${day(b.start)} – ${day(b.end)}`),
+      ]),
     ];
     try {
       await navigator.clipboard.writeText(lines.join('\n'));
-      setCopied(true);
-      feedback.play('tap');
-      showToast(toastT('copied'));
-      window.setTimeout(() => setCopied(false), 2400);
+      feedback.play('success');
+      showToast(t('copied'));
     } catch {
-      // Clipboard may be blocked in insecure contexts.
+      feedback.play('error');
     }
   };
 
+  const number = (key: 'y' | 'm' | 'd', label: string, most: number) => (
+    <label className="tb-field">
+      <span>{label}</span>
+      <select
+        value={Math.min(balance[key], most)}
+        onChange={(e) => setBalance((b) => ({ ...b, [key]: Number(e.target.value) }))}
+      >
+        {Array.from({ length: most + 1 }, (_, n) => (
+          <option key={n}>{n}</option>
+        ))}
+      </select>
+    </label>
+  );
+
   return (
-    <div className="dasa-root space-y-12">
-      {/* Mode switcher & inputs */}
-      <section className="dasa-panel nz-panel">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <Segmented<Mode>
-            label={t('title')}
-            value={mode}
-            onChange={(next) => {
-              feedback.play('toggle');
-              setMode(next);
-              setSelectedMaha(null);
-              setSelectedBhukti(0);
-            }}
-            options={[
-              { value: 'birth', label: t('modes.birth') },
-              { value: 'balance', label: t('modes.balance') },
-              { value: 'explore', label: t('modes.explore') },
-            ]}
-          />
-          <label className="dasa-inline-field">
-            <span>{t('yearRule')}</span>
-            <select
-              value={yearRule}
-              onChange={(e) => {
-                feedback.play('tick');
-                setYearRule(e.target.value as YearRuleId);
-              }}
-            >
-              <option value="solar">{t('yearRules.solar')}</option>
-              <option value="gregorian">{t('yearRules.gregorian')}</option>
-              <option value="savana">{t('yearRules.savana')}</option>
-            </select>
-          </label>
+    <div className="tb">
+      <div className="tb-hero" data-long>
+        <div className="tb-who">
+          <BirthLeaf onWritten={() => setFrom('leaf')} />
         </div>
 
-        {mode === 'birth' && (
-          <div className="dasa-grid-inputs">
-            <label className="dasa-field">
-              <span>{t('birthDate')}</span>
-              <input
-                type="date"
-                value={birthDate}
-                onChange={(e) => {
-                  setBirthDate(e.target.value);
-                  setSelectedMaha(null);
-                }}
-              />
-            </label>
-            <label className="dasa-field">
-              <span>{t('birthTime')}</span>
-              <input
-                type="time"
-                value={birthTime}
-                onChange={(e) => {
-                  setBirthTime(e.target.value);
-                  setSelectedMaha(null);
-                }}
-              />
-            </label>
-            <label className="dasa-field">
-              <span>{t('birthCity')}</span>
-              <select value={cityId} onChange={(e) => setCityId(e.target.value)}>
-                {OBSERVATORY_CITIES.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {pick(c.name, locale)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+        {running ? (
+          <section key={+running.antharam.start} className="ds-now tb-in">
+            <dl className="tb-says">
+              {(
+                [
+                  ['maha', running.maha],
+                  ['bhukti', running.bhukti],
+                  ['antharam', running.antharam],
+                ] as const
+              ).map(([level, p]) => (
+                <div key={level}>
+                  <dt>{t(level)}</dt>
+                  <dd>
+                    <Link href={`/grahas/${p.lord}`}>{name(p.lord)}</Link>
+                    <small>{t('until', { date: day(p.end, true) })}</small>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            {running.maha.lord !== running.bhukti.lord && (
+              <p className="tb-note">
+                {t('relation', {
+                  a: name(running.maha.lord),
+                  b: name(running.bhukti.lord),
+                  how: t(`relations.${relationBetween(running.maha.lord, running.bhukti.lord)}`),
+                })}
+              </p>
+            )}
+            <p className="tb-note">
+              {t('birthBalance', {
+                name: name(life.left.lord),
+                span: span(life.left.years, life.left.months, life.left.days),
+              })}
+            </p>
+          </section>
+        ) : (
+          <p className="tb-strong">{t('past')}</p>
         )}
 
-        {mode === 'balance' && (
-          <div className="space-y-4">
-            <p className="text-sm text-ink-soft">{t('balanceHint')}</p>
-            <div className="dasa-grid-inputs">
-              <label className="dasa-field">
-                <span>{t('birthDate')}</span>
-                <input
-                  type="date"
-                  value={birthDate}
-                  onChange={(e) => setBirthDate(e.target.value)}
-                />
-              </label>
-              <label className="dasa-field">
-                <span>{t('balanceLord')}</span>
+        <section className="tb-drawn ds-life">
+          <div>
+            <h2 className="tb-h">{t('lifeTitle')}</h2>
+            <p className="tb-note">{t('lifeHint')}</p>
+          </div>
+          <Life
+            key={`${+life.born}${rule}${from}${life.left.lord}`}
+            born={+life.born}
+            periods={life.periods}
+            now={now}
+            names={names}
+            locale={locale}
+          />
+        </section>
+
+        <div className="ds-ways">
+          <details className="tb-fold">
+            <summary>{t('otherWays')}</summary>
+            <div>
+              <Segmented<From>
+                label={t('from')}
+                value={from}
+                options={[
+                  { value: 'leaf', label: t('fromLeaf') },
+                  { value: 'balance', label: t('fromBalance') },
+                  { value: 'star', label: t('fromStar') },
+                ]}
+                onChange={(v) => {
+                  feedback.play('tick');
+                  setFrom(v);
+                }}
+              />
+              {from === 'balance' && (
+                <div className="ds-fields">
+                  <label className="tb-field ds-wide">
+                    <span>{t('firstDasa')}</span>
+                    <select
+                      value={balance.lord}
+                      onChange={(e) =>
+                        setBalance((b) => ({ ...b, lord: e.target.value as GrahaId }))
+                      }
+                    >
+                      {VIMSHOTTARI_DASA.map((d) => (
+                        <option key={d.graha} value={d.graha}>
+                          {name(d.graha)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {number('y', t('bYears'), full)}
+                  {number('m', t('bMonths'), 11)}
+                  {number('d', t('bDays'), 29)}
+                </div>
+              )}
+              {from === 'star' && (
+                <div className="ds-fields">
+                  <label className="tb-field ds-wide">
+                    <span>{t('star')}</span>
+                    <select
+                      value={star.index}
+                      onChange={(e) => setStar((s) => ({ ...s, index: Number(e.target.value) }))}
+                    >
+                      {stars.map((s, i) => (
+                        <option key={s.id} value={i}>
+                          {s.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="tb-field">
+                    <span>{t('padam')}</span>
+                    <select
+                      value={star.pada}
+                      onChange={(e) => setStar((s) => ({ ...s, pada: Number(e.target.value) }))}
+                    >
+                      {[1, 2, 3, 4].map((n) => (
+                        <option key={n}>{n}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              )}
+              {from !== 'leaf' && <p className="tb-note !mt-0">{t('usesDay')}</p>}
+              <label className="tb-field">
+                <span>{t('yearRule')}</span>
                 <select
-                  value={balanceLord}
-                  onChange={(e) => {
-                    const next = e.target.value as GrahaId;
-                    setBalanceLord(next);
-                    const cap = VIMSHOTTARI_DASA.find((x) => x.graha === next)?.years ?? 10;
-                    setBalYears((y) => Math.min(y, Math.max(0, cap - 1)));
-                  }}
+                  value={rule}
+                  onChange={(e) => setYearRule(e.target.value as DasaYearPreference)}
                 >
-                  {VIMSHOTTARI_DASA.map((d) => (
-                    <option key={d.graha} value={d.graha}>
-                      {byGraha.get(d.graha)?.name ?? d.graha} ({d.years})
+                  {(Object.keys(DASA_YEARS) as DasaYearPreference[]).map((id) => (
+                    <option key={id} value={id}>
+                      {t(`yearRules.${id}`)}
                     </option>
                   ))}
                 </select>
               </label>
-              <div className="grid grid-cols-3 gap-2">
-                <label className="dasa-field">
-                  <span>{t('balanceYears')}</span>
-                  <input
-                    type="number"
-                    min={0}
-                    max={maxBalanceForLord}
-                    value={balYears}
-                    onChange={(e) =>
-                      setBalYears(Math.min(maxBalanceForLord, Math.max(0, Number(e.target.value))))
-                    }
-                  />
-                </label>
-                <label className="dasa-field">
-                  <span>{t('balanceMonths')}</span>
-                  <input
-                    type="number"
-                    min={0}
-                    max={11}
-                    value={balMonths}
-                    onChange={(e) =>
-                      setBalMonths(Math.min(11, Math.max(0, Number(e.target.value))))
-                    }
-                  />
-                </label>
-                <label className="dasa-field">
-                  <span>{t('balanceDays')}</span>
-                  <input
-                    type="number"
-                    min={0}
-                    max={29}
-                    value={balDays}
-                    onChange={(e) => setBalDays(Math.min(29, Math.max(0, Number(e.target.value))))}
-                  />
-                </label>
-              </div>
+              <p className="tb-note !mt-0">{t('yearHint')}</p>
             </div>
-          </div>
-        )}
-
-        {mode === 'explore' && (
-          <div className="dasa-grid-inputs">
-            <label className="dasa-field">
-              <span>{t('exploreStar')}</span>
-              <select
-                value={exploreStarIndex}
-                onChange={(e) => {
-                  feedback.play('tick');
-                  setExploreStarIndex(Number(e.target.value));
-                  setSelectedMaha(null);
-                }}
-              >
-                {stars.map((s, idx) => (
-                  <option key={s.id} value={idx}>
-                    {idx + 1}. {s.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="dasa-field sm:col-span-2">
-              <span>
-                {t('exploreDegree')} · {Math.round(exploreTravel * 100)}% (Padam{' '}
-                {Math.min(4, Math.floor(exploreTravel * 4) + 1)})
-              </span>
-              <input
-                type="range"
-                min={0}
-                max={99}
-                value={Math.round(exploreTravel * 100)}
-                onChange={(e) => setExploreTravel(Number(e.target.value) / 100)}
-                className="accent-[var(--nz-gold)]"
-              />
-            </label>
-          </div>
-        )}
-
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-          <p className="text-sm text-ink-soft">{t('privacyNote')}</p>
-          <div className="flex flex-wrap gap-2 print:hidden">
-            <Button type="button" variant="outline" size="sm" onClick={copySummary}>
-              <Copy className="size-4" aria-hidden />
-              {copied ? t('copied') : t('copy')}
+          </details>
+          <div className="tb-acts mt-4">
+            <Button variant="outline" icon={<Copy className="size-5" aria-hidden />} onClick={copy}>
+              {t('copy')}
             </Button>
-            <Button type="button" variant="primary" size="sm" onClick={() => window.print()}>
-              <Printer className="size-4" aria-hidden />
+            <Button
+              variant="outline"
+              icon={<Printer className="size-5" aria-hidden />}
+              onClick={() => window.print()}
+            >
               {t('print')}
             </Button>
           </div>
         </div>
-      </section>
-
-      {'error' in computed ? (
-        <div role="alert" className="nz-panel space-y-3 p-6">
-          <p className="font-semibold text-ink">
-            {computed.error === 'ambiguous' ? t('ambiguousTime') : t('nonexistentTime')}
-          </p>
-          {computed.error === 'ambiguous' && (
-            <div className="flex gap-2">
-              <Button type="button" variant="outline" onClick={() => setFold('earlier')}>
-                {t('earlier')}
-              </Button>
-              <Button type="button" variant="outline" onClick={() => setFold('later')}>
-                {t('later')}
-              </Button>
-            </div>
-          )}
-        </div>
-      ) : (
-        <>
-          {/* Summary strip: Birth Dasa Balance + Currently Running Mahadasa/Bhukti/Antharam */}
-          <section className="dasa-summary">
-            <div className="nz-panel p-5">
-              <p className="text-sm text-ink-soft">{t('dasaBalance')}</p>
-              <p className="mt-1 font-display text-2xl text-ink">
-                {byGraha.get(computed.balance.lord)?.name ?? computed.balance.lord}
-              </p>
-              <p className="mt-1 font-mono text-lg font-semibold text-gold-bright">
-                {t('yearsShort', { n: computed.balance.years })}{' '}
-                {t('monthsShort', { n: computed.balance.months })}{' '}
-                {t('daysShort', { n: computed.balance.days })}
-              </p>
-              {computed.star && (
-                <p className="mt-1 text-sm text-ink-soft">
-                  {t('moonReading')}:{' '}
-                  {stars.find((s) => s.id === computed.star)?.name ?? computed.star} · Padam{' '}
-                  {computed.pada}
-                </p>
-              )}
-            </div>
-
-            {running && (
-              <div className="nz-panel dasa-running p-5">
-                <p className="text-sm font-semibold text-gold-bright">{t('runningNow')}</p>
-                <p className="mt-1 font-display text-2xl text-ink">
-                  {byGraha.get(running.m.lord)?.name} · {byGraha.get(running.b.lord)?.name} ·{' '}
-                  {byGraha.get(running.a.lord)?.name}
-                </p>
-                <p className="mt-1 font-mono text-sm text-ink-soft">
-                  {t('antharam')}: {fmtDate(running.a.start, locale)} –{' '}
-                  {fmtDate(running.a.end, locale)}
-                </p>
-                <p className="mt-1 text-sm text-ink-soft">
-                  {t('relationship')}:{' '}
-                  <strong className="text-ink">
-                    {t(`relations.${relationBetween(running.m.lord, running.b.lord)}`)}
-                  </strong>
-                </p>
-              </div>
-            )}
-          </section>
-
-          {/* Proportional 120-Year Mahadasa Ribbon */}
-          <section className="space-y-4">
-            <AdhishthanaRule label={t('timelineTitle')} />
-            <p className="max-w-2xl text-ink-soft">{t('timelineHint')}</p>
-
-            <div className="dasa-ribbon" role="list">
-              {computed.periods.map((period, idx) => {
-                const g = byGraha.get(period.lord)!;
-                const years = VIMSHOTTARI_DASA.find((x) => x.graha === period.lord)!.years;
-                const isSelected = idx === activeMahaIndex;
-                const isCurrent = running?.mIdx === idx;
-                return (
-                  <button
-                    key={period.lord}
-                    type="button"
-                    className="dasa-ribbon-seg"
-                    style={{
-                      flexGrow: years,
-                      ['--graha' as string]: GRAHA_WORLDS[period.lord].accent,
-                    }}
-                    aria-pressed={isSelected}
-                    data-current={isCurrent || undefined}
-                    onClick={() => {
-                      feedback.play('veenaPluck', { pitch: idx * 2 });
-                      setSelectedMaha(idx);
-                      setSelectedBhukti(running?.mIdx === idx ? running.bIdx : 0);
-                    }}
-                  >
-                    <span className="dasa-ribbon-bar" aria-hidden />
-                    <b>{g.name}</b>
-                    <small>{t('yearsShort', { n: years })}</small>
-                    <span className="dasa-ribbon-year">{period.end.getUTCFullYear()}</span>
-                    {isCurrent && <em className="dasa-now-tag">{t('todayMarker')}</em>}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Paired Graha Stage + Bhukti & Antharam Drill-Down */}
-          {activeMaha && activeBhukti && (
-            <section className="dasa-detail-grid">
-              {/* Left: Paired Graha Lords & Bhukti Table */}
-              <div className="space-y-6">
-                <div className="dasa-pair nz-panel p-5">
-                  {[
-                    { role: t('mahadasa'), lord: activeMaha.lord },
-                    { role: t('bhukti'), lord: activeBhukti.lord },
-                  ].map(({ role, lord }) => {
-                    const g = byGraha.get(lord)!;
-                    return (
-                      <Link key={role + lord} href={`/grahas/${lord}`} className="dasa-lord">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={`/portraits/${lord}.webp`} alt="" width={72} height={72} />
-                        <div>
-                          <small>{role}</small>
-                          <b>{g.name}</b>
-                          <span>{g.epithet}</span>
-                        </div>
-                      </Link>
-                    );
-                  })}
-                  <p className="dasa-rel">
-                    {t('relationship')}:{' '}
-                    <strong>
-                      {t(`relations.${relationBetween(activeMaha.lord, activeBhukti.lord)}`)}
-                    </strong>
-                  </p>
-                </div>
-
-                <div className="space-y-3">
-                  <h2 className="font-display text-2xl text-ink">
-                    {t('bhuktiTitle', { lord: byGraha.get(activeMaha.lord)?.name ?? '' })}
-                  </h2>
-                  <div className="dasa-table-wrap">
-                    <table className="dasa-table">
-                      <thead>
-                        <tr>
-                          <th>{t('bhukti')}</th>
-                          <th>{t('from')}</th>
-                          <th>{t('to')}</th>
-                          <th>{t('duration')}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {activeMaha.bhukti.map((b, bIdx) => {
-                          const selected = bIdx === activeBhuktiIndex;
-                          const live = running?.mIdx === activeMahaIndex && running?.bIdx === bIdx;
-                          return (
-                            <tr
-                              key={b.lord}
-                              data-selected={selected || undefined}
-                              data-live={live || undefined}
-                            >
-                              <td>
-                                <button
-                                  type="button"
-                                  className="dasa-row-btn"
-                                  aria-pressed={selected}
-                                  onClick={() => {
-                                    feedback.play('tick');
-                                    setSelectedBhukti(bIdx);
-                                  }}
-                                >
-                                  <i
-                                    style={{ background: GRAHA_WORLDS[b.lord].accent }}
-                                    aria-hidden
-                                  />
-                                  {byGraha.get(b.lord)?.name}
-                                  {live && (
-                                    <span className="dasa-live-dot">· {t('todayMarker')}</span>
-                                  )}
-                                </button>
-                              </td>
-                              <td>{fmtDate(b.start, locale)}</td>
-                              <td>{fmtDate(b.end, locale)}</td>
-                              <td>{spanLabel(b.start, b.end, t)}</td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right: 3rd-level Antharam (Pratyantardasa) Table */}
-              <div className="space-y-3">
-                <h2 className="font-display text-2xl text-ink">
-                  {t('antharamTitle', {
-                    maha: byGraha.get(activeMaha.lord)?.name ?? '',
-                    bhukti: byGraha.get(activeBhukti.lord)?.name ?? '',
-                  })}
-                </h2>
-                <div className="dasa-table-wrap">
-                  <table className="dasa-table">
-                    <thead>
-                      <tr>
-                        <th>{t('antharam')}</th>
-                        <th>{t('from')}</th>
-                        <th>{t('to')}</th>
-                        <th>{t('duration')}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {activeBhukti.antharam.map((a, aIdx) => {
-                        const live =
-                          running?.mIdx === activeMahaIndex &&
-                          running?.bIdx === activeBhuktiIndex &&
-                          running?.aIdx === aIdx;
-                        return (
-                          <tr key={a.lord} data-live={live || undefined}>
-                            <td>
-                              <span className="dasa-row-label">
-                                <i
-                                  style={{ background: GRAHA_WORLDS[a.lord].accent }}
-                                  aria-hidden
-                                />
-                                {byGraha.get(a.lord)?.name}
-                                {live && (
-                                  <span className="dasa-live-dot">· {t('todayMarker')}</span>
-                                )}
-                              </span>
-                            </td>
-                            <td>{fmtDate(a.start, locale)}</td>
-                            <td>{fmtDate(a.end, locale)}</td>
-                            <td>{spanLabel(a.start, a.end, t)}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </section>
-          )}
-        </>
-      )}
+      </div>
     </div>
   );
 }

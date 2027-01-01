@@ -68,7 +68,7 @@ const MANUSHYA: readonly Star[] = [
   'uthirattathi',
 ];
 
-function ganaOf(star: Star) {
+function ganaOf(star: Star): 'deva' | 'manushya' | 'rakshasa' {
   if (DEVA.includes(star)) return 'deva';
   if (MANUSHYA.includes(star)) return 'manushya';
   return 'rakshasa';
@@ -335,6 +335,23 @@ function signFactors(a?: RasiId, b?: RasiId) {
     result('vasya', yesNo(VASYA[a].includes(b) || VASYA[b].includes(a)), 'sign-table'),
   ];
 }
+
+export type Gana = 'deva' | 'manushya' | 'rakshasa';
+export type Yoni = keyof typeof YONI_GROUPS;
+export type Rajju = keyof typeof RAJJU_GROUPS;
+
+/** What each star brings to the table, so a reading can say why it came out as it did. */
+export function poruthamTraits(star: NakshatraId): { gana: Gana; yoni: Yoni; rajju: Rajju } {
+  return {
+    gana: ganaOf(star),
+    yoni: byGroup(YONI_GROUPS, star),
+    rajju: byGroup(RAJJU_GROUPS, star),
+  };
+}
+
+/** The rasi a star and its padam fall in. */
+export const rasiOfPada = (star: NakshatraId, pada: Pada): RasiId =>
+  RASI_IDS[Math.floor((NAKSHATRA_IDS.indexOf(star) * 4 + pada - 1) / 9)]!;
 
 /** Ten factor-level readings under one named edition, with unresolved cases explicit. */
 export function classicalPorutham(

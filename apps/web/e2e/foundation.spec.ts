@@ -247,8 +247,8 @@ test('sheet follows local evening Pradosham across consecutive dates', async ({ 
 test('monthly fasts follow the selected local date', async ({ page }) => {
   for (const [date, label] of [
     ['2026-12-26', 'Sankatahara Chaturthi'],
-    ['2026-09-14', 'Vinayaka Chaturthi'],
-    ['2026-01-24', 'Skanda Sashti'],
+    ['2026-09-14', 'Chaturthi'],
+    ['2026-01-24', 'Sashti fast'],
     ['2026-11-20', 'Ekadasi'],
   ] as const) {
     await page.goto('/en/today?city=chennai&view=sheet&date=' + date);

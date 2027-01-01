@@ -32,7 +32,12 @@ export default async function KolamPage({ params }: Props) {
           { name: nav('kolam'), path: '/kolam' },
         ])}
       />
-      <PageHeader title={t('title')} lead={t('lead')} locale={locale} />
+      <PageHeader
+        title={t('title')}
+        lead={t('lead')}
+        locale={locale}
+        back={{ href: '/tools', label: nav('tools') }}
+      />
       <Container size="wide" className="pb-20">
         <KolamStudio locale={locale} />
       </Container>

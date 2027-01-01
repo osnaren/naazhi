@@ -1,0 +1,233 @@
+/* Two people on two halves of a leaf, and the turmeric thread that ties them. */
+.pt {
+  display: grid;
+  gap: 26px;
+}
+.pt-two {
+  display: grid;
+  align-items: start;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.pt-two > .bl {
+  grid-column: 1 / -1;
+}
+.pt-leaf {
+  position: relative;
+  padding: 12px 13px 12px;
+  border-radius: 12px 4px 4px 12px;
+  background-color: var(--nz-olai-surface);
+  box-shadow:
+    0 1.5px 0 #c9a566,
+    0 16px 26px -14px rgb(30 12 0 / 0.7);
+  color: var(--nz-olai-ink);
+}
+.pt-side[data-role='groom'] .pt-leaf {
+  border-radius: 4px 12px 12px 4px;
+}
+.pt-leaf h2 {
+  font-size: 1.35rem;
+  font-stretch: 80%;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.pt-leaf h2 small {
+  margin-left: 8px;
+  color: var(--nz-olai-soft);
+  font-size: 1rem;
+  font-weight: 550;
+}
+.pt-leaf label {
+  display: block;
+  margin-top: 8px;
+}
+.pt-leaf label span {
+  display: block;
+  color: var(--nz-olai-soft);
+  font-size: 0.98rem;
+  font-weight: 550;
+}
+.pt-leaf select {
+  width: 100%;
+  min-height: 48px;
+  padding: 3px 24px 1px 8px;
+  border: 0;
+  border-bottom: 2.5px solid rgb(74 45 15 / 0.62);
+  border-radius: 4px 4px 0 0;
+  appearance: none;
+  background:
+    linear-gradient(45deg, transparent 50%, #4a2d0f 50%) right 14px center / 6px 6px no-repeat,
+    linear-gradient(-45deg, transparent 50%, #4a2d0f 50%) right 8px center / 6px 6px no-repeat,
+    rgb(255 251 238 / 0.72);
+  cursor: pointer;
+  font-size: 1.2rem;
+  font-stretch: 80%;
+  font-variant-numeric: lining-nums;
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+.pt-leaf select:focus {
+  outline: 3px solid #8a2c1c;
+}
+.pt-leaf :is(option, optgroup) {
+  background: #fffaf0;
+  color: #26160a;
+}
+.pt-leaf p {
+  margin-top: 9px;
+  color: var(--nz-olai-soft);
+  font-weight: 600;
+}
+.pt-find {
+  min-height: 48px;
+  padding: 8px 2px 0;
+  color: var(--nz-ink-soft);
+  cursor: pointer;
+  font-size: 1.02rem;
+  line-height: 1.35;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--nz-line-strong);
+  text-underline-offset: 5px;
+}
+.pt-count {
+  font-size: clamp(2rem, 9vw, 3.4rem);
+  font-stretch: 76%;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.pt-sum p:last-child {
+  margin-top: 6px;
+  color: var(--nz-ink-soft);
+  font-size: 1.14rem;
+  line-height: 1.45;
+}
+
+/* The thread runs unbroken past every tie that holds, slackens at the middling ones and parts
+   where two stars do not agree. */
+.pt-thread > li {
+  position: relative;
+  display: grid;
+  align-items: center;
+  padding: 10px 0;
+  gap: 0 14px;
+  grid-template-columns: 40px minmax(0, 1fr) minmax(min-content, auto);
+  --thread: #f2b32c;
+}
+.pt-thread > li::before {
+  position: absolute;
+  inset: 0 auto 0 18px;
+  width: 4px;
+  background: repeating-linear-gradient(28deg, #ffcb4f 0 3px, #cf8a13 3px 5px);
+  content: '';
+  /* The knot itself is drawn, so the plain thread leaves room for it. */
+  mask: linear-gradient(#000 calc(50% - 20px), transparent 0 calc(50% + 20px), #000 0);
+}
+.pt-knot {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  fill: none;
+  stroke: var(--thread);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3.6;
+}
+.pt-thread h3 {
+  font-size: 1.32rem;
+  font-stretch: 80%;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.pt-thread h3 small {
+  margin-left: 4px;
+  color: var(--nz-ink-soft);
+  font-size: 1rem;
+  font-stretch: 90%;
+  font-weight: 500;
+}
+.pt-thread p {
+  color: var(--nz-ink-soft);
+  font-size: 1.04rem;
+  line-height: 1.4;
+}
+.pt-thread > li > b {
+  max-width: 7.4rem;
+  font-size: 1.06rem;
+  overflow-wrap: normal;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: right;
+}
+.pt-thread [data-tie='meets'] > b {
+  color: var(--nz-gold-bright);
+}
+.pt-thread [data-tie='does-not-meet'] {
+  --thread: #ffd9cf;
+}
+.pt-thread [data-tie='does-not-meet'] > b {
+  color: #ffd9cf;
+}
+.pt-thread :is([data-tie='mixed'], [data-tie='review']) > b {
+  color: var(--nz-ink-soft);
+  font-weight: 600;
+}
+.pt-tied {
+  stroke-dasharray: 120;
+  animation: pt-tie 560ms cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
+}
+@keyframes pt-tie {
+  from {
+    stroke-dashoffset: 120;
+  }
+}
+.pt-thread > li {
+  animation: tb-in 420ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+.pt-thread > li:nth-child(2),
+.pt-thread > li:nth-child(2) .pt-tied {
+  animation-delay: 60ms;
+}
+.pt-thread > li:nth-child(3),
+.pt-thread > li:nth-child(3) .pt-tied {
+  animation-delay: 120ms;
+}
+.pt-thread > li:nth-child(n + 4),
+.pt-thread > li:nth-child(n + 4) .pt-tied {
+  animation-delay: 180ms;
+}
+@media (min-width: 900px) {
+  .pt {
+    align-items: start;
+    gap: 34px clamp(40px, 6vw, 96px);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: auto 1fr;
+  }
+  .pt-thread {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-top: -196px;
+  }
+  main:has(.pt) .nz-opening .nz-mark-floor {
+    display: none;
+  }
+  main:has(.pt) .nz-opening-in > :is(h1, p) {
+    max-width: min(42%, 34rem);
+  }
+}
+html[data-letters] {
+  .pt-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pt-thread > li {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+  .pt-thread > li > b {
+    max-width: none;
+    grid-column: 2;
+    text-align: left;
+  }
+}
+html[data-motion='reduced'] :is(.pt-thread > li, .pt-tied) {
+  animation: none;
+}

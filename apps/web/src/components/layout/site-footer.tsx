@@ -4,67 +4,94 @@ import { Container, OramKolam } from '@naazhi/ui';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 
-/**
- * Every room of the house by name, framed cleanly beneath a monthly Tamil Oram threshold kolam
- * (never placed behind navigation text).
- */
+/** Every room of the house by name, beyond this month's threshold kolam. */
+const ROOMS = {
+  days: [
+    ['/', 'today'],
+    ['/calendar', 'calendar'],
+    ['/calendar/star-dates', 'starDates'],
+    ['/muhurtham', 'muhurtham'],
+  ],
+  tools: [
+    ['/jathagam', 'jathagam'],
+    ['/dasa', 'dasa'],
+    ['/porutham', 'porutham'],
+    ['/naming', 'naming'],
+    ['/numerology', 'numerology'],
+    ['/lagnam', 'lagnam'],
+    ['/kolam', 'kolam'],
+  ],
+  sky: [
+    ['/sky', 'sky'],
+    ['/journey', 'journey'],
+    ['/grahas', 'grahas'],
+    ['/rasis', 'rasis'],
+    ['/nakshatras', 'nakshatras'],
+  ],
+  learn: [
+    ['/learn', 'learn'],
+    ['/numbers', 'numbers'],
+    ['/glossary', 'glossary'],
+  ],
+} as const;
+const ABOUT = [
+  ['/privacy', 'privacy'],
+  ['/sources', 'sources'],
+  ['/roadmap', 'roadmap'],
+] as const;
+
 export async function SiteFooter({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: 'footer' });
   const nav = await getTranslations({ locale, namespace: 'nav' });
   const brand = await getTranslations({ locale, namespace: 'brand' });
   const now = new Date();
-  const variant = oramForMonth(now.getUTCMonth() + 1);
-  const pages = [
-    ['/today', nav('today')],
-    ['/calendar', nav('calendar')],
-    ['/calendar/star-dates', nav('starDates')],
-    ['/dasa', nav('dasa')],
-    ['/jathagam', nav('jathagam')],
-    ['/porutham', nav('porutham')],
-    ['/muhurtham', nav('muhurtham')],
-    ['/naming', nav('naming')],
-    ['/numerology', nav('numerology')],
-    ['/lagnam', nav('lagnam')],
-    ['/kolam', nav('kolam')],
-    ['/sky', nav('sky')],
-    ['/journey', nav('journey')],
-    ['/grahas', nav('grahas')],
-    ['/rasis', nav('rasis')],
-    ['/nakshatras', nav('nakshatras')],
-    ['/numbers', nav('numbers')],
-    ['/learn', nav('learn')],
-    ['/glossary', nav('glossary')],
-    ['/sources', nav('sources')],
-    ['/privacy', nav('privacy')],
-    ['/roadmap', nav('roadmap')],
-  ] as const;
+  const groups = Object.entries(ROOMS) as [keyof typeof ROOMS, (typeof ROOMS)['days']][];
+  const rooms = groups.map(([group, pages]) => (
+    <div key={group}>
+      <h2>{t(group)}</h2>
+      <ul>
+        {pages.map(([href, label]) => (
+          <li key={href}>
+            <Link href={href}>{nav(label)}</Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ));
   return (
     <footer className="nz-doorstep">
       <div className="nz-doorstep-frieze" aria-hidden>
-        <OramKolam variant={variant} repeats={18} className="h-9 w-full max-w-6xl" />
+        <OramKolam
+          variant={oramForMonth(now.getUTCMonth() + 1)}
+          repeats={18}
+          className="h-9 w-full max-w-6xl"
+        />
       </div>
-      <Container size="wide" className="relative grid gap-10 pt-8 pb-12 lg:grid-cols-12">
-        <div className="max-w-md space-y-3 lg:col-span-5">
-          <p className="font-display text-4xl">{brand('name')}</p>
-          <p className="text-sm leading-relaxed opacity-90">{t('note')}</p>
-          <p className="text-sm opacity-90">
-            naazhi.now · {t('made')} · © {now.getFullYear()}
-          </p>
-        </div>
-        <nav aria-label={t('explore')} className="lg:col-span-7">
-          <ul className="grid grid-cols-2 gap-x-6 sm:grid-cols-3">
-            {pages.map(([href, label]) => (
+      <Container size="wide" className="nz-doorstep-in">
+        {/* A phone has the five places in its bar, so the whole list waits behind one line. */}
+        <details className="nz-rooms-fold">
+          <summary>{t('all')}</summary>
+          <nav aria-label={t('all')} className="nz-rooms">
+            {rooms}
+          </nav>
+        </details>
+        <nav aria-label={t('all')} className="nz-rooms nz-rooms-wide">
+          {rooms}
+        </nav>
+        <div className="nz-doorstep-last">
+          <p className="nz-doorstep-name">{brand('name')}</p>
+          <p>{t('note')}</p>
+          <ul aria-label={t('about')}>
+            {ABOUT.map(([href, label]) => (
               <li key={href}>
-                <Link
-                  href={href}
-                  className="flex min-h-11 items-center text-base font-semibold underline-offset-4 hover:underline"
-                >
-                  {label}
-                </Link>
+                <Link href={href}>{nav(label)}</Link>
               </li>
             ))}
           </ul>
-        </nav>
+          <p>
+            {t('made')} © {now.getFullYear()}
+          </p>
+        </div>
       </Container>
     </footer>
   );

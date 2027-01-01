@@ -1,4 +1,5 @@
-import { NAKSHATRAS } from '@naazhi/content';
+import { GRAHAS, NAKSHATRAS, RASIS } from '@naazhi/content';
+import type { GrahaId, RasiId } from '@naazhi/core';
 import { pick, type Locale } from '@naazhi/i18n';
 import { Container } from '@naazhi/ui';
 import type { Metadata } from 'next';
@@ -13,7 +14,12 @@ type Props = { params: Promise<{ locale: Locale }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'poruthamPage' });
-  return buildMetadata({ locale, path: '/porutham', title: t('title'), description: t('lead') });
+  return buildMetadata({
+    locale,
+    path: '/porutham',
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+  });
 }
 
 export default async function PoruthamPage({ params }: Props) {
@@ -31,10 +37,27 @@ export default async function PoruthamPage({ params }: Props) {
           { name: nav('porutham'), path: '/porutham' },
         ])}
       />
-      <PageHeader title={t('title')} lead={t('lead')} locale={locale} />
-      <Container size="wide" className="pb-20">
+      <PageHeader
+        title={t('title')}
+        lead={t('lead')}
+        locale={locale}
+        back={{ href: '/tools', label: nav('tools') }}
+      />
+      <Container size="wide">
         <PoruthamWorkbench
           locale={locale}
+          rasiNames={
+            Object.fromEntries(RASIS.map((r) => [r.id, pick(r.name, locale)])) as Record<
+              RasiId,
+              string
+            >
+          }
+          grahaNames={
+            Object.fromEntries(GRAHAS.map((g) => [g.id, pick(g.name, locale)])) as Record<
+              GrahaId,
+              string
+            >
+          }
           stars={NAKSHATRAS.map((n) => ({ id: n.id, name: pick(n.name, locale) }))}
         />
       </Container>

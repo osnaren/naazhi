@@ -1,212 +1,314 @@
 'use client';
 
-import { classicalPorutham, type NakshatraId, type Pada } from '@naazhi/core';
-import { pick, type Locale } from '@naazhi/i18n';
-import { AdhishthanaRule, Segmented } from '@naazhi/ui';
+import {
+  classicalPorutham,
+  poruthamTraits,
+  RASI_IDS,
+  rasiOfPada,
+  type GrahaId,
+  type NakshatraId,
+  type Pada,
+  type RasiId,
+} from '@naazhi/core';
+import type { Locale } from '@naazhi/i18n';
+import { Segmented } from '@naazhi/ui';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { natalOf, useLeaves, type Birth } from '@/features/birth/birth';
+import { BirthForm } from '@/features/birth/birth-form';
 import { useFeedback } from '@/lib/settings/use-feedback';
+import '@/features/birth/birth.css';
 import '@/features/tools/workbenches.css';
+import './porutham.css';
 
-export interface PoruthamStar {
-  readonly id: NakshatraId;
-  readonly name: string;
+interface Side {
+  readonly star: NakshatraId;
+  readonly pada: Pada;
+  /** Whose leaf the star came from, once it was read from a birth. */
+  readonly name?: string;
 }
+type Factor = ReturnType<typeof classicalPorutham>['factors'][number];
 
-const FACTOR_LABELS: Record<string, { en: string; ta: string; primary?: boolean }> = {
-  dina: { en: 'Dhinam (Daily ease)', ta: 'தினம் பொருத்தம்' },
-  gana: { en: 'Ganam (Temperament)', ta: 'கணம் பொருத்தம்' },
-  mahendra: { en: 'Mahendram (Flourishing)', ta: 'மகேந்திரம் பொருத்தம்' },
-  streeDeergha: { en: 'Stree Dheergam (Prosperity)', ta: 'ஸ்திரீ தீர்க்கம்' },
-  yoni: { en: 'Yoni (Warmth & closeness)', ta: 'யோனி பொருத்தம்' },
-  rasi: { en: 'Rasi (Emotional wavelength)', ta: 'ராசி பொருத்தம்', primary: true },
-  rasiLord: { en: 'Rasiyathipathi (Lord harmony)', ta: 'ராசியதிபதி பொருத்தம்', primary: true },
-  vasya: { en: 'Vasyam (Natural fondness)', ta: 'வசியம் பொருத்தம்' },
-  rajju: { en: 'Rajju (Life-path balance)', ta: 'ரஜ்ஜு பொருத்தம்', primary: true },
-  vedha: { en: 'Vedhai (Non-clash check)', ta: 'வேதை பொருத்தம்' },
+const moonOf = (birth: Birth): Side | null => {
+  const moon = natalOf(birth)?.chart.planets.find((p) => p.graha === 'chandran');
+  return moon ? { star: moon.star, pada: moon.pada as Pada, name: birth.name } : null;
 };
 
-/** Ten classical Tamil Thirumana Porutham factors powered by @naazhi/core classicalPorutham. */
+/** One of the two people: a star and a padam, or a birth to read them from. */
+function Person({
+  role,
+  side,
+  stars,
+  rasiNames,
+  locale,
+  onChange,
+}: {
+  role: 'bride' | 'groom';
+  side: Side;
+  stars: readonly { readonly id: NakshatraId; readonly name: string }[];
+  rasiNames: Readonly<Record<RasiId, string>>;
+  locale: Locale;
+  onChange: (side: Side) => void;
+}) {
+  const t = useTranslations('poruthamPage');
+  const unnamed = useTranslations('birth')('unnamed');
+  const feedback = useFeedback();
+  const [asking, setAsking] = useState(false);
+  const { kept, open } = useLeaves();
+
+  if (asking)
+    return (
+      <div className="bl pt-side" data-open>
+        <div className="bl-leaf nz-leaf olai-grain">
+          <i className="bl-hole" aria-hidden />
+          <BirthForm
+            from={null}
+            locale={locale}
+            title={t(role)}
+            done={t('find')}
+            onCancel={() => setAsking(false)}
+            onDone={(birth) => {
+              const found = moonOf(birth);
+              if (found) onChange(found);
+              setAsking(false);
+            }}
+          />
+        </div>
+      </div>
+    );
+
+  return (
+    <div className="pt-side" data-role={role}>
+      <div className="pt-leaf nz-leaf olai-grain">
+        <h2>
+          {t(role)}
+          {side.name && <small>{side.name}</small>}
+        </h2>
+        <label>
+          <span>{t('star')}</span>
+          <select
+            value={side.star}
+            onChange={async (e) => {
+              feedback.play('tick');
+              const leaf = kept.find((k) => k.id === e.target.value);
+              if (!leaf) return onChange({ star: e.target.value as NakshatraId, pada: side.pada });
+              const birth = await open(leaf).catch(() => null);
+              const found = birth && moonOf(birth);
+              if (found) onChange(found);
+            }}
+          >
+            {kept.length > 0 && (
+              <optgroup label={t('keptLeaves')}>
+                {kept.map((k) => (
+                  <option key={k.id} value={k.id}>
+                    {k.label || unnamed}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            <optgroup label={t('allStars')}>
+              {stars.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+        </label>
+        <label>
+          <span>{t('padam')}</span>
+          <select
+            value={side.pada}
+            onChange={(e) => {
+              feedback.play('tick');
+              onChange({ ...side, pada: Number(e.target.value) as Pada });
+            }}
+          >
+            {[1, 2, 3, 4].map((p) => (
+              <option key={p}>{p}</option>
+            ))}
+          </select>
+        </label>
+        <p>{t('rasiIs', { rasi: rasiNames[rasiOfPada(side.star, side.pada)] })}</p>
+      </div>
+      <button type="button" className="pt-find" onClick={() => setAsking(true)}>
+        {t('fromBirth')}
+      </button>
+    </div>
+  );
+}
+
+const LORDS: readonly GrahaId[] = [
+  'sevvai',
+  'sukran',
+  'budhan',
+  'chandran',
+  'suriyan',
+  'budhan',
+  'sukran',
+  'sevvai',
+  'guru',
+  'sani',
+  'sani',
+  'guru',
+];
+
+/** Ten ties between two stars, drawn as ten knots on one turmeric thread. */
 export function PoruthamWorkbench({
   locale,
   stars,
+  rasiNames,
+  grahaNames,
 }: {
   locale: Locale;
-  stars: readonly PoruthamStar[];
+  stars: readonly { readonly id: NakshatraId; readonly name: string }[];
+  rasiNames: Readonly<Record<RasiId, string>>;
+  grahaNames: Readonly<Record<GrahaId, string>>;
 }) {
   const t = useTranslations('poruthamPage');
   const feedback = useFeedback();
+  const start = useLeaves((s) => s.start);
+  useEffect(() => start(), [start]);
 
-  const [brideStar, setBrideStar] = useState<NakshatraId>('rohini');
-  const [bridePada, setBridePada] = useState<Pada>(2);
-  const [groomStar, setGroomStar] = useState<NakshatraId>('hastham');
-  const [groomPada, setGroomPada] = useState<Pada>(1);
-  const [streeRule, setStreeRule] = useState<'beyond-thirteenth' | 'beyond-seventh'>(
-    'beyond-thirteenth',
-  );
-  const [waiver, setWaiver] = useState<'review' | 'nava-any-condition'>('review');
+  const [bride, setBride] = useState<Side>({ star: 'rohini', pada: 2 });
+  const [groom, setGroom] = useState<Side>({ star: 'hastham', pada: 1 });
+  const [stree, setStree] = useState<'beyond-thirteenth' | 'beyond-seventh'>('beyond-thirteenth');
 
   const reading = useMemo(
     () =>
       classicalPorutham(
-        { star: brideStar, pada: bridePada },
-        { star: groomStar, pada: groomPada },
-        { streeDeergha: streeRule, waiver },
+        { star: bride.star, pada: bride.pada },
+        { star: groom.star, pada: groom.pada },
+        { streeDeergha: stree },
       ),
-    [bridePada, brideStar, groomPada, groomStar, streeRule, waiver],
+    [bride, groom, stree],
   );
+  const agree = reading.factors.filter((f) => f.outcome === 'meets').length;
+  const rajju = reading.factors.find((f) => f.id === 'rajju')!;
 
-  const meetsCount = reading.factors.filter((f) => f.outcome === 'meets').length;
+  const a = poruthamTraits(bride.star);
+  const b = poruthamTraits(groom.star);
+  const rasiA = rasiOfPada(bride.star, bride.pada);
+  const rasiB = rasiOfPada(groom.star, groom.pada);
+  const lordA = grahaNames[LORDS[RASI_IDS.indexOf(rasiA)]!];
+  const lordB = grahaNames[LORDS[RASI_IDS.indexOf(rasiB)]!];
+  const two = { a: rasiNames[rasiA], b: rasiNames[rasiB] };
 
+  /** Why a tie came out as it did, in the words a grandmother would use. */
+  const why = ({ id, outcome, reason }: Factor): string => {
+    switch (id) {
+      case 'dina':
+        if (bride.star === groom.star) return t('why.sameStar');
+        if (reason === 'named-pair-exception') return t('why.pairException');
+        if (reason === 'ninth-step-unspecified') return t('why.ninth');
+        return t('why.count', { n: reading.count });
+      case 'gana':
+        return a.gana === b.gana
+          ? t('why.ganaSame', { a: t(`gana.${a.gana}`) })
+          : t('why.gana', { a: t(`gana.${a.gana}`), b: t(`gana.${b.gana}`) });
+      case 'mahendra':
+        return t('why.count', { n: reading.count });
+      case 'streeDeergha':
+        return t('why.countFrom', { n: reading.count, min: stree === 'beyond-seventh' ? 7 : 13 });
+      case 'yoni':
+        return t(
+          outcome === 'meets'
+            ? 'why.yoniSame'
+            : outcome === 'mixed'
+              ? 'why.yoniOther'
+              : 'why.yoniFoe',
+          { a: t(`yoni.${a.yoni}`), b: t(`yoni.${b.yoni}`) },
+        );
+      case 'rasi': {
+        const n = ((RASI_IDS.indexOf(rasiB) - RASI_IDS.indexOf(rasiA) + 12) % 12) + 1;
+        return n === 1 ? t('why.rasiSame', two) : t('why.rasi', { n });
+      }
+      case 'rasiLord':
+        return lordA === lordB
+          ? t('why.lordSame', { a: lordA })
+          : t('why.lords', { a: lordA, b: lordB });
+      case 'vasya':
+        return t(outcome === 'meets' ? 'why.vasyaYes' : 'why.vasyaNo', two);
+      case 'rajju':
+        return a.rajju === b.rajju
+          ? t('why.rajjuSame', { a: t(`rajju.${a.rajju}`) })
+          : t('why.rajjuOther', { a: t(`rajju.${a.rajju}`), b: t(`rajju.${b.rajju}`) });
+      default:
+        if (bride.star === groom.star) return t('why.sameStar');
+        return t(outcome === 'does-not-meet' ? 'why.vedhaNo' : 'why.vedhaYes');
+    }
+  };
+
+  const side = { stars, rasiNames, locale };
   return (
-    <div className="space-y-12">
-      <section className="wb-panel nz-panel">
-        <div className="wb-two">
-          <div className="space-y-3">
-            <h2 className="font-display text-xl text-gold-bright">{t('bride')}</h2>
-            <div className="grid grid-cols-[1fr_auto] gap-3">
-              <label className="wb-field">
-                <span>{t('star')}</span>
-                <select
-                  value={brideStar}
-                  onChange={(e) => {
-                    feedback.play('tick');
-                    setBrideStar(e.target.value as NakshatraId);
-                  }}
-                >
-                  {stars.map((s, idx) => (
-                    <option key={s.id} value={s.id}>
-                      {idx + 1}. {s.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="wb-field">
-                <span>{t('pada')}</span>
-                <select
-                  value={bridePada}
-                  onChange={(e) => setBridePada(Number(e.target.value) as Pada)}
-                >
-                  {[1, 2, 3, 4].map((p) => (
-                    <option key={p} value={p}>
-                      {p}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <h2 className="font-display text-xl text-gold-bright">{t('groom')}</h2>
-            <div className="grid grid-cols-[1fr_auto] gap-3">
-              <label className="wb-field">
-                <span>{t('star')}</span>
-                <select
-                  value={groomStar}
-                  onChange={(e) => {
-                    feedback.play('tick');
-                    setGroomStar(e.target.value as NakshatraId);
-                  }}
-                >
-                  {stars.map((s, idx) => (
-                    <option key={s.id} value={s.id}>
-                      {idx + 1}. {s.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="wb-field">
-                <span>{t('pada')}</span>
-                <select
-                  value={groomPada}
-                  onChange={(e) => setGroomPada(Number(e.target.value) as Pada)}
-                >
-                  {[1, 2, 3, 4].map((p) => (
-                    <option key={p} value={p}>
-                      {p}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          </div>
+    <div className="tb">
+      <div className="pt">
+        <div className="pt-two">
+          <Person role="bride" side={bride} onChange={setBride} {...side} />
+          <Person role="groom" side={groom} onChange={setGroom} {...side} />
         </div>
 
-        <div className="flex flex-wrap gap-6 border-t border-line pt-4">
-          <div className="space-y-1.5">
-            <p className="text-xs font-semibold text-muted">{t('streeRule')}</p>
+        <div className="pt-sum" aria-live="polite">
+          <p className="pt-count">{t('summary', { n: agree })}</p>
+          <p>{t(rajju.outcome === 'meets' ? 'rajjuYes' : 'rajjuNo')}</p>
+        </div>
+
+        <ol
+          key={`${bride.star}${bride.pada}${groom.star}${groom.pada}${stree}`}
+          className="pt-thread"
+        >
+          {reading.factors.map((f) => (
+            <li key={f.id} data-tie={f.outcome}>
+              <svg aria-hidden viewBox="0 0 40 40" className="pt-knot">
+                {f.outcome === 'does-not-meet' ? (
+                  <path d="M20 0C20 6 16 8 19 13M21 27C25 32 20 34 20 40M19 13l-5 3M19 13l3 4M21 27l5-3M21 27l-3-4" />
+                ) : f.outcome === 'meets' ? (
+                  <>
+                    <path d="M20 0V40" />
+                    <path
+                      className="pt-tied"
+                      d="M20 20C10 9 5 17 12 21S31 12 28 20 12 30 12 21 24 8 28 20 30 31 20 20"
+                    />
+                  </>
+                ) : (
+                  <path d="M20 0C20 8 9 12 11 21S29 27 27 17 14 15 15 24 20 33 20 40" />
+                )}
+              </svg>
+              <div>
+                <h3>
+                  {t(`names.${f.id}`)} <small>{t(`about.${f.id}`)}</small>
+                </h3>
+                <p>{why(f)}</p>
+              </div>
+              <b>{t(`outcomes.${f.outcome}`)}</b>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div>
+        {reading.waiverReview && <p className="tb-note mb-3">{t('waiver')}</p>}
+        <p className="tb-note">{t('note')}</p>
+        <details className="tb-fold mt-2">
+          <summary>{t('rules')}</summary>
+          <div>
+            <p className="tb-note !mt-0">{t('streeRule')}</p>
             <Segmented
               label={t('streeRule')}
-              size="sm"
-              value={streeRule}
+              value={stree}
               onChange={(v) => {
                 feedback.play('toggle');
-                setStreeRule(v);
+                setStree(v);
               }}
               options={[
                 { value: 'beyond-thirteenth', label: t('beyond13') },
                 { value: 'beyond-seventh', label: t('beyond7') },
               ]}
             />
+            <p className="tb-note !mt-0">{t('source')}</p>
           </div>
-          <div className="space-y-1.5">
-            <p className="text-xs font-semibold text-muted">{t('waiverRule')}</p>
-            <Segmented
-              label={t('waiverRule')}
-              size="sm"
-              value={waiver}
-              onChange={(v) => {
-                feedback.play('toggle');
-                setWaiver(v);
-              }}
-              options={[
-                { value: 'review', label: t('waiverReview') },
-                { value: 'nava-any-condition', label: t('waiverApply') },
-              ]}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Summary & 10-factor classical table */}
-      <section className="space-y-5">
-        <AdhishthanaRule label={t('summary', { meets: meetsCount })} />
-        <p className="max-w-3xl text-ink-soft">{t('note')}</p>
-
-        <ul className="grid gap-4 sm:grid-cols-2">
-          {reading.factors.map((f, idx) => {
-            const meta = FACTOR_LABELS[f.id] ?? { en: f.id, ta: f.id };
-            return (
-              <li
-                key={f.id}
-                className="nz-panel flex flex-col justify-between gap-3 p-5"
-                style={
-                  meta.primary
-                    ? { boxShadow: 'inset 4px 0 0 var(--nz-gold), inset 0 0 0 1px var(--nz-line)' }
-                    : undefined
-                }
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <span className="font-mono text-xs text-muted">
-                      {String(idx + 1).padStart(2, '0')}
-                      {meta.primary ? ` · ${t('primaryThree')}` : ''}
-                    </span>
-                    <h3 className="font-display text-xl text-ink">{pick(meta, locale)}</h3>
-                  </div>
-                  <span className="wb-badge" data-tone={f.outcome}>
-                    {t(`outcomes.${f.outcome}`)}
-                  </span>
-                </div>
-                <p className="text-sm text-ink-soft">
-                  {t('sourceLabel')}: <code>{f.reason}</code>
-                </p>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+        </details>
+      </div>
     </div>
   );
 }

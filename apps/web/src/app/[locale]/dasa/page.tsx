@@ -14,7 +14,12 @@ type Props = { params: Promise<{ locale: Locale }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'dasaPage' });
-  return buildMetadata({ locale, path: '/dasa', title: t('title'), description: t('lead') });
+  return buildMetadata({
+    locale,
+    path: '/dasa',
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+  });
 }
 
 export default async function DasaPage({ params }: Props) {
@@ -32,8 +37,13 @@ export default async function DasaPage({ params }: Props) {
           { name: nav('dasa'), path: '/dasa' },
         ])}
       />
-      <PageHeader title={t('title')} lead={t('lead')} locale={locale} />
-      <Container size="wide" className="pb-20">
+      <PageHeader
+        title={t('title')}
+        lead={t('lead')}
+        locale={locale}
+        back={{ href: '/tools', label: nav('tools') }}
+      />
+      <Container size="wide">
         <DasaWorkbench
           locale={locale}
           grahas={grahaCards(locale)}

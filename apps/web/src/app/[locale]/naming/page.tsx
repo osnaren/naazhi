@@ -1,4 +1,5 @@
 import { NAKSHATRAS } from '@naazhi/content';
+import type { NakshatraId } from '@naazhi/core';
 import { pick, type Locale } from '@naazhi/i18n';
 import { Container } from '@naazhi/ui';
 import type { Metadata } from 'next';
@@ -13,7 +14,12 @@ type Props = { params: Promise<{ locale: Locale }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'namingPage' });
-  return buildMetadata({ locale, path: '/naming', title: t('title'), description: t('lead') });
+  return buildMetadata({
+    locale,
+    path: '/naming',
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+  });
 }
 
 export default async function NamingPage({ params }: Props) {
@@ -31,11 +37,20 @@ export default async function NamingPage({ params }: Props) {
           { name: nav('naming'), path: '/naming' },
         ])}
       />
-      <PageHeader title={t('title')} lead={t('lead')} locale={locale} />
-      <Container size="wide" className="pb-20">
+      <PageHeader
+        title={t('title')}
+        lead={t('lead')}
+        locale={locale}
+        back={{ href: '/tools', label: nav('tools') }}
+      />
+      <Container size="wide">
         <NamingWorkbench
-          locale={locale}
-          stars={NAKSHATRAS.map((n) => ({ id: n.id, name: pick(n.name, locale) }))}
+          starNames={
+            Object.fromEntries(NAKSHATRAS.map((n) => [n.id, pick(n.name, locale)])) as Record<
+              NakshatraId,
+              string
+            >
+          }
         />
       </Container>
     </>

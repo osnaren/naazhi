@@ -13,7 +13,12 @@ type Props = { params: Promise<{ locale: Locale }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'lagnamPage' });
-  return buildMetadata({ locale, path: '/lagnam', title: t('title'), description: t('lead') });
+  return buildMetadata({
+    locale,
+    path: '/lagnam',
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+  });
 }
 
 export default async function LagnamPage({ params }: Props) {
@@ -31,8 +36,13 @@ export default async function LagnamPage({ params }: Props) {
           { name: nav('lagnam'), path: '/lagnam' },
         ])}
       />
-      <PageHeader title={t('title')} lead={t('lead')} locale={locale} />
-      <Container size="wide" className="pb-20">
+      <PageHeader
+        title={t('title')}
+        lead={t('lead')}
+        locale={locale}
+        back={{ href: '/tools', label: nav('tools') }}
+      />
+      <Container size="wide">
         <LagnamBoard
           locale={locale}
           rasis={RASIS.map((r) => ({ id: r.id, name: pick(r.name, locale) }))}

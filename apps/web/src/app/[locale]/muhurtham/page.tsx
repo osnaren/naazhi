@@ -1,4 +1,6 @@
-import type { Locale } from '@naazhi/i18n';
+import { NAKSHATRAS } from '@naazhi/content';
+import type { NakshatraId } from '@naazhi/core';
+import { pick, type Locale } from '@naazhi/i18n';
 import { Container } from '@naazhi/ui';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -12,7 +14,12 @@ type Props = { params: Promise<{ locale: Locale }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'muhurthamPage' });
-  return buildMetadata({ locale, path: '/muhurtham', title: t('title'), description: t('lead') });
+  return buildMetadata({
+    locale,
+    path: '/muhurtham',
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+  });
 }
 
 export default async function MuhurthamPage({ params }: Props) {
@@ -30,9 +37,22 @@ export default async function MuhurthamPage({ params }: Props) {
           { name: nav('muhurtham'), path: '/muhurtham' },
         ])}
       />
-      <PageHeader title={t('title')} lead={t('lead')} locale={locale} />
-      <Container size="wide" className="pb-20">
-        <MuhurthamWorkbench locale={locale} />
+      <PageHeader
+        title={t('title')}
+        lead={t('lead')}
+        locale={locale}
+        back={{ href: '/tools', label: nav('tools') }}
+      />
+      <Container size="wide">
+        <MuhurthamWorkbench
+          locale={locale}
+          starNames={
+            Object.fromEntries(NAKSHATRAS.map((n) => [n.id, pick(n.name, locale)])) as Record<
+              NakshatraId,
+              string
+            >
+          }
+        />
       </Container>
     </>
   );

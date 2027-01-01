@@ -52,7 +52,12 @@ export default async function TodayPage({ params }: Props) {
           })),
         }}
       />
-      <PageHeader title={t('title')} lead={t('lead')} locale={locale} />
+      <PageHeader
+        title={t('title')}
+        lead={t('lead')}
+        locale={locale}
+        back={{ href: '/tools', label: nav('tools') }}
+      />
       <Container size="wide" className="space-y-20 pb-24">
         <TodayDashboard
           locale={locale}
