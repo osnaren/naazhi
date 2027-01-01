@@ -11,6 +11,7 @@ export { NAKSHATRAS } from './generated/nakshatras';
 export { NUMBERS } from './generated/numbers';
 export { RASIS } from './generated/rasis';
 export { PHASES } from './generated/roadmap';
+export { TITLES } from './generated/titles';
 export { dayLook, matchesDay, type DayFacts, type DayLook } from './days';
 export { findGraha, getGraha } from './find/graha';
 export { findLesson } from './find/lesson';

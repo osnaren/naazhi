@@ -1,5 +1,5 @@
 import { isFestivalQuery, routeCalendarQuery, type RoutedQuery } from '@naazhi/ai';
-import { DAYS, GRAHAS, LESSONS, NAKSHATRAS, NUMBERS, RASIS } from '@naazhi/content';
+import { DAYS, TITLES } from '@naazhi/content';
 import { addDays } from '@naazhi/core';
 import type { Localized } from '@naazhi/i18n';
 import { liveTools } from '@/registry/tools';
@@ -54,24 +54,32 @@ const PAGES: readonly (Page & { readonly words: string })[] = (
       title: { en: 'Fly past the nine', ta: 'நவகிரகப் பயணம்' },
       kind: 'tool' as const,
     },
-    ...GRAHAS.map((g) => ({ href: `/grahas/${g.id}`, title: g.name, kind: 'graha' as const })),
-    ...RASIS.map((r) => ({
+    ...TITLES.grahas.map((g) => ({
+      href: `/grahas/${g.id}`,
+      title: g.name,
+      kind: 'graha' as const,
+    })),
+    ...TITLES.rasis.map((r) => ({
       href: `/rasis/${r.id}`,
       title: r.name,
       kind: 'rasi' as const,
       also: r.western,
     })),
-    ...NAKSHATRAS.map((n) => ({
+    ...TITLES.nakshatras.map((n) => ({
       href: `/nakshatras/${n.id}`,
       title: n.name,
       kind: 'star' as const,
     })),
-    ...NUMBERS.map((_, i) => ({
+    ...Array.from({ length: TITLES.numbers }, (_, i) => ({
       href: `/numbers/${i + 1}`,
       title: { en: `Number ${i + 1}`, ta: `எண் ${i + 1}` },
       kind: 'number' as const,
     })),
-    ...LESSONS.map((l) => ({ href: `/learn/${l.slug}`, title: l.title, kind: 'lesson' as const })),
+    ...TITLES.lessons.map((l) => ({
+      href: `/learn/${l.slug}`,
+      title: l.title,
+      kind: 'lesson' as const,
+    })),
   ] as (Page & { also?: string })[]
 ).map((p) => ({
   ...p,

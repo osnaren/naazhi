@@ -373,3 +373,45 @@ html[data-letters='huge'] {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
 }
+
+/* On the board of lessons: large on the leaf to read next, small on the rest where there is room. */
+.nz-chuvadi a > .nz-chuvadi-plate {
+  display: none;
+}
+.nz-chuvadi-plate .ink {
+  max-height: 100%;
+}
+.nz-chuvadi-plate .ink * {
+  vector-effect: non-scaling-stroke;
+}
+.nz-chuvadi li[data-next] a > .nz-chuvadi-plate {
+  display: block;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  max-width: 30rem;
+  margin-bottom: 14px;
+}
+.nz-chuvadi li[data-next] a > b {
+  align-self: start;
+  margin-top: 1.5rem;
+}
+.nz-chuvadi li[data-next] a:not([data-done]) > span:not(.nz-chuvadi-plate) {
+  grid-column: 2 / -1;
+}
+html[data-letters='huge'] .nz-chuvadi li[data-next] a > span {
+  grid-column: 1 / -1 !important;
+}
+.nz-chuvadi li[data-next] .ink {
+  stroke-width: 1.5;
+}
+@media (min-width: 640px) {
+  html:not([data-letters='huge']) .nz-chuvadi li:not([data-next]) a > .nz-chuvadi-plate {
+    display: block;
+    width: 148px;
+    height: 74px;
+  }
+  .nz-chuvadi li:not([data-next]) .ink {
+    height: 100%;
+    stroke-width: 0.9;
+  }
+}
