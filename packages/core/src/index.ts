@@ -11,6 +11,7 @@ export * from './vakya';
 export * from './vakya-lunar';
 export * from './natal';
 export * from './sky';
+export * from './star-dates';
 export * from './civil-time';
 export * from './calendar-range';
 export * from './timing-windows';
