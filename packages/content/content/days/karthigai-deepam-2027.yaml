@@ -1,6 +1,6 @@
 id: karthigai-deepam-2027
 match:
-  date: '2027-12-13'
+  date: '2027-12-11'
 priority: 46
 title: { en: Karthigai Deepam, ta: திருக்கார்த்திகை தீபம் }
 greeting:
@@ -15,4 +15,4 @@ river:
   lamps: 108
 sound: temple
 review: confirmed
-source: '2027 Karthigai Pournami + Karthigai star evening rule computed by local ephemeris.'
+source: 'ePanchang Tamil festivals 2027 (Saturday 11 December). The Karthigai star holds at dusk on that day, and not on the days after.'

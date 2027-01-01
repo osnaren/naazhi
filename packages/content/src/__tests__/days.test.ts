@@ -21,6 +21,25 @@ function factsFor(date: string): DayFacts {
   };
 }
 
+/** Published dates, so a day file can never be its own evidence. */
+const PUBLISHED_2027 = {
+  // Tamil Nadu Government Gazette 437, public holidays for 2027
+  '2027-01-15': 'thai-pongal',
+  '2027-04-14': 'tamil-puthandu',
+  '2027-09-04': 'vinayagar-chaturthi-2027',
+  '2027-10-28': 'deepavali-2027',
+  // ePanchang, Tamil festivals 2027, Chennai
+  '2027-01-22': 'thai-poosam-2027',
+  '2027-03-06': 'mahashivaratri-2027',
+  '2027-12-11': 'karthigai-deepam-2027',
+};
+
+describe('special days', () => {
+  it.each(Object.entries(PUBLISHED_2027))('puts %s on the published day', (date, id) => {
+    expect(dayLook(factsFor(date)).days.map((d) => d.id)).toContain(id);
+  });
+});
+
 describe('dayLook', () => {
   it('gives an ordinary day the ordinary look', () => {
     expect(dayLook(plain)).toMatchObject({
