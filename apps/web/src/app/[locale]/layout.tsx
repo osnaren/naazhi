@@ -8,7 +8,7 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { GroundLayer } from '@/components/layout/ground';
 import { PlacesBar } from '@/components/layout/places-bar';
-import { OffPaper } from '@/components/layout/site-chrome';
+import { HeaderSlot, OffPaper } from '@/components/layout/site-chrome';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { TEXTURES } from '@/components/layout/textures';
@@ -125,8 +125,10 @@ export default async function LocaleLayout({
               <OffPaper>
                 <LamplightLayer />
                 <StageHost />
-                <SiteHeader locale={locale as Locale} />
               </OffPaper>
+              <HeaderSlot>
+                <SiteHeader locale={locale as Locale} />
+              </HeaderSlot>
               <main id="main" className="relative z-[1]">
                 {children}
               </main>

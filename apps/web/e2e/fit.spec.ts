@@ -44,12 +44,12 @@ for (const [width, height] of SIZES) {
           const answers = page.locator('.pp-layer:not([inert]) .pp-answers');
           await expect(answers).toBeVisible();
           expect(await read(page)).toEqual([]);
-          // Both answers stand on the screen without scrolling, and above the bar of places.
-          const bar = (await page.locator('.nz-places').boundingBox())!;
+          // Both answers stand on the screen without scrolling, and above the bar of places on phones.
+          const bar = width < 900 ? (await page.locator('.nz-places').boundingBox())! : null;
           for (const box of await answers.locator('> *').all()) {
             const at = (await box.boundingBox())!;
             expect(at.y).toBeGreaterThanOrEqual(0);
-            if (width < 1000) expect(at.y + at.height).toBeLessThanOrEqual(bar.y + 1);
+            if (bar) expect(at.y + at.height).toBeLessThanOrEqual(bar.y + 1);
             else expect(at.y + at.height).toBeLessThanOrEqual(height);
           }
         });

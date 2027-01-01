@@ -2,7 +2,7 @@
 
 import { dayMoment } from '@naazhi/core';
 import { solarHour } from '@naazhi/design';
-import { kolamForDate, type Kolam } from '@naazhi/kolam';
+import { kolamForContext, type Kolam } from '@naazhi/kolam';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Day } from './day';
 import { River } from './river/river';
@@ -18,6 +18,8 @@ export interface RiverState {
   hole: Box;
   /** The window on the wall, in screen pixels. */
   pane: Box | null;
+  /** The framed Kaveri verandah window on desktop, in screen pixels. */
+  verandah: Box | null;
   /** 0 the sheet, 1 the full river. */
   open: number;
   /** 0 the sheet, 1 the wall. */
@@ -75,6 +77,7 @@ export function useRiver(
   canvas: RefObject<HTMLCanvasElement | null>,
   state: RefObject<RiverState>,
   still: boolean,
+  active = true,
 ) {
   const [ready, setReady] = useState(false);
   const [flat, setFlat] = useState(false);
@@ -84,6 +87,7 @@ export function useRiver(
   }, [still]);
 
   useEffect(() => {
+    if (!active) return;
     const el = canvas.current;
     if (!el) return;
     let last = 0;
@@ -105,6 +109,7 @@ export function useRiver(
     let river: River | StillRiver;
     const arrived = () => {
       dirty = true;
+      painted = false;
       settling = 3;
     };
     try {
@@ -161,6 +166,7 @@ export function useRiver(
       return did;
     };
     let drawn = false;
+    let painted = false;
     let before = 0;
 
     const draw = (t: number) => {
@@ -169,7 +175,7 @@ export function useRiver(
       if (drawn && !flat) ease(t - before);
       drawn = false;
       before = t;
-      if (!s.day || document.hidden) return;
+      if (!s.day || (document.hidden && painted)) return;
       if (moves(s, t)) busy = t;
       const resting = !flat && (stillRef.current || (t - busy > 700 && sharpness < 1));
       if (resting !== calm) {
@@ -191,26 +197,37 @@ export function useRiver(
       const scroll = window.scrollY;
       const hole: Box = { ...s.hole, y: s.hole.y - scroll };
       const full: Box = { x: 0, y: 0, w: W, h: H };
-      let view: Box = {
+      const holeView: Box = {
         x: hole.x - hole.w * 0.05,
-        y: hole.y - hole.h * 0.04 + scroll * 0.3,
+        y: hole.y - hole.h * 0.04 + scroll * 0.12,
         w: hole.w * 1.1,
         h: hole.h * 1.08,
       };
-      let clip: Box = { x: hole.x - 14, y: hole.y - 40, w: hole.w + 28, h: hole.h + 80 };
-      if (s.beside) view = clip = full;
+      const holeClip: Box = { x: hole.x - 14, y: hole.y - 40, w: hole.w + 28, h: hole.h + 80 };
+      const desktopSpread = s.beside && s.verandah !== null && s.open === 0 && s.wall === 0;
+      let view: Box = holeView;
+      let clip: Box = holeClip;
+      if (s.beside && !s.verandah) view = clip = full;
       if (s.wall > 0 && s.pane) {
-        view = mixBox(view, s.pane, s.wall);
+        view = mixBox(s.verandah ?? view, s.pane, s.wall);
         clip = s.wall > 0.02 ? (s.wall > 0.98 ? s.pane : full) : clip;
       }
       if (s.open > 0) {
-        view = mixBox(view, full, s.open);
+        view = mixBox(s.verandah ?? view, full, s.open);
         clip = full;
       }
-      if (clip.y + clip.h < 0 || clip.y > H) return;
+      const verandahVisible =
+        desktopSpread &&
+        s.verandah !== null &&
+        s.verandah.w > 0 &&
+        s.verandah.h > 0 &&
+        s.verandah.y + s.verandah.h > 0 &&
+        s.verandah.y < H;
+      const primaryVisible = clip.y + clip.h >= 0 && clip.y <= H;
+      if (!primaryVisible && !verandahVisible) return;
       if (held) {
         const now = JSON.stringify([
-          ...[view, clip, s.day.date, s.day.city.id, (s.time / 60_000) | 0],
+          ...[view, clip, s.verandah, s.day.date, s.day.city.id, (s.time / 60_000) | 0],
           s.floated.length,
           Math.round(s.below),
           s.aside | 0,
@@ -220,6 +237,7 @@ export function useRiver(
       }
       dirty = false;
       drawn = true;
+      painted = true;
       const target = dayMoment(s.day.windows, s.time).tone === 'quiet' ? 1 : 0;
       quiet = quiet === null || held ? target : mix(quiet, target, 0.035);
       const { sunrise, sunset } = s.day.reading.kalams;
@@ -229,14 +247,16 @@ export function useRiver(
       const stays = isStill() || Boolean(peopleOn(s.day.look.art));
       s.floated = stays ? s.floated.slice(-PLACES) : s.floated.filter((l) => t - l.at < 44_000);
       if (kolam?.date !== s.day.date)
-        kolam = { date: s.day.date, of: kolamForDate(s.day.date, s.day.look.days.length > 0) };
-      river.draw({
+        kolam = {
+          date: s.day.date,
+          of: kolamForContext('daily', s.day.date, { special: s.day.look.days.length > 0 }),
+        };
+      const shared = {
         kolam: {
           of: kolam.of,
           drawn: isStill() || !s.kolamAt ? 1 : Math.min(1, Math.max(0, t - s.kolamAt) / KOLAM_MS),
         },
         art: s.day.look.art,
-        shape: H > W * 1.05 ? 'tall' : 'wide',
         time: seconds,
         hour: solarHour(s.time, +sunrise, +sunset),
         moonPhase: s.day.reading.lunarPhase,
@@ -244,10 +264,10 @@ export function useRiver(
         drift: s.day.look.river.drift,
         lamps: lampsFor(s.day, s.time),
         quiet,
-        view,
-        clip,
         below: s.below * s.open,
-        covered: (s.beside ? s.covered * (1 - s.open) * (1 - s.wall) : 0) + s.aside * s.open,
+        covered:
+          (s.beside && !s.verandah ? s.covered * (1 - s.open) * (1 - s.wall) : 0) +
+          s.aside * s.open,
         tilt: s.tilt,
         ripples: s.ripples.map((r) => ({ x: r.x, y: r.y, age: (t - r.at) / 1000 })),
         floated: s.floated.map((l) => ({
@@ -255,7 +275,41 @@ export function useRiver(
           age: stays ? 1 : (t - l.at) / 1000,
           place: stays ? l.n % PLACES : undefined,
         })),
-      });
+      };
+      if (desktopSpread) {
+        river.draw(
+          {
+            ...shared,
+            shape: 'tall',
+            view: holeView,
+            clip: primaryVisible ? holeClip : { x: 0, y: 0, w: 0, h: 0 },
+          },
+          true,
+        );
+        if (verandahVisible && s.verandah) {
+          river.draw(
+            {
+              ...shared,
+              shape: 'wide',
+              view: s.verandah,
+              clip: s.verandah,
+              covered: 0,
+              below: 0,
+            },
+            false,
+          );
+        }
+      } else {
+        river.draw(
+          {
+            ...shared,
+            shape: H > W * 1.05 ? 'tall' : 'wide',
+            view,
+            clip,
+          },
+          true,
+        );
+      }
     };
 
     const lost = (e: Event) => {
@@ -270,6 +324,7 @@ export function useRiver(
     size();
     window.addEventListener('resize', size);
     window.addEventListener('scroll', nudge, { passive: true });
+    document.addEventListener('visibilitychange', nudge);
     el.addEventListener('webglcontextlost', lost);
     frame = requestAnimationFrame((t) => {
       draw(t);
@@ -279,10 +334,11 @@ export function useRiver(
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', size);
       window.removeEventListener('scroll', nudge);
+      document.removeEventListener('visibilitychange', nudge);
       el.removeEventListener('webglcontextlost', lost);
       river.dispose();
     };
-  }, [canvas, flat, state]);
+  }, [active, canvas, flat, state]);
 
   return { ready, flat };
 }

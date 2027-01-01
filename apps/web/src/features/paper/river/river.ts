@@ -156,15 +156,17 @@ export class River {
     return null;
   }
 
-  draw(given: RiverFrame) {
+  draw(given: RiverFrame, clearCanvas = true) {
     const f = framing(given.view, given.shape, given.art, given.below);
     const frame = withRoom(given, f);
     const { gl, scene, width: W, height: H, ratio } = this;
     const { view, clip } = frame;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
-    gl.disable(gl.SCISSOR_TEST);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
+    if (clearCanvas) {
+      gl.disable(gl.SCISSOR_TEST);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
     if (clip.w <= 0 || clip.h <= 0 || view.w <= 0) return;
     gl.enable(gl.SCISSOR_TEST);
     gl.scissor(

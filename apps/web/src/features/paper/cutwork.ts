@@ -1,4 +1,4 @@
-import { hashText, kolamForDate, seeded, strandPath } from '@naazhi/kolam';
+import { hashText, kolamForContext, seeded, strandPath } from '@naazhi/kolam';
 import { DIGITS } from './digits';
 
 export interface CutDigits {
@@ -43,7 +43,7 @@ const n = (v: number) => Math.round(v * 10) / 10;
 
 /** The date's own kolam, pricked through the paper. The same one is drawn on the landing outside. */
 export function prickedKolam(date: string, special: boolean, w: number, h: number): Cut {
-  const k = kolamForDate(date, special);
+  const k = kolamForContext('daily', date, { special });
   // Larger than the sheet, as if the paper was laid over a kolam and only part of it was traced.
   const s = (Math.max(w, h * 1.2) * 0.54) / k.reach;
   const x = w / 2;

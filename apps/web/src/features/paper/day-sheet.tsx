@@ -24,7 +24,13 @@ const partsOf = (words: SpanWords) =>
   words.toPart ? `${words.fromPart} – ${words.toPart}` : words.fromPart;
 
 /** What the day is known by, on one line. A second name that does not fit is counted instead. */
-function DayNames({ names }: { names: readonly string[] }) {
+function DayNames({
+  names,
+  onKarinaal,
+}: {
+  names: readonly { text: string; karinaal?: boolean }[];
+  onKarinaal?: () => void;
+}) {
   const list = useRef<HTMLUListElement>(null);
   useEffect(() => {
     const ul = list.current;
@@ -39,8 +45,16 @@ function DayNames({ names }: { names: readonly string[] }) {
   }, []);
   return (
     <ul className="pp-names" ref={list}>
-      {names.map((name) => (
-        <li key={name}>{name}</li>
+      {names.map((item) => (
+        <li key={item.text}>
+          {item.karinaal && onKarinaal ? (
+            <button type="button" className="pp-name-btn" onClick={onKarinaal}>
+              {item.text}
+            </button>
+          ) : (
+            item.text
+          )}
+        </li>
       ))}
     </ul>
   );
@@ -56,6 +70,8 @@ export function DaySheet({
   children,
   onNumber,
   onExplain,
+  onPreviewTime,
+  onStretch,
   innerRef,
   live,
   letters,
@@ -69,7 +85,9 @@ export function DaySheet({
   top?: ReactNode;
   onNumber?: () => void;
   children?: ReactNode;
-  onExplain?: (id: 'nalla' | 'rahu' | 'abhijit' | 'thithi' | 'star') => void;
+  onExplain?: (id: 'nalla' | 'rahu' | 'abhijit' | 'thithi' | 'star' | 'karinaal') => void;
+  onPreviewTime?: (ms: number | null) => void;
+  onStretch?: () => void;
   innerRef?: Ref<HTMLElement>;
   live: boolean;
   /** Set when a person's letters are large for this sheet: words then leave the number's side. */
@@ -210,12 +228,10 @@ export function DaySheet({
               </div>
             )}
             {onNumber && (
-              // The number is a window; a tap goes through it. The labelled button is below.
-              <button
-                type="button"
+              // Decorative pointer pass-through over the cut-out date; keyboard users use the labelled river button below.
+              <span
                 className="pp-through"
-                tabIndex={-1}
-                aria-hidden
+                aria-hidden="true"
                 style={{
                   left: layout.digits.x,
                   top: layout.digits.y,
@@ -251,18 +267,25 @@ export function DaySheet({
             {names.length > 0 && (
               <DayNames
                 key={names.map((n) => n.en).join()}
-                names={names
-                  .slice(0, 2)
-                  .map((n) =>
+                onKarinaal={onExplain ? () => onExplain('karinaal') : undefined}
+                names={names.slice(0, 2).map((n) => ({
+                  text:
                     /ekadasi/i.test(n.en) && fastFrom
                       ? t('nameFrom', { name: pick(n, locale), time: fastFrom })
                       : pick(n, locale),
-                  )}
+                  karinaal: /kari\s*naal/i.test(n.en),
+                }))}
               />
             )}
           </div>
 
-          <DayArc day={day} now={isToday ? now : 0} locale={locale}>
+          <DayArc
+            day={day}
+            now={isToday ? now : 0}
+            locale={locale}
+            onPreviewTime={onPreviewTime}
+            onStretch={onStretch}
+          >
             <p className="pp-now-lead" role={live ? 'status' : undefined} aria-live="off">
               {line.lead}
             </p>
@@ -274,6 +297,11 @@ export function DaySheet({
               type="button"
               className="pp-good"
               onClick={() => onExplain?.(day.good.id as 'nalla' | 'abhijit')}
+              onPointerEnter={() => {
+                const first = day.good.windows[0];
+                if (first) onPreviewTime?.((+first.start + +first.end) / 2);
+              }}
+              onPointerLeave={() => onPreviewTime?.(null)}
               data-testid="good-time"
             >
               <span className="pp-label">{nameOf(day.good.id)}</span>
@@ -298,6 +326,8 @@ export function DaySheet({
               type="button"
               className="pp-rahu"
               onClick={() => onExplain?.('rahu')}
+              onPointerEnter={() => onPreviewTime?.((+rahu.start + +rahu.end) / 2)}
+              onPointerLeave={() => onPreviewTime?.(null)}
               data-testid="rahu-kalam"
               data-state={rahuOver ? 'past' : undefined}
             >

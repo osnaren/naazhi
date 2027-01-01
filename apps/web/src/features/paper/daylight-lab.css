@@ -1,0 +1,185 @@
+/* Exhibit 1: Stretch the Daylight interactive 8-part solar lab */
+.nz-dlab {
+  display: grid;
+  gap: 18px;
+  margin-top: 10px;
+}
+.nz-dlab-status {
+  display: inline-flex;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 3px;
+  background: rgb(74 45 15 / 0.12);
+  color: #3d220a;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.nz-dlab-status[data-sim] {
+  background: #8a2c1c;
+  color: #fff3dc;
+}
+.nz-dlab-result {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border-left: 4px solid #8a2c1c;
+  background: rgb(255 250 236 / 0.72);
+  color: #26160a;
+}
+.nz-dlab-kicker {
+  display: block;
+  color: #6b3c14;
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+.nz-dlab-clock {
+  display: block;
+  font-size: clamp(1.4rem, 4vw, 1.9rem);
+  font-stretch: 80%;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.15;
+}
+.nz-dlab-formula {
+  color: #4a3219;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+.nz-dlab-bar {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.nz-dlab-seg {
+  display: flex;
+  min-height: 58px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 2px;
+  border: 1.5px solid rgb(74 45 15 / 0.34);
+  border-radius: 3px;
+  background: rgb(255 250 236 / 0.6);
+  color: #26160a;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.nz-dlab-seg b {
+  font-size: 1rem;
+  line-height: 1.1;
+}
+.nz-dlab-seg small {
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+.nz-dlab-seg[data-rahu] {
+  border-color: #26160a;
+  background:
+    repeating-linear-gradient(128deg, transparent 0 4px, rgb(255 243 220 / 0.16) 4px 6px), #26160a;
+  color: #fff3dc;
+}
+.nz-dlab-seg[data-yama] {
+  border-color: #8a2c1c;
+  background: rgb(138 44 28 / 0.16);
+}
+.nz-dlab-seg[data-gulikai] {
+  border-color: #1f553f;
+  background: rgb(31 85 63 / 0.16);
+}
+.nz-dlab-controls {
+  display: grid;
+  gap: 14px;
+  color: #26160a;
+}
+.nz-dlab-field {
+  display: grid;
+  gap: 6px;
+  font-size: 0.98rem;
+}
+.nz-dlab-field b {
+  font-variant-numeric: tabular-nums;
+}
+.nz-dlab-inputs {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  grid-template-columns: 1fr auto;
+}
+.nz-dlab-inputs input[type='range'] {
+  width: 100%;
+  min-height: 40px;
+  accent-color: #8a2c1c;
+}
+.nz-dlab-inputs input[type='time'] {
+  min-height: 42px;
+  padding: 4px 8px;
+  border: 1.5px solid rgb(74 45 15 / 0.4);
+  border-radius: 4px;
+  background: #fff9ea;
+  color: #26160a;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.nz-dlab-days legend {
+  margin-bottom: 6px;
+  font-size: 0.96rem;
+  font-weight: 600;
+}
+.nz-dlab-days > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.nz-dlab-days button {
+  min-width: 48px;
+  min-height: 42px;
+  padding: 0 11px;
+  border: 1.5px solid rgb(74 45 15 / 0.35);
+  border-radius: 3px;
+  background: rgb(255 250 236 / 0.65);
+  color: #26160a;
+  font-weight: 600;
+}
+.nz-dlab-days button[aria-pressed='true'] {
+  border-color: #26160a;
+  background: #26160a;
+  color: #fff3dc;
+}
+.nz-dlab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.nz-dlab-btn {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  border: 1.5px solid rgb(74 45 15 / 0.45);
+  border-radius: 3px;
+  background: rgb(255 250 236 / 0.72);
+  color: #26160a;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.nz-dlab-reset {
+  border-color: #8a2c1c;
+  background: #8a2c1c;
+  color: #fff3dc;
+}
+.nz-dlab-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #26160a;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+.nz-dlab-table :is(th, td) {
+  padding: 7px 6px;
+  border-top: 1px solid rgb(74 45 15 / 0.22);
+  text-align: left;
+}
+.nz-dlab-table tr[data-rahu] {
+  background: rgb(38 22 10 / 0.12);
+  font-weight: 700;
+}

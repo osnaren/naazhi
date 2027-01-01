@@ -21,6 +21,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
         changeFrequency: 'weekly' as const,
       })),
     { path: '/roadmap', priority: 0.5, changeFrequency: 'monthly' },
+    { path: '/sources', priority: 0.6, changeFrequency: 'monthly' },
+    { path: '/privacy', priority: 0.6, changeFrequency: 'monthly' },
     ...ROOT_NUMBERS.map((n) => ({
       path: `/numbers/${n}`,
       priority: 0.7,

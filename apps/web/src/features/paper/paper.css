@@ -46,6 +46,7 @@ html[data-paper='river'] {
   background: var(--pp-first, #a3203a);
 }
 .pp-sky,
+.pp-wall-ground,
 .pp-river-canvas {
   position: fixed;
   inset: 0;
@@ -53,7 +54,15 @@ html[data-paper='river'] {
   width: 100vw;
   height: 100lvh;
 }
+.pp-wall-ground {
+  display: none;
+  pointer-events: none;
+  background-color: var(--nz-bg);
+  background-image:
+    radial-gradient(66% 48% at 78% 6%, rgb(255 244 208 / 0.28), transparent 70%), var(--nz-tooth);
+}
 .pp-river-canvas {
+  z-index: 1;
   height: 100%;
   opacity: 0;
   transition: opacity 0.6s;
@@ -61,6 +70,11 @@ html[data-paper='river'] {
 }
 .pp-river-canvas[data-ready] {
   opacity: 1;
+}
+
+.pp-spread {
+  position: relative;
+  z-index: 2;
 }
 
 /* ------------------------------------------------------------------ The pack of sheets */
@@ -236,20 +250,34 @@ html[data-paper='river'] {
 }
 .pp-city {
   position: relative;
-  display: flex;
+  display: inline-flex;
   min-height: 44px;
   align-items: center;
-  gap: 4px;
-  font-size: 0.98rem;
+  font-size: 1rem;
   font-weight: 600;
 }
+.pp-city-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+}
 .pp-city select {
-  padding: 6px 2px 6px 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   appearance: none;
   background: transparent;
-  color: inherit;
+  color: transparent;
   cursor: pointer;
-  font: inherit;
+  font-size: 1rem;
+  opacity: 0;
+}
+.pp-city:has(select:focus-visible) {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 .pp-city option {
   background: #fff;
@@ -375,68 +403,154 @@ html[data-paper='river'] {
   font-size: 0.92rem;
   font-weight: 600;
 }
+.pp-name-btn {
+  display: inline;
+  padding: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
 .pp-now-lead {
-  font-size: 1.2rem;
-  font-weight: 650;
-  line-height: 1.2;
+  font-size: 1.12rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 680;
+  line-height: 1.24;
   text-wrap: balance;
 }
 .pp-now-body {
   margin-top: 2px;
   color: var(--pp-soft);
-  font-size: 0.98rem;
-  line-height: 1.22;
+  font-size: 0.94rem;
+  line-height: 1.24;
   text-wrap: balance;
 }
 
-.pp-arc {
+/* ------------------------------------------------------------------ Die-cut Solar Yaamam Ribbon */
+.pp-ribbon {
+  display: grid;
+  gap: 7px;
+  margin-top: 8px;
+}
+.pp-ribbon-track {
   position: relative;
-  margin: 2px -6px 0;
+  height: 22px;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--pp-ink) 14%, var(--pp-shade));
+  box-shadow:
+    inset 0 1.5px 3px rgb(0 0 0 / 0.24),
+    inset 0 0 0 1px color-mix(in oklab, var(--pp-ink) 28%, transparent);
+  cursor: ew-resize;
+  touch-action: pan-y;
 }
-.pp-arc svg {
-  display: block;
-  width: 100%;
-  overflow: visible;
-}
-/* Paper showing through, to keep a mark clear of the line under it. */
-.pp-arc-clear {
-  fill: var(--pp-shade);
-}
-/* The words stand under the sun's path, on the ground, where it is widest. */
-.pp-arc {
-  container-type: inline-size;
-}
-.pp-arc .pp-now {
+.pp-ribbon-eighths {
   position: absolute;
-  right: 11%;
-  bottom: 20.5%;
-  left: 11%;
-  text-align: center;
+  inset: 0;
+  pointer-events: none;
 }
-.pp-arc .pp-now-lead {
-  font-size: min(1.34rem, 5.7cqi);
-  font-weight: 700;
-}
-/* Up here the arch is narrower than the ground, and Tamil is wider than English. */
-.pp-arc .pp-now-lead:lang(ta) {
-  font-size: min(1.24rem, 5cqi);
-}
-.pp-arc .pp-now-body {
-  padding: 0 2%;
-  font-size: min(1.06rem, 4.5cqi);
-}
-.pp-arc-ends {
+.pp-ribbon-eighths i {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 1px;
+  background: color-mix(in oklab, var(--pp-ink) 26%, transparent);
+}
+.pp-ribbon-slot {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  border-radius: 2px;
+  pointer-events: none;
+}
+.pp-ribbon-slot[data-kind='good'] {
+  background: linear-gradient(180deg, #fff3c9, #ffbe47);
+  box-shadow:
+    inset 0 0 0 1.4px rgb(51 20 0 / 0.65),
+    0 0 8px rgb(255 213 120 / 0.45);
+}
+.pp-ribbon-slot[data-kind='gowri'] {
+  top: 6px;
+  bottom: 6px;
+  background: #ffe8a3;
+  box-shadow: inset 0 0 0 1.2px rgb(51 20 0 / 0.58);
+}
+.pp-ribbon-slot[data-kind='rahu'] {
+  z-index: 1;
+  background:
+    repeating-linear-gradient(
+      128deg,
+      transparent 0 3.5px,
+      color-mix(in oklab, var(--pp-slab) 76%, #fff) 3.5px 5px
+    ),
+    var(--pp-slab);
+  box-shadow: inset 0 0 0 1.2px var(--pp-slab);
+}
+.pp-ribbon-bead {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--pp-ink);
+  border-radius: 50%;
+  background: #fff4ce;
+  box-shadow:
+    0 0 0 2px color-mix(in oklab, var(--pp-shade) 85%, transparent),
+    0 2px 5px rgb(0 0 0 / 0.35);
+  transform: translate(-50%, -50%);
+  transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
+  pointer-events: none;
+}
+.pp-ribbon-bead[data-scrub] {
+  transform: translate(-50%, -50%) scale(1.22);
+}
+.pp-ribbon-moon {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--pp-ink);
+  border-radius: 50%;
+  background: var(--pp-shade);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.pp-ribbon-moon[data-side='start'] {
+  left: 6px;
+}
+.pp-ribbon-moon[data-side='end'] {
+  left: calc(100% - 6px);
+}
+.pp-ribbon-ends {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  padding: 0 1.5%;
-  font-size: 0.95rem;
-  font-variant-numeric: lining-nums;
-  font-weight: 600;
-  line-height: 1.1;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 620;
+  line-height: 1.15;
+}
+.pp-ribbon-ends small {
+  font-size: 0.8em;
+  opacity: 0.85;
+}
+.pp-ribbon-stretch {
+  min-height: 28px;
+  padding: 2px 6px;
+  font-size: 0.84rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 1.2px;
+  text-underline-offset: 3px;
+  opacity: 0.9;
+}
+@media (hover: hover) {
+  .pp-ribbon-stretch:hover {
+    opacity: 1;
+  }
 }
 
 .pp-answers {
@@ -465,12 +579,13 @@ html[data-paper='river'] {
 /* The part of the day sits over its time, so the time always has the whole width. */
 .pp-time {
   display: block;
-  font-variant-numeric: lining-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .pp-time b {
   display: block;
   font-size: min(1.72rem, 19.5cqi);
   font-stretch: 78%;
+  font-variant-numeric: lining-nums tabular-nums;
   font-weight: 700;
   line-height: 1.06;
   white-space: nowrap;
@@ -481,13 +596,14 @@ html[data-paper='river'] {
   font-weight: 550;
   line-height: 1.22;
 }
-/* Good time: a slot cut in the paper with a lamp behind it. */
+/* Good time: a slot cut in the paper with a lamp behind it, framed clearly even on yellow paper. */
 .pp-good {
   background:
-    radial-gradient(120% 90% at 28% 108%, #fff3c9, transparent 62%),
-    linear-gradient(#ffd578, #ffb63d);
+    radial-gradient(120% 90% at 28% 108%, #fff6d6, transparent 62%),
+    linear-gradient(#ffdf8a, #ffc04d);
   box-shadow:
-    inset 3px 6px 9px rgb(60 20 0 / 0.42),
+    inset 0 0 0 1.5px rgb(51 20 0 / 0.45),
+    inset 2px 4px 7px rgb(60 20 0 / 0.28),
     0 1.5px 0 color-mix(in oklab, var(--pp-ground) 60%, #fff);
   color: #331400;
 }
@@ -517,6 +633,7 @@ html[data-paper='river'] {
   margin-top: 2px;
   font-size: min(2.2rem, 8.9cqi);
   font-stretch: 78%;
+  font-variant-numeric: lining-nums tabular-nums;
   font-weight: 750;
   line-height: 1.16;
   white-space: nowrap;
@@ -688,10 +805,11 @@ html[data-paper='river'] {
 .pp-row[data-state='past'] .pp-value {
   opacity: 0.66;
 }
-.pp-row[data-state='open'] .pp-value span {
+.pp-row[data-state='open'] .pp-value span[data-open] {
   display: inline-block;
   padding: 1px 8px 0;
   margin-left: -8px;
+  border-radius: 2px;
   background: var(--pp-ink);
   color: var(--pp-ground);
 }
@@ -805,9 +923,10 @@ html[data-paper='river'] {
   line-height: 1.14;
 }
 .pp-kural p {
-  font-size: 1.24rem;
+  font-family: var(--nz-font-epigraph);
+  font-size: clamp(0.98rem, 3.5vw, 1.16rem);
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.65;
 }
 .pp-kural span {
   display: block;
@@ -816,7 +935,7 @@ html[data-paper='river'] {
   display: block;
   margin-top: 6px;
   color: var(--pp-soft);
-  font-size: 1rem;
+  font-size: 0.98rem;
 }
 .pp-share {
   display: flex;
@@ -835,8 +954,11 @@ html[data-paper='river'] {
 .pp-links a {
   padding: 13px 0;
   border-top: 1px solid var(--pp-hair);
-  font-size: 1.1rem;
+  font-size: 1.06rem;
   font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--pp-hair);
+  text-underline-offset: 5px;
 }
 
 /* ------------------------------------------------------------------ Palm leaf */
@@ -884,10 +1006,34 @@ html[data-paper='river'] {
   font-size: 1.12rem;
   line-height: 1.5;
 }
+.pp-leaf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+.pp-leaf-cta {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 16px;
+  border-radius: 4px;
+  background: #8a2c1c;
+  color: #fff3dc;
+  font-weight: 650;
+}
 .pp-leaf-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+.pp-leaf-wide {
+  max-width: 780px;
+  max-height: calc(100svh - 36px);
+  overflow-y: auto;
 }
 .pp-leaf-close {
   position: absolute;
@@ -952,6 +1098,7 @@ html[data-paper='river'] {
   display: flex;
   align-items: baseline;
   gap: 9px;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .pp-river-time b {
   font-size: 2.5rem;
@@ -1202,20 +1349,23 @@ html[data-paper='river'] {
   background-size: auto 100%;
 }
 .pp-wall-plaster i:nth-child(1) {
-  right: calc(100% - var(--paint-x) - 1px);
+  right: calc(100% - var(--paint-x) - 18px);
   left: 0;
-  background-image: url('/art/home-wall-left.webp');
-  background-position: 100% 0;
+  background-image: linear-gradient(90deg, #749a89, transparent 78%), var(--nz-tooth);
+  opacity: 0.72;
 }
 .pp-wall-plaster i:nth-child(2) {
   left: var(--paint-x);
   width: var(--paint-w);
   background: url('/art/home-wall.webp') 0 0 / 100% 100%;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 10% 90%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 10% 90%, transparent);
 }
 .pp-wall-plaster i:nth-child(3) {
   right: 0;
-  left: calc(var(--paint-x) + var(--paint-w) - 1px);
-  background-image: url('/art/home-wall-right.webp');
+  left: calc(var(--paint-x) + var(--paint-w) - 18px);
+  background-image: linear-gradient(270deg, #6b9080, transparent 78%), var(--nz-tooth);
+  opacity: 0.72;
 }
 /* The room is lit by the hour: the light falls in from the window side. */
 .pp-wall-plaster::after {
@@ -1461,22 +1611,150 @@ html[data-paper='river'] {
   visibility: hidden;
 }
 
-/* ------------------------------------------------------------------ A wide screen: the pad hangs beside the whole river */
+/* ------------------------------------------------------------------ A wide screen: Wall & Verandah Spread */
 @media (min-width: 900px) {
-  .pp-pack {
-    width: var(--pack-w, 480px);
-    margin-left: var(--pack-x, 5.5vw);
+  .pp-root[data-view='sheet'] .pp-wall-ground {
+    display: block;
   }
-  /* The pad has weight: the sheets under it show at its side, and it shades the river. */
+  .pp-root[data-view='sheet'] .pp-sky {
+    display: none;
+  }
+  .pp-spread {
+    display: grid;
+    max-width: 1320px;
+    align-items: start;
+    padding: 84px clamp(24px, 3vw, 48px) 64px;
+    margin: 0 auto;
+    gap: clamp(24px, 3.2vw, 48px);
+    grid-template-columns: clamp(388px, 33vw, 444px) minmax(0, 1fr);
+  }
+  .pp-pack {
+    position: sticky;
+    top: 84px;
+    width: var(--pack-w, 420px);
+    margin-left: 0;
+  }
+  .pp-root[data-view='wall'] .pp-verandah-col,
+  .pp-root[data-view='river'] .pp-verandah-col {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 280ms ease;
+  }
+  /* The pad has weight: the sheets under it show at its side, and it casts a soft shadow on the wall. */
   .pp-layer[data-role='top'] .pp-sheet,
   .pp-layer[data-role='over'] .pp-sheet,
   .pp-layer[data-role='under'] .pp-sheet {
     box-shadow:
-      3px 0 0 color-mix(in oklab, var(--pp-ground) 72%, #000),
-      18px 10px 46px rgb(4 8 24 / 0.42);
+      4px 0 0 color-mix(in oklab, var(--pp-ground) 72%, #000),
+      0 22px 46px -14px rgb(10 18 14 / 0.48);
+  }
+  .pp-verandah-col {
+    display: grid;
+    min-width: 0;
+    gap: 28px;
+  }
+  .pp-verandah-frame {
+    display: grid;
+    gap: 10px;
+  }
+  /* Carved dark-teak Tamil verandah window looking live onto the Kaveri river. */
+  .pp-verandah {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border: 10px solid;
+    border-color: #6b4123 #4e2d16 #3e220f #5d371d;
+    border-radius: 3px;
+    background: transparent;
+    box-shadow:
+      inset 0 0 0 2px #261207,
+      inset 4px 8px 18px rgb(0 0 0 / 0.48),
+      0 18px 36px -16px rgb(0 0 0 / 0.48);
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .pp-verandah-bar {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 28px 14px 12px;
+    background: linear-gradient(transparent, rgb(8 14 34 / 0.72));
+    color: #fff6e2;
+  }
+  .pp-verandah-meta {
+    font-size: 0.92rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  .pp-verandah-acts {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pp-verandah-acts button {
+    display: inline-flex;
+    min-height: 38px;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    border-radius: 3px;
+    background: rgb(8 14 34 / 0.74);
+    box-shadow: inset 0 0 0 1px rgb(255 243 220 / 0.25);
+    color: #fff6e2;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: background-color 180ms;
+  }
+  .pp-verandah-acts button:first-child {
+    background: #ffc452;
+    box-shadow: none;
+    color: #331400;
+  }
+  .pp-verandah-hint {
+    color: var(--nz-ink-soft);
+    font-size: 0.94rem;
+  }
+  .pp-desktop-details .pp-details {
+    --pp-shade: var(--nz-surface);
+    --pp-ink: var(--nz-ink);
+    --pp-soft: var(--nz-ink-soft);
+    --pp-hair: var(--nz-line);
+    --pp-ground: var(--nz-surface);
+    --pp-slab: var(--nz-ink);
+    border-top: 0;
+    border-radius: 4px;
+    padding: 28px 30px 32px;
+    background: var(--nz-surface);
+    box-shadow:
+      0 1px 0 var(--nz-line),
+      0 16px 32px -18px rgb(0 0 0 / 0.32);
+    color: var(--nz-ink);
+  }
+  .pp-desktop-details .pp-pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px 32px;
+  }
+  .pp-desktop-details .pp-pair > .pp-fine {
+    grid-column: 1 / -1;
+  }
+  .pp-desktop-details .pp-row[data-state='open'] .pp-value span[data-open] {
+    background: var(--nz-lamp);
+    color: var(--nz-lamp-ink);
+  }
+  .pp-desktop-details .pp-share {
+    background: var(--nz-lamp);
+    color: var(--nz-lamp-ink);
+    border-radius: 4px;
+  }
+  .pp-desktop-details .pp-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 28px;
   }
   .pp-weekday {
-    font-size: 3.3rem;
+    font-size: 3rem;
   }
   .pp-river-foot {
     right: auto;
@@ -1588,31 +1866,8 @@ html[data-paper='river'] {
     list-style: none;
     white-space: normal;
   }
-  /* The path keeps its size; its words and its two times stand on the ground below it. */
-  .pp-arc svg {
-    margin-bottom: -5cqi;
-  }
-  .pp-arc .pp-now {
-    position: static;
-    padding: 6px 6px 0;
-  }
-  .pp-arc .pp-now-lead,
-  .pp-arc .pp-now-lead:lang(ta) {
-    font-size: 1.24rem;
-  }
-  .pp-arc .pp-now-body {
-    font-size: 1.06rem;
-  }
-  .pp-arc {
-    display: flex;
-    flex-direction: column;
-  }
-  .pp-arc-ends {
-    position: static;
-    order: 1;
-  }
-  .pp-arc .pp-now {
-    order: 2;
+  .pp-ribbon-ends {
+    flex-wrap: wrap;
   }
   .pp-answers,
   .pp-sheet[data-tone='quiet'] .pp-answers {

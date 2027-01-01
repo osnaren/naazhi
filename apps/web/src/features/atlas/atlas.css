@@ -293,12 +293,14 @@ html[data-motion='reduced'] .belt-drum {
   filter: drop-shadow(0 0 22px rgb(255 176 72 / 0.85));
 }
 .navam-up b {
+  padding: 2px 12px;
+  background: radial-gradient(closest-side, rgb(7 11 32 / 0.88) 60%, transparent);
   color: #fff6e2;
   font-size: clamp(0.95rem, 3.9vw, 1.3rem);
   font-stretch: 82%;
   font-weight: 680;
   line-height: 1.2;
-  text-shadow: 0 1px 6px rgb(0 0 0 / 0.9);
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.95);
 }
 .navam-floor a:hover img {
   transform: translateY(-7%) scale(1.05);

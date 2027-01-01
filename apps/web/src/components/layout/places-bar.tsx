@@ -7,27 +7,30 @@ import { useFeedback } from '@/lib/settings/use-feedback';
 import { groundOf } from './ground';
 import { isPaper } from './site-chrome';
 
-type Place = 'today' | 'calendar' | 'tools' | 'learn';
+export type Place = 'today' | 'calendar' | 'tools' | 'sky' | 'learn';
 
-/** Everything on the site belongs to one of four places. */
+/** Everything on the site belongs to one of five clear places. */
 export function placeOf(pathname: string): Place | null {
   const [, first = ''] = pathname.split('/');
   if (first === '' || first === 'today') return 'today';
   if (first === 'calendar') return 'calendar';
-  if (first === 'tools' || first === 'numerology') return 'tools';
   if (
     [
-      'learn',
-      'grahas',
-      'rasis',
-      'nakshatras',
-      'numbers',
-      'glossary',
-      'journey',
-      'roadmap',
+      'tools',
+      'dasa',
+      'lagnam',
+      'kolam',
+      'numerology',
+      'jathagam',
+      'porutham',
+      'muhurtham',
+      'naming',
     ].includes(first)
   )
-    return 'learn';
+    return 'tools';
+  if (['sky', 'grahas', 'rasis', 'nakshatras', 'numbers', 'journey', 'portrait'].includes(first))
+    return 'sky';
+  if (['learn', 'glossary', 'sources', 'privacy', 'roadmap'].includes(first)) return 'learn';
   return null;
 }
 
@@ -72,6 +75,17 @@ const MARKS: Record<Place, ReactNode> = {
       />
     </>
   ),
+  // A ringed sky dome with a crescent and guiding star.
+  sky: (
+    <>
+      <path
+        fillRule="evenodd"
+        d="M14 4a10 10 0 1 0 10 10A10 10 0 0 0 14 4Zm0 2.3A7.7 7.7 0 1 1 6.3 14 7.7 7.7 0 0 1 14 6.3Z"
+      />
+      <path d="M15.4 9.1a4.9 4.9 0 1 0 3.3 8.5 3.9 3.9 0 0 1-3.3-8.5Z" />
+      <circle cx="18.3" cy="10.2" r="1.45" />
+    </>
+  ),
   // Palm leaves between their boards, tied.
   learn: (
     <>
@@ -86,6 +100,7 @@ const HREF: Record<Place, string> = {
   today: '/',
   calendar: '/calendar',
   tools: '/tools',
+  sky: '/sky',
   learn: '/learn',
 };
 

@@ -72,6 +72,14 @@
 }
 
 .alm {
+  --nz-ink: #21150c;
+  --nz-ink-soft: #4a3219;
+  --nz-muted: #55402c;
+  --nz-line: rgb(74 45 15 / 0.24);
+  --nz-line-strong: rgb(74 45 15 / 0.52);
+  --nz-kungumam: #a01f15;
+  --nz-gold: #8a2c1c;
+  --nz-gold-bright: #74200f;
   display: grid;
   gap: 0 56px;
   padding: 6px clamp(16px, 5vw, 46px) 34px;

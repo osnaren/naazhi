@@ -122,16 +122,60 @@ export function Plate({
           </g>
           <circle cx={moon.x} cy={moon.y} r={moon.r} fill="#000" />
         </mask>
-        <radialGradient id={`${id}n`} cx="50%" cy="40%" r="75%">
-          <stop offset="0" stopColor="#24365f" />
-          <stop offset="1" stopColor="#0a1128" />
+        <radialGradient id={`${id}n`} cx="45%" cy="35%" r="75%">
+          <stop offset="0" stopColor="#1b2a52" />
+          <stop offset="1" stopColor="#080d20" />
+        </radialGradient>
+        <clipPath id={`${id}mc`}>
+          <circle cx={moon.x} cy={moon.y} r={moon.r * 0.84} />
+        </clipPath>
+        <mask id={`${id}ml`} maskUnits="userSpaceOnUse">
+          <rect
+            x={moon.x - moon.r}
+            y={moon.y - moon.r}
+            width={moon.r * 2}
+            height={moon.r * 2}
+            fill="#000"
+          />
+          <path
+            d={moonPath(day.reading.lunarPhase, moon.x, moon.y, moon.r * 0.84)}
+            fill="#fff"
+            filter={`url(#${id}mb)`}
+          />
+        </mask>
+        <filter id={`${id}mb`} x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur stdDeviation="1.35" />
+        </filter>
+        <radialGradient id={`${id}ms`} cx="38%" cy="32%" r="70%">
+          <stop offset="0" stopColor="#fff9e8" stopOpacity="0.18" />
+          <stop offset="72%" stopColor="#000" stopOpacity="0" />
+          <stop offset="100%" stopColor="#050816" stopOpacity="0.55" />
         </radialGradient>
       </defs>
 
-      {/* What sits behind the small holes; the number itself stays open to the river. */}
-      <circle cx={moon.x} cy={moon.y} r={moon.r + 1} fill={`url(#${id}n)`} />
-      <circle cx={moon.x} cy={moon.y} r={moon.r * 0.8} fill="#4a5a80" opacity="0.5" />
-      <path d={moonPath(day.reading.lunarPhase, moon.x, moon.y, moon.r * 0.8)} fill="#fff3d6" />
+      {/* Photographic phase-lit lunar aperture inside the circular cut-out hole. */}
+      <circle cx={moon.x} cy={moon.y} r={moon.r + 1.5} fill={`url(#${id}n)`} />
+      <g clipPath={`url(#${id}mc)`}>
+        <image
+          href="/textures/planets/moon.webp"
+          x={moon.x - moon.r * 0.86}
+          y={moon.y - moon.r * 0.86}
+          width={moon.r * 1.72}
+          height={moon.r * 1.72}
+          preserveAspectRatio="xMidYMid slice"
+          opacity="0.24"
+        />
+        <image
+          href="/textures/planets/moon.webp"
+          x={moon.x - moon.r * 0.86}
+          y={moon.y - moon.r * 0.86}
+          width={moon.r * 1.72}
+          height={moon.r * 1.72}
+          preserveAspectRatio="xMidYMid slice"
+          mask={`url(#${id}ml)`}
+        />
+        <circle cx={moon.x} cy={moon.y} r={moon.r * 0.84} fill={`url(#${id}ms)`} />
+      </g>
 
       <g className="pp-cut">
         <g mask={`url(#${id}m)`}>

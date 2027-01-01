@@ -95,13 +95,13 @@ export class StillRiver {
     return c;
   }
 
-  draw(given: RiverFrame) {
+  draw(given: RiverFrame, clear = true) {
     const { g, ratio } = this;
     const { view, clip } = given;
     const f = framing(view, given.shape, given.art, given.below);
     const frame = withRoom(given, f);
     g.setTransform(ratio, 0, 0, ratio, 0, 0);
-    g.clearRect(0, 0, this.width, this.height);
+    if (clear) g.clearRect(0, 0, this.width, this.height);
     if (clip.w <= 0 || clip.h <= 0 || view.w <= 0) return;
     const light = riverLight(frame.hour);
     const near = light.near as Colour;

@@ -58,9 +58,14 @@ function Times({ day, now, live, locale, onExplain }: SectionProps) {
             state={open ? 'open' : past ? 'past' : undefined}
             onExplain={onExplain}
           >
-            {x.windows.map((w, i) => (
-              <span key={i}>{spanWords(w.start, w.end, zone, locale).text}</span>
-            ))}
+            {x.windows.map((w, i) => {
+              const spanOpen = live && +w.start <= now && now < +w.end;
+              return (
+                <span key={i} data-open={spanOpen || undefined}>
+                  {spanWords(w.start, w.end, zone, locale).text}
+                </span>
+              );
+            })}
           </Row>
         );
       });
@@ -326,7 +331,11 @@ export function Details(props: SectionProps & { children?: ReactNode }) {
         >
           {t('weekLink')}
         </Link>
-        <Link href="/journey">{t('journey')}</Link>
+        <Link href={{ pathname: '/kolam', query: { date: day.date } }}>
+          {t('verandah.todaysKolam')}
+        </Link>
+        <Link href="/dasa">{t('leafLinks.dasa')}</Link>
+        <Link href="/sky">{t('journey')}</Link>
       </nav>
     </div>
   );

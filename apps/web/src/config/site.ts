@@ -5,7 +5,7 @@
 export const SITE = {
   name: 'Naazhi',
   nameTa: 'நாழி',
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://naazhi.vercel.app').replace(/\/$/, ''),
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://naazhi.now').replace(/\/$/, ''),
   repo: 'https://github.com/osnaren/naazhi',
   author: 'OSLabs',
   themeColor: '#8f2a1c',

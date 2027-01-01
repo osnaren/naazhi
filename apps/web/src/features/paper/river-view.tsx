@@ -42,10 +42,12 @@ export function RiverView({
   );
   const glide = useRef(0);
   const tone = useRef<string>('');
-  const time = moved ?? now;
   const { sunrise, sunset } = day.reading.kalams;
   const first = +sunrise - 100 * MINUTE;
   const last = +sunrise + 23.9 * 60 * MINUTE;
+  // A Tamil day runs sunrise to sunrise: early-morning hours before dawn belong to the night end of the bar.
+  const wrappedNow = now < first ? now + 24 * 60 * MINUTE : now;
+  const time = moved ?? Math.min(last, Math.max(first, wrappedNow));
 
   const moment = dayMoment(day.windows, time);
   const zone = day.city.timeZone;
@@ -103,10 +105,11 @@ export function RiverView({
     };
   }, [stateRef]);
 
-  const share = (at: number) => `${(((at - first) / (last - first)) * 100).toFixed(3)}%`;
+  const pct = (at: number) => Math.min(100, Math.max(0, ((at - first) / (last - first)) * 100));
+  const share = (at: number) => `${pct(at).toFixed(3)}%`;
   const part = (from: number, to: number) => ({
     left: share(from),
-    width: `calc(${share(to)} - ${share(from)})`,
+    width: `${Math.max(0, pct(to) - pct(from)).toFixed(3)}%`,
   });
   // A stroke for every hour of the clock, a longer one at noon and at midnight.
   const strokes = useMemo(() => {
@@ -261,25 +264,19 @@ export function RiverView({
               style={{ left: share(time) }}
               data-tone={moment.tone}
             >
-              <circle r="15.5" className="pp-river-now-clear" />
+              <circle r="13.5" className="pp-river-now-clear" />
+              <circle
+                r="11.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeDasharray={daylight ? undefined : '2.2 2.4'}
+                opacity="0.88"
+              />
               {daylight ? (
-                <>
-                  <path
-                    d={Array.from({ length: 12 }, (_, i) => {
-                      const a = (i * Math.PI) / 6;
-                      return `M${(Math.cos(a) * 9.4).toFixed(1)} ${(Math.sin(a) * 9.4).toFixed(1)}L${(Math.cos(a) * 13).toFixed(1)} ${(Math.sin(a) * 13).toFixed(1)}`;
-                    }).join('')}
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                  />
-                  <circle r="6.6" fill="#ffc452" stroke="currentColor" strokeWidth="2" />
-                </>
+                <circle r="6.4" fill="#ffd578" stroke="#fff7dc" strokeWidth="1.4" />
               ) : (
-                <>
-                  <path d="M-10 3h20q-2.2 7.4-10 7.4T-10 3z" fill="currentColor" />
-                  <path d="M0 2q-5.6-5.2 0-14 5.6 8.8 0 14z" fill="#ffc452" />
-                </>
+                <path d="M2.5 -6.5a6.5 6.5 0 1 0 4.5 11.2 5.4 5.4 0 0 1-4.5-11.2Z" fill="#ffdf9c" />
               )}
             </svg>
           </span>

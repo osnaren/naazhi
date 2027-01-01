@@ -4,7 +4,7 @@ import { getAudioEngine } from '@naazhi/audio';
 import { localDay, OBSERVATORY_CITIES } from '@naazhi/core';
 import { pick, type Locale } from '@naazhi/i18n';
 import { gsap, useReducedMotion } from '@naazhi/motion';
-import { ChevronDown, Share2, Volume2, VolumeX } from 'lucide-react';
+import { ChevronDown, Flame, Maximize2, Share2, Volume2, VolumeX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import {
   useCallback,
@@ -17,6 +17,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { usePathname, useRouter } from '@/i18n/navigation';
+import { showToast } from '@/components/ui/olai-toast';
 import { rememberCity, savedCity } from '@/features/today/selection';
 import { useSettings } from '@/lib/settings/store';
 import { shareBlob } from '@/lib/export/card';
@@ -25,6 +26,7 @@ import { lettersFor, onRem, remNow } from '@/lib/letters';
 import { useFeedback } from '@/lib/settings/use-feedback';
 import { dayNames, getDay, quickPaper, shiftDay, type Day } from './day';
 import { DaySheet, HEAD } from './day-sheet';
+import { DaylightLabDialog } from './daylight-lab';
 import { Details } from './details';
 import { Leaf, type LeafId } from './leaf';
 import { plateLayout, type PlateSize } from './plate';
@@ -34,7 +36,7 @@ import './paper.css';
 import { useNow } from './use-now';
 import { useRiver, type RiverState } from './use-river';
 import { Wall } from './wall';
-import { dateWords, spanWords } from './words';
+import { dateWords, minutesIn, spanWords, timeWords } from './words';
 
 type View = 'sheet' | 'wall' | 'river';
 /** The folded edge of the pad: the four places and the sheets under them. */
@@ -79,13 +81,11 @@ function pose(el: HTMLElement, q: number, width: number, height: number) {
 }
 
 /**
- * Where the pad hangs. It fills a phone; on a wide screen it is a sheet on the left with the whole
- * river standing open beside it.
+ * Where the pad hangs. It fills a phone; on a wide screen it hangs cleanly inside the left column
+ * of the Wall & Verandah Spread (zero awkward left river sliver).
  */
 const padOf = ({ w }: { w: number }) =>
-  w < WIDE
-    ? { x: 0, w }
-    : { x: Math.round(w * 0.055), w: Math.round(Math.min(560, Math.max(430, w * 0.345))) };
+  w < WIDE ? { x: 0, w } : { x: 0, w: Math.round(Math.min(444, Math.max(388, w * 0.33))) };
 
 function useViewport() {
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
@@ -110,6 +110,7 @@ function useViewport() {
 /** The daily sheet, and the two places behind it: the wall it hangs on and the river. */
 export function PaperHome({ locale }: { locale: Locale }) {
   const t = useTranslations('paper');
+  const toastT = useTranslations('toast');
   const now = useNow();
   const viewport = useViewport();
   const reduced = useReducedMotion();
@@ -124,6 +125,9 @@ export function PaperHome({ locale }: { locale: Locale }) {
   const [view, setView] = useState<View>('sheet');
   const [turning, setTurning] = useState<'next' | 'prev' | null>(null);
   const [leaf, setLeaf] = useState<LeafId | null>(null);
+  const [labOpen, setLabOpen] = useState(false);
+  const [previewTime, setPreviewTime] = useState<number | null>(null);
+  const [verandahLamps, setVerandahLamps] = useState(0);
   const [shared, setShared] = useState(false);
   const [settled, setSettled] = useState<View>('sheet');
 
@@ -132,6 +136,7 @@ export function PaperHome({ locale }: { locale: Locale }) {
   const pack = useRef<HTMLDivElement>(null);
   const pad = useRef<HTMLDivElement>(null);
   const pane = useRef<HTMLButtonElement>(null);
+  const verandah = useRef<HTMLDivElement>(null);
   const wallLayer = useRef<HTMLDivElement>(null);
   const turn = useRef({ q: 0 });
   const river = useRef<RiverState>({
@@ -139,6 +144,7 @@ export function PaperHome({ locale }: { locale: Locale }) {
     time: 0,
     hole: { x: 0, y: 0, w: 1, h: 1 },
     pane: null,
+    verandah: null,
     open: 0,
     wall: 0,
     tilt: [0, 0],
@@ -196,15 +202,25 @@ export function PaperHome({ locale }: { locale: Locale }) {
   }, [date, viewport]);
   const plate = useMemo<PlateSize>(() => {
     if (!viewport) return { w: 390, h: 300 };
+    const topChrome = wide ? 86 : 0;
+    const bottomChrome = wide ? 24 : NAV;
     return {
       w: padOf(viewport).w,
       h: Math.round(
-        Math.min(wide ? 520 : 400, Math.max(158, viewport.h - NAV - head - TURN - wordsHeight)),
+        Math.min(
+          wide ? 356 : 400,
+          Math.max(158, viewport.h - topChrome - bottomChrome - head - TURN - wordsHeight),
+        ),
       ),
     };
   }, [viewport, wide, wordsHeight, head]);
 
-  const { ready: riverReady, flat } = useRiver(canvas, river, reduced);
+  const { ready: riverReady, flat } = useRiver(
+    canvas,
+    river,
+    reduced,
+    Boolean(day && viewport && date),
+  );
 
   const setUrl = useCallback(
     (next: { date?: string | null; view?: View; city?: string }, push = false) => {
@@ -240,20 +256,34 @@ export function PaperHome({ locale }: { locale: Locale }) {
     s.covered = wide && hung ? hung.x + hung.w : 0;
     if (view !== 'river') {
       const { sunrise } = day.reading.kalams;
-      // Another day is shown in its own early light, not at this minute of the clock.
-      s.time = live ? now : +sunrise + 50 * 60_000;
+      // Hovering any timing or scrubbing the Solar Ribbon live-previews that moment on the Kaveri.
+      s.time = previewTime ?? (live ? now : +sunrise + 50 * 60_000);
     }
-    const { digits } = plateLayout(day.number, plate);
-    const face = sheets.current.get(day.date)?.querySelector<HTMLElement>('.pp-plate');
-    const top = face ? face.getBoundingClientRect().top + window.scrollY : 0;
-    if (s.open === 0 && s.wall === 0 && turn.current.q === 0)
-      s.hole = {
-        x: digits.x,
-        y: top + head + digits.y,
-        w: digits.w,
-        h: digits.h,
-      };
-  }, [day, head, live, now, plate, view, viewport, wide]);
+    const syncBoxes = () => {
+      const { digits } = plateLayout(day.number, plate);
+      const face = sheets.current.get(day.date)?.querySelector<HTMLElement>('.pp-plate');
+      const faceBox = face?.getBoundingClientRect();
+      if (s.open === 0 && s.wall === 0 && turn.current.q === 0 && faceBox)
+        s.hole = {
+          x: faceBox.left + digits.x,
+          y: faceBox.top + window.scrollY + head + digits.y,
+          w: digits.w,
+          h: digits.h,
+        };
+      const vBox = wide ? verandah.current?.getBoundingClientRect() : null;
+      s.verandah =
+        vBox && vBox.width > 0 && vBox.height > 0
+          ? { x: vBox.left, y: vBox.top, w: vBox.width, h: vBox.height }
+          : null;
+    };
+    syncBoxes();
+    window.addEventListener('scroll', syncBoxes, { passive: true });
+    window.addEventListener('resize', syncBoxes);
+    return () => {
+      window.removeEventListener('scroll', syncBoxes);
+      window.removeEventListener('resize', syncBoxes);
+    };
+  }, [day, head, live, now, plate, previewTime, view, viewport, wide]);
 
   // ---- Tearing
   const tearing = useRef<{ x: number; y: number; id: number; on: boolean; from: number } | null>(
@@ -557,7 +587,6 @@ export function PaperHome({ locale }: { locale: Locale }) {
     return (
       <div className="pp-root" data-waiting>
         <div className="pp-blank" />
-        <canvas key={String(flat)} ref={canvas} className="pp-river-canvas" aria-hidden />
       </div>
     );
 
@@ -596,6 +625,7 @@ export function PaperHome({ locale }: { locale: Locale }) {
       } else {
         await navigator.clipboard.writeText(`${text}\n${url}`);
         setShared(true);
+        showToast(toastT('copied'));
         window.setTimeout(() => setShared(false), 2400);
       }
     } catch {
@@ -603,10 +633,16 @@ export function PaperHome({ locale }: { locale: Locale }) {
     }
   };
 
+  const cityDisplay = pick(day.city.name, locale).replace(/ \(.*\)/, '');
+
   const top = (
     <div className="pp-tools">
       <label className="pp-city">
         <span className="sr-only">{t('city')}</span>
+        <span className="pp-city-value" aria-hidden>
+          <span>{cityDisplay}</span>
+          <ChevronDown className="size-4 shrink-0" />
+        </span>
         <select
           value={day.city.id}
           onChange={(e) => {
@@ -622,7 +658,6 @@ export function PaperHome({ locale }: { locale: Locale }) {
             </option>
           ))}
         </select>
-        <ChevronDown className="size-4" aria-hidden />
       </label>
       <span className="pp-tools-end">
         <button type="button" onClick={() => open('wall')} aria-label={t('wall')} title={t('wall')}>
@@ -638,37 +673,44 @@ export function PaperHome({ locale }: { locale: Locale }) {
             <path d="M10 12h4v4h-4z" fill="currentColor" stroke="none" />
           </svg>
         </button>
-        <button
-          type="button"
-          aria-pressed={sound}
-          aria-label={sound ? t('soundOff') : t('soundOn')}
-          onClick={async () => {
-            if (sound) setSound(false);
-            else {
-              const engine = getAudioEngine();
-              engine.setScene(scene, 0.8);
-              await engine.enable();
-              engine.play('veenaPluck');
-              setSound(true);
-            }
-          }}
-        >
-          {sound ? <Volume2 className="size-5" /> : <VolumeX className="size-5" />}
-        </button>
-        <button
-          type="button"
-          className="pp-lang"
-          lang={locale === 'ta' ? 'en' : 'ta'}
-          onClick={() => {
-            feedback.play('toggle');
-            router.replace(
-              { pathname, query: Object.fromEntries(new URLSearchParams(window.location.search)) },
-              { locale: locale === 'ta' ? 'en' : 'ta', scroll: false },
-            );
-          }}
-        >
-          {locale === 'ta' ? 'English' : 'தமிழ்'}
-        </button>
+        {!wide && (
+          <>
+            <button
+              type="button"
+              aria-pressed={sound}
+              aria-label={sound ? t('soundOff') : t('soundOn')}
+              onClick={async () => {
+                if (sound) setSound(false);
+                else {
+                  const engine = getAudioEngine();
+                  engine.setScene(scene, 0.8);
+                  await engine.enable();
+                  engine.play('veenaPluck');
+                  setSound(true);
+                }
+              }}
+            >
+              {sound ? <Volume2 className="size-5" /> : <VolumeX className="size-5" />}
+            </button>
+            <button
+              type="button"
+              className="pp-lang"
+              lang={locale === 'ta' ? 'en' : 'ta'}
+              onClick={() => {
+                feedback.play('toggle');
+                router.replace(
+                  {
+                    pathname,
+                    query: Object.fromEntries(new URLSearchParams(window.location.search)),
+                  },
+                  { locale: locale === 'ta' ? 'en' : 'ta', scroll: false },
+                );
+              }}
+            >
+              {locale === 'ta' ? 'English' : 'தமிழ்'}
+            </button>
+          </>
+        )}
       </span>
     </div>
   );
@@ -689,6 +731,29 @@ export function PaperHome({ locale }: { locale: Locale }) {
     </button>
   );
 
+  const detailsBlock = (
+    <Details
+      day={day}
+      now={now}
+      live={live}
+      locale={locale}
+      onExplain={(id) => {
+        feedback.play('kolamDraw');
+        setLeaf(id);
+      }}
+      onDay={(d) => {
+        feedback.play('paperTear');
+        goTo(d);
+        window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      }}
+    >
+      <button type="button" className="pp-share" onClick={share}>
+        <Share2 className="size-5" aria-hidden />
+        {shared ? t('shared') : t('share')}
+      </button>
+    </Details>
+  );
+
   return (
     <div
       className="pp-root"
@@ -700,6 +765,7 @@ export function PaperHome({ locale }: { locale: Locale }) {
       data-letters={letters}
     >
       <div className="pp-sky" style={{ background: skyGradient(hour) }} aria-hidden />
+      <div className="pp-wall-ground" aria-hidden />
       <canvas
         key={String(flat)}
         ref={canvas}
@@ -728,123 +794,172 @@ export function PaperHome({ locale }: { locale: Locale }) {
         />
       </div>
 
-      <div
-        ref={pack}
-        className="pp-pack"
-        inert={view === 'river'}
-        onPointerDown={onDown}
-        onPointerMove={onMove}
-        onPointerUp={() => {
-          swallow.current = Boolean(tearing.current?.on);
-          onUp();
-        }}
-        onPointerCancel={onUp}
-        onClickCapture={(e) => {
-          if (!swallow.current) return;
-          swallow.current = false;
-          e.preventDefault();
-          e.stopPropagation();
-        }}
-      >
-        {stack.map((s) => {
-          const it = getDay(s.date, day.city.id);
-          const isTop = s.role === 'top';
-          return (
-            <div
-              key={s.date}
-              className="pp-layer"
-              data-role={s.role}
-              inert={!isTop}
-              aria-hidden={!isTop || undefined}
-              ref={(el) => {
-                if (el) sheets.current.set(s.date, el);
-                else sheets.current.delete(s.date);
-              }}
-            >
-              <DaySheet
-                day={it}
-                now={now}
-                live={s.date === today}
-                locale={locale}
-                plate={plate}
-                letters={letters}
-                head={head}
-                top={isTop ? top : <div className="pp-tools" />}
-                onNumber={isTop ? () => open('river') : undefined}
-                onExplain={(id) => {
-                  feedback.play('kolamDraw');
-                  setLeaf(id);
+      <div className="pp-spread">
+        <div
+          ref={pack}
+          className="pp-pack"
+          inert={view === 'river'}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={() => {
+            swallow.current = Boolean(tearing.current?.on);
+            onUp();
+          }}
+          onPointerCancel={onUp}
+          onClickCapture={(e) => {
+            if (!swallow.current) return;
+            swallow.current = false;
+            e.preventDefault();
+            e.stopPropagation();
+          }}
+        >
+          {stack.map((s) => {
+            const it = getDay(s.date, day.city.id);
+            const isTop = s.role === 'top';
+            return (
+              <div
+                key={s.date}
+                className="pp-layer"
+                data-role={s.role}
+                inert={!isTop}
+                aria-hidden={!isTop || undefined}
+                ref={(el) => {
+                  if (el) sheets.current.set(s.date, el);
+                  else sheets.current.delete(s.date);
                 }}
               >
-                {isTop && (
-                  <>
-                    <nav className="pp-turn">
-                      <button type="button" onClick={() => flip('prev')} aria-label={t('prev')}>
-                        ‹{' '}
-                        {live
-                          ? t('yesterday')
-                          : dateWords(prevDate, locale, { weekday: 'short', day: 'numeric' })}
-                      </button>
-                      {live ? (
-                        openRiver
-                      ) : (
+                <DaySheet
+                  day={it}
+                  now={now}
+                  live={s.date === today}
+                  locale={locale}
+                  plate={plate}
+                  letters={letters}
+                  head={head}
+                  top={isTop ? top : <div className="pp-tools" />}
+                  onNumber={isTop ? () => open('river') : undefined}
+                  onPreviewTime={isTop && wide ? setPreviewTime : undefined}
+                  onStretch={
+                    isTop
+                      ? () => {
+                          feedback.play('reveal');
+                          setLabOpen(true);
+                        }
+                      : undefined
+                  }
+                  onExplain={(id) => {
+                    feedback.play('kolamDraw');
+                    setLeaf(id);
+                  }}
+                >
+                  {isTop && (
+                    <>
+                      <nav className="pp-turn">
+                        <button type="button" onClick={() => flip('prev')} aria-label={t('prev')}>
+                          ‹{' '}
+                          {live
+                            ? t('yesterday')
+                            : dateWords(prevDate, locale, { weekday: 'short', day: 'numeric' })}
+                        </button>
+                        {live ? (
+                          openRiver
+                        ) : (
+                          <button
+                            type="button"
+                            className="pp-turn-today"
+                            onClick={() => {
+                              feedback.play('tap');
+                              setChosen(null);
+                              setUrl({ date: null });
+                            }}
+                          >
+                            {t('back')}
+                          </button>
+                        )}
                         <button
                           type="button"
-                          className="pp-turn-today"
-                          onClick={() => {
-                            feedback.play('tap');
-                            setChosen(null);
-                            setUrl({ date: null });
-                          }}
+                          className="pp-turn-next"
+                          onClick={() => flip('next')}
+                          aria-label={t('next')}
                         >
-                          {t('back')}
+                          {live
+                            ? t('tomorrow')
+                            : dateWords(nextDate, locale, {
+                                weekday: 'short',
+                                day: 'numeric',
+                              })}{' '}
+                          ›
                         </button>
-                      )}
-                      <button
-                        type="button"
-                        className="pp-turn-next"
-                        onClick={() => flip('next')}
-                        aria-label={t('next')}
-                      >
-                        {live
-                          ? t('tomorrow')
-                          : dateWords(nextDate, locale, { weekday: 'short', day: 'numeric' })}{' '}
-                        ›
-                      </button>
-                    </nav>
-                    <Details
-                      day={day}
-                      now={now}
-                      live={live}
-                      locale={locale}
-                      onExplain={(id) => {
-                        feedback.play('kolamDraw');
-                        setLeaf(id);
-                      }}
-                      onDay={(d) => {
-                        feedback.play('paperTear');
-                        goTo(d);
-                        window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+                      </nav>
+                      {!wide && detailsBlock}
+                    </>
+                  )}
+                </DaySheet>
+              </div>
+            );
+          })}
+          {view === 'wall' && (
+            <button
+              type="button"
+              className="pp-pack-cover"
+              aria-label={t('sheet')}
+              onClick={() => open('sheet')}
+            />
+          )}
+        </div>
+
+        {wide && (
+          <div className="pp-verandah-col" inert={view !== 'sheet'}>
+            <section className="pp-verandah-frame" aria-label={t('verandah.title')}>
+              <div
+                ref={verandah}
+                className="pp-verandah"
+                onClick={(e) => {
+                  river.current.ripples.push({
+                    x: e.clientX,
+                    y: e.clientY,
+                    at: performance.now(),
+                  });
+                  feedback.play('waterDrop');
+                }}
+              >
+                <div className="pp-verandah-bar" onClick={(e) => e.stopPropagation()}>
+                  <span className="pp-verandah-meta">
+                    {previewTime !== null
+                      ? t('verandah.previewAt', {
+                          time: timeWords(new Date(previewTime), day.city.timeZone, locale),
+                        })
+                      : t('verandah.liveNow')}
+                  </span>
+                  <div className="pp-verandah-acts">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        river.current.floated.push({
+                          side: Math.random() * 2.2 - 1.1,
+                          at: performance.now(),
+                          n: verandahLamps,
+                        });
+                        setVerandahLamps((n) => n + 1);
+                        feedback.play('flameCatch');
+                        showToast(toastT('lampLit'));
                       }}
                     >
-                      <button type="button" className="pp-share" onClick={share}>
-                        <Share2 className="size-5" aria-hidden />
-                        {shared ? t('shared') : t('share')}
-                      </button>
-                    </Details>
-                  </>
-                )}
-              </DaySheet>
-            </div>
-          );
-        })}
-        {view === 'wall' && (
-          <button
-            type="button"
-            className="pp-pack-cover"
-            aria-label={t('sheet')}
-            onClick={() => open('sheet')}
-          />
+                      <Flame className="size-4" aria-hidden />
+                      <span>{t('river.float')}</span>
+                    </button>
+                    <button type="button" onClick={() => open('river')} aria-label={t('openRiver')}>
+                      <Maximize2 className="size-4" aria-hidden />
+                      <span>{t('verandah.fullRiver')}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <p className="pp-verandah-hint">{t('verandah.hint')}</p>
+            </section>
+
+            <div className="pp-desktop-details">{detailsBlock}</div>
+          </div>
         )}
       </div>
 
@@ -858,7 +973,24 @@ export function PaperHome({ locale }: { locale: Locale }) {
           onClose={() => open('sheet')}
         />
       )}
-      <Leaf id={leaf} onClose={() => setLeaf(null)} />
+      <Leaf
+        id={leaf}
+        onClose={() => setLeaf(null)}
+        onOpenLab={() => {
+          feedback.play('reveal');
+          setLabOpen(true);
+        }}
+      />
+      <DaylightLabDialog
+        open={labOpen}
+        onClose={() => setLabOpen(false)}
+        initialSunriseMin={minutesIn(sunrise, day.city.timeZone)}
+        initialSunsetMin={minutesIn(sunset, day.city.timeZone)}
+        initialWeekday={day.reading.kalams.weekday}
+        cityName={cityDisplay}
+        dateLabel={dateWords(day.date, locale, { day: 'numeric', month: 'short', year: 'numeric' })}
+        locale={locale}
+      />
     </div>
   );
 }
