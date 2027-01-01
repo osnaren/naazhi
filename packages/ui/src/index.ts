@@ -14,3 +14,4 @@ export * from './components/olai-surface';
 export * from './components/temple-frame';
 export * from './components/south-indian-chart';
 export * from './kolam/date-kolam';
+export * from './kolam/oram-kolam';

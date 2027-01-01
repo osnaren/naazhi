@@ -31,6 +31,7 @@
   html {
     background: var(--nz-bg);
     color: var(--nz-ink);
+    scroll-padding-block: 76px 84px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -112,29 +113,45 @@
     height: 1px;
   }
 
-  /* A tile lit from behind. It has a thickness, and goes into the page when pressed. */
+  /* A tile lit from behind. It has a thickness, warm lamp sheen on hover, and sinks when pressed. */
   .nz-press {
+    position: relative;
+    overflow: hidden;
     border-radius: 4px;
     transition:
-      transform 130ms cubic-bezier(0.3, 0, 0.4, 1),
-      box-shadow 130ms cubic-bezier(0.3, 0, 0.4, 1),
+      transform 150ms cubic-bezier(0.3, 0, 0.4, 1),
+      box-shadow 150ms cubic-bezier(0.3, 0, 0.4, 1),
       background-color 200ms;
   }
   .nz-lamp {
     background: linear-gradient(#ffd578, var(--nz-lamp));
     box-shadow:
-      inset 0 1.5px 0 rgb(255 255 255 / 0.55),
+      inset 0 1.5px 0 rgb(255 255 255 / 0.58),
       0 4px 0 var(--nz-lamp-edge),
       0 9px 16px -4px rgb(0 0 0 / 0.4);
     color: var(--nz-lamp-ink);
   }
-  .nz-lamp:active,
+  .nz-lamp::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 28%,
+      rgb(255 252 230 / 0.45) 48%,
+      transparent 68%
+    );
+    content: '';
+    opacity: 0;
+    transform: translateX(-110%);
+    pointer-events: none;
+  }
+  .nz-lamp:not(:disabled):active,
   .nz-lamp[aria-pressed='true'] {
     box-shadow:
       inset 0 2px 5px rgb(60 20 0 / 0.4),
       0 0 0 var(--nz-lamp-edge),
       0 1px 2px rgb(0 0 0 / 0.4);
-    transform: translateY(4px);
+    transform: translateY(3px) scale(0.975);
   }
   /* A slot pressed into the material: quieter, for the second thing to do. */
   .nz-slot {
@@ -144,15 +161,22 @@
       0 3px 0 var(--nz-line);
     color: var(--nz-ink);
   }
-  .nz-slot:active {
+  .nz-slot:not(:disabled):active {
     box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.35);
-    transform: translateY(3px);
+    transform: translateY(2px) scale(0.975);
   }
   @media (hover: hover) {
-    .nz-lamp:hover {
-      background: linear-gradient(#ffe09a, #ffcb63);
+    .nz-lamp:not(:disabled):hover {
+      background: linear-gradient(#ffe3a4, #ffcb63);
     }
-    .nz-slot:hover {
+    .nz-lamp:not(:disabled):hover::after {
+      opacity: 1;
+      transform: translateX(110%);
+      transition:
+        transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 180ms;
+    }
+    .nz-slot:not(:disabled):hover {
       background: var(--nz-surface);
       box-shadow:
         inset 0 0 0 1.5px var(--nz-gold),

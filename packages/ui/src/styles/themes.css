@@ -59,21 +59,21 @@
 
 :root[data-theme='lamp']:has([data-ground='floor']) {
   color-scheme: dark;
-  --nz-bg: #43130c;
-  --nz-bg-deep: #2c0a06;
-  --nz-surface: #571b11;
-  --nz-surface-strong: #6b2417;
-  --nz-ink: #ffefd6;
-  --nz-ink-soft: #edcaae;
-  --nz-muted: #d6aa8e;
-  --nz-line: color-mix(in oklab, #ffefd6 18%, transparent);
-  --nz-line-strong: color-mix(in oklab, #ffefd6 42%, transparent);
-  --nz-gold: #ffc766;
-  --nz-gold-bright: #ffdb98;
-  --nz-patina: #a5dfb2;
-  --nz-kungumam: #ffae96;
-  --nz-kolam: #fff3df;
-  --nz-indigo: #ffc9ab;
+  --nz-bg: #4e140d;
+  --nz-bg-deep: #310a06;
+  --nz-surface: #611b12;
+  --nz-surface-strong: #732116;
+  --nz-ink: #fff1db;
+  --nz-ink-soft: #f6d6bc;
+  --nz-muted: #ecc0a1;
+  --nz-line: color-mix(in oklab, #fff1db 18%, transparent);
+  --nz-line-strong: color-mix(in oklab, #fff1db 42%, transparent);
+  --nz-gold: #ffcf6b;
+  --nz-gold-bright: #ffe19e;
+  --nz-patina: #b0e6ba;
+  --nz-kungumam: #ffbaa5;
+  --nz-kolam: #fff6e6;
+  --nz-indigo: #ffd4b8;
 }
 
 :root:has([data-ground='leaf']) {
@@ -97,21 +97,21 @@
 
 :root[data-theme='lamp']:has([data-ground='leaf']) {
   color-scheme: dark;
-  --nz-bg: #2b1b0e;
-  --nz-bg-deep: #1c1108;
-  --nz-surface: #3a2614;
-  --nz-surface-strong: #4a321c;
-  --nz-ink: #f5e3bc;
-  --nz-ink-soft: #dec698;
-  --nz-muted: #c0a475;
-  --nz-line: color-mix(in oklab, #f5e3bc 18%, transparent);
-  --nz-line-strong: color-mix(in oklab, #f5e3bc 42%, transparent);
-  --nz-gold: #ffc766;
-  --nz-gold-bright: #ffdb98;
-  --nz-patina: #a3d6ae;
-  --nz-kungumam: #ffa88f;
-  --nz-kolam: #f5e3bc;
-  --nz-indigo: #c3c4ff;
+  --nz-bg: #211c12;
+  --nz-bg-deep: #15110a;
+  --nz-surface: #2e2719;
+  --nz-surface-strong: #3c3321;
+  --nz-ink: #f5e7c4;
+  --nz-ink-soft: #dfd0a8;
+  --nz-muted: #c5b489;
+  --nz-line: color-mix(in oklab, #f5e7c4 18%, transparent);
+  --nz-line-strong: color-mix(in oklab, #f5e7c4 42%, transparent);
+  --nz-gold: #ffc966;
+  --nz-gold-bright: #ffdf9c;
+  --nz-patina: #a6dab0;
+  --nz-kungumam: #ffac91;
+  --nz-kolam: #f5e7c4;
+  --nz-indigo: #c6c9ff;
 }
 
 :root:has([data-ground='night']) {

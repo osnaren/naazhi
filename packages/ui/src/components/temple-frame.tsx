@@ -1,4 +1,5 @@
 import type { ElementType, HTMLAttributes, ReactNode } from 'react';
+import { OramKolam } from '../kolam/oram-kolam';
 import { cn } from '../lib/cn';
 
 export interface AdhishthanaRuleProps {
@@ -7,16 +8,21 @@ export interface AdhishthanaRuleProps {
   className?: string;
 }
 
-/** Ends one part of a page and begins the next: a name, and a kolam line running to the edge. */
+/**
+ * Ends one part of a page and begins the next: a name, and a complete Tamil Oram kolam border
+ * with finished finials (never clipped mid-loop).
+ */
 export function AdhishthanaRule({ label, className }: AdhishthanaRuleProps) {
   return (
     <div className={cn('flex items-center gap-4', className)}>
       {label && (
-        <h2 className="max-w-[80%] font-display text-[1.6rem] leading-tight text-balance text-ink sm:text-[2rem]">
+        <h2 className="max-w-[78%] shrink-0 font-display text-[1.6rem] leading-tight text-balance text-ink sm:text-[2rem]">
           {label}
         </h2>
       )}
-      <span aria-hidden className="nz-kolam-rule min-w-11 flex-1 text-kolam opacity-80" />
+      <div aria-hidden className="min-w-12 flex-1 overflow-hidden text-kolam opacity-80">
+        <OramKolam variant="wave-braid" repeats={10} className="h-5 w-full max-w-[360px]" />
+      </div>
     </div>
   );
 }
