@@ -10,8 +10,9 @@ attack: no accounts, no server data, no keys. Privacy has one broken promise, an
 
 ## What is good
 
-- **Birth details stay on the device.** No request carries a name, date or time. New name links keep the
-  details in the part of the address that is never sent.
+- **Birth details stay on the device.** Nothing the app sends carries a name, date or time, and the name links it makes
+  today keep them in the part of the address that is never sent. Older links are the exception: they carry the name in the
+  query, so opening one does send it (S7).
 - **Saved records are well encrypted.** AES-256-GCM, a fresh key for each save that the page cannot read back out, and a
   check that one record cannot be swapped for another.
 - **No keys or passwords** in the code or in any commit, for seven common kinds of secret.
