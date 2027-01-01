@@ -15,7 +15,10 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
   const brand = await getTranslations({ locale, namespace: 'brand' });
   return (
     <header className="nz-head absolute inset-x-0 top-0 z-40">
-      <Container size="wide" className="flex min-h-16 items-center justify-between gap-4">
+      <Container
+        size="wide"
+        className="flex min-h-16 items-center justify-between gap-1 min-[22.5rem]:gap-4"
+      >
         <Link href="/" className="shrink-0" aria-label={brand('name')}>
           <Logo name={brand('name')} />
         </Link>

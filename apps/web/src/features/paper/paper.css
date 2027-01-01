@@ -982,7 +982,7 @@ html[data-paper='river'] {
     .pp-answers {
       margin-top: 7px;
     }
-    .pp-answers > button {
+    .pp-sheet:not([data-tone='quiet']) .pp-answers > button {
       min-height: 104px;
       padding-block: 7px 5px;
     }

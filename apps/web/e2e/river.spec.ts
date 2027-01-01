@@ -231,24 +231,17 @@ test('the woman and her whole kolam sit above the controls of a phone', ({ isMob
   }
 });
 
-test('the sun never covers the time it rises or sets at', async ({ page }) => {
-  for (const at of ['06:36', '06:40', '17:58']) {
+test('the mark for now never covers the time the sun rises or sets', async ({ page }) => {
+  for (const at of ['06:36', '12:10', '17:58']) {
     await page.clock.setFixedTime(new Date(`2027-01-15T${at}:00+05:30`));
     await page.goto('/ta?city=chennai');
-    const arc = page.locator('[data-role="top"] .pp-arc');
-    await expect(arc.locator('.pp-arc-sun')).toBeAttached();
-    const { sun, label } = await arc.evaluate((el) => {
-      const svg = el.querySelector('svg')!;
-      const drawn = el.querySelector('.pp-arc-sun')!.parentElement!;
-      const id = drawn.getAttribute('clip-path')!.slice(5, -1);
-      const edge = (el.querySelector(`#${id} path`) as SVGPathElement).getBBox();
-      const scale = svg.getScreenCTM()!;
-      const ground = (edge.y + edge.height) * scale.d + scale.f;
-      return {
-        sun: Math.min(ground, drawn.getBoundingClientRect().bottom),
-        label: el.querySelector('.pp-arc-ends')!.getBoundingClientRect().top,
-      };
-    });
-    expect(sun, at).toBeLessThanOrEqual(label);
+    const day = page.locator('.pp-layer:not([inert]) .pp-ribbon');
+    const mark = day.locator('.pp-ribbon-bead, .pp-ribbon-moon');
+    await expect(mark).toBeAttached();
+    const now = (await mark.boundingBox())!;
+    const ends = (await day.locator('.pp-ribbon-ends').boundingBox())!;
+    expect(now.y + now.height, at).toBeLessThanOrEqual(ends.y + 2);
+    expect(now.x).toBeGreaterThanOrEqual(ends.x - now.width);
+    expect(now.x + now.width).toBeLessThanOrEqual(ends.x + ends.width + now.width);
   }
 });

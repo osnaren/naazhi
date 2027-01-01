@@ -1,5 +1,5 @@
 ---
-title: Vimshottari Dasa and Peyarchi — how Tamil tradition reads time
+title: Dasa and peyarchi, how time is read
 description: 'Why a jathagam is never frozen in place: understand the 120-year Vimshottari planetary chapters and live transits like Guru and Sani Peyarchi.'
 faq:
   - q: What does Vimshottari mean?

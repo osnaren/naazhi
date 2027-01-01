@@ -107,7 +107,12 @@ self.addEventListener('fetch', (event) => {
     else if (pages.has(path)) event.respondWith(open(event, path));
   } else if (pages.has(path) && request.headers.get('RSC') === '1') {
     // Moving between pages asks for data, not the page itself, so the page is kept beside it.
-    if (request.headers.has('Next-Router-Prefetch')) return;
+    // A link that is only in sight is fetched early too. Those aren't worth a reader's data.
+    if (
+      request.headers.has('Next-Router-Prefetch') ||
+      request.headers.has('Next-Router-Segment-Prefetch')
+    )
+      return;
     event.waitUntil(
       caches
         .open(PAGES)

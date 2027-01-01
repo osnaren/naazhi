@@ -381,7 +381,8 @@
     "ten": {
       "title": "The ten matches",
       "first": "Most weight is given to the three in gold."
-    }
+    },
+    "behind": "How this works"
   },
   "roadmap": {
     "title": "Where Naazhi is going",

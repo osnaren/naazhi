@@ -294,6 +294,7 @@
 /* Questions that most people never need, folded away but never hidden. */
 .tb-fold > summary {
   display: inline-flex;
+  max-width: 100%;
   min-height: 48px;
   align-items: center;
   cursor: pointer;
@@ -353,6 +354,10 @@ html[data-motion='reduced'] :is(.tb-in, .tb-drawn .nz-chart-in) {
   animation: none;
 }
 html[data-letters] {
+  /* Lets a long word be seen to be too long, and it is then set smaller. */
+  .tb-fold > summary {
+    overflow-wrap: anywhere;
+  }
   .tb-says {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;

@@ -1,3 +1,4 @@
+import { LessonDoor } from '@/features/learn/lesson-door';
 import { GRAHAS, NAKSHATRAS, RASIS } from '@naazhi/content';
 import type { GrahaId, RasiId } from '@naazhi/core';
 import { pick, type Locale } from '@naazhi/i18n';
@@ -61,6 +62,7 @@ export default async function PoruthamPage({ params }: Props) {
           stars={NAKSHATRAS.map((n) => ({ id: n.id, name: pick(n.name, locale) }))}
         />
       </Container>
+      <LessonDoor slug="thirumana-porutham" locale={locale} />
     </>
   );
 }

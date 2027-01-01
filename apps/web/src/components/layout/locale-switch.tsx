@@ -26,7 +26,7 @@ export function LocaleSwitch({ className }: { className?: string }) {
       type="button"
       lang={next}
       className={cn(
-        'min-h-11 cursor-pointer px-2.5 text-base font-semibold text-ink hover:text-gold',
+        'min-h-11 cursor-pointer px-1.5 text-base font-semibold text-ink hover:text-gold min-[22.5rem]:px-2.5',
         pending && 'opacity-60',
         className,
       )}

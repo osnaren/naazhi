@@ -110,7 +110,7 @@
   border-bottom: 1px solid var(--nz-line);
   cursor: pointer;
   gap: 3px 10px;
-  grid-template-columns: 11px auto 1fr;
+  grid-template-columns: 11px auto minmax(0, 1fr);
   text-align: left;
 }
 .lf-parts > li > button > i {
@@ -138,9 +138,10 @@
   font-variant-numeric: lining-nums tabular-nums;
   grid-column: 3;
   justify-self: end;
+  text-align: right;
 }
 .lf-parts > li[data-now] > button {
-  grid-template-columns: 11px auto auto 1fr;
+  grid-template-columns: 11px auto auto minmax(0, 1fr);
 }
 .lf-parts > li[data-now] > button > span {
   grid-column: 4;

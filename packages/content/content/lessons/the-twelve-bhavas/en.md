@@ -1,5 +1,5 @@
 ---
-title: The twelve bhavas of a South Indian jathagam
+title: The twelve houses of a jathagam
 description: 'How Lagnam anchors the twelve fixed boxes of a Tamil rasi chart, turning twelve zodiac signs into the twelve chapters of a human life.'
 faq:
   - q: What is the difference between a rasi and a bhava?

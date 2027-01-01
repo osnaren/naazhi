@@ -1,3 +1,4 @@
+import { LessonPlate } from '@/components/illustrations/ink/lesson-plates';
 import { findLesson, LESSONS } from '@naazhi/content';
 import { LOCALES, pick, type Locale } from '@naazhi/i18n';
 import { Container } from '@naazhi/ui';
@@ -98,6 +99,9 @@ export default async function LessonPage({ params }: Props) {
           {t('lesson', { n: lesson.order })}, {t('minutes', { n: lesson.minutes })}
         </p>
       </PageHeader>
+      <Container size="wide" className="nz-lesson-plate">
+        <LessonPlate slug={lesson.slug} />
+      </Container>
       <Container size="wide" className="nz-lesson">
         <nav aria-label={t('contents')}>
           <p>{t('contents')}</p>

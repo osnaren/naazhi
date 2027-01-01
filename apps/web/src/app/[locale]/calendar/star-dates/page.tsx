@@ -1,3 +1,4 @@
+import { LessonDoor } from '@/features/learn/lesson-door';
 import { NAKSHATRAS } from '@naazhi/content';
 import type { NakshatraId } from '@naazhi/core';
 import { pick, type Locale } from '@naazhi/i18n';
@@ -54,6 +55,7 @@ export default async function StarDatesPage({ params }: Props) {
           }
         />
       </Container>
+      <LessonDoor slug="rasi-and-nakshatra" locale={locale} />
     </>
   );
 }

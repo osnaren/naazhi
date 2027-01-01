@@ -1,5 +1,5 @@
 ---
-title: How name numerology works
+title: How a name becomes a number
 description: Chaldean and Pythagorean letter values, compound and root numbers, birth and destiny numbers, and a worked example with the name Murugan.
 faq:
   - q: Why is there no 9 in the Chaldean letter table?

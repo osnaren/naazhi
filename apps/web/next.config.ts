@@ -42,6 +42,16 @@ const config: NextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
+      // A picture keeps its name when it is painted again, so it is kept for a month and then asked for.
+      {
+        source: '/:kind(art|portraits|textures)/:file*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=2592000, stale-while-revalidate=31536000',
+          },
+        ],
+      },
       { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
     ];
   },

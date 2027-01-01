@@ -1,5 +1,5 @@
 ---
-title: 'The ten Poruthams: Tamil horoscope harmony explained'
+title: The ten poruthams
 description: 'A calm, clear cultural guide to Dasa Porutham — what Dhinam, Ganam, Rasi, Rajju, and the other six matches actually measure in South Indian tradition.'
 faq:
   - q: Do all ten Poruthams need to match for a happy marriage?

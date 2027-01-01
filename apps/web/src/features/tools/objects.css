@@ -100,7 +100,12 @@
   background: linear-gradient(90deg, var(--nz-lamp) 50%, rgb(255 240 210 / 0.3) 0);
   content: '';
 }
+.fo-cord {
+  max-width: 100%;
+}
 .fo-cord img {
+  min-width: 0;
+  flex: 0 1 auto;
   position: relative;
   width: 40px;
   height: 40px;

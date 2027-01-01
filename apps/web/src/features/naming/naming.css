@@ -40,6 +40,9 @@
     clip-path: inset(-10% -10% -10% -10%);
   }
 }
+html[data-letters] .nm-letters b {
+  font-size: 21vw;
+}
 .nm-letters li:nth-child(2) b {
   animation-delay: 140ms;
 }

@@ -2,9 +2,12 @@
 
 import { Button, Container, DateKolam } from '@naazhi/ui';
 import { useTranslations } from 'next-intl';
+import { useEffect } from 'react';
+import { reloadForNewRelease } from '@/lib/new-release';
 
-export default function PageError({ retry }: { retry?: () => void; reset?: () => void }) {
+export default function PageError({ error, retry }: { error: Error; retry?: () => void }) {
   const t = useTranslations('pageError');
+  useEffect(() => reloadForNewRelease(error), [error]);
   return (
     <Container size="wide" className="grid min-h-[86svh] content-center gap-6 pt-24 pb-20">
       <div aria-hidden className="nz-torn">

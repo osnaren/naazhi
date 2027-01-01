@@ -1,3 +1,4 @@
+import { LessonDoor } from '@/features/learn/lesson-door';
 import { RASIS } from '@naazhi/content';
 import { pick, type Locale } from '@naazhi/i18n';
 import { Container } from '@naazhi/ui';
@@ -48,6 +49,7 @@ export default async function LagnamPage({ params }: Props) {
           rasis={RASIS.map((r) => ({ id: r.id, name: pick(r.name, locale) }))}
         />
       </Container>
+      <LessonDoor slug="the-twelve-bhavas" locale={locale} />
     </>
   );
 }

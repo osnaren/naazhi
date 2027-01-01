@@ -1,3 +1,4 @@
+import { ART } from '@/features/paper/river/art';
 import { ELEMENT_LABEL, getGraha, MODALITY_LABEL, NAKSHATRAS, RASIS } from '@naazhi/content';
 import { RASI_IDS, type RasiId } from '@naazhi/core';
 import { LOCALES, pick, type Locale } from '@naazhi/i18n';
@@ -61,6 +62,7 @@ export default async function RasiDetailPage({ params }: Props) {
   const prev = RASIS[(rasi.index + RASIS.length - 1) % RASIS.length]!;
   const next = RASIS[(rasi.index + 1) % RASIS.length]!;
 
+  const drawing = ART.cutouts[`rasi-${rasi.id}`];
   const houses: Partial<Record<SouthIndianRasiId, ChartHouseData>> = Object.fromEntries(
     RASIS.map((r) => [
       r.id,
@@ -120,6 +122,16 @@ export default async function RasiDetailPage({ params }: Props) {
 
         <div className="lg:col-span-6">
           <OlaiSurface bindingHoles={false} className="p-4 sm:p-7">
+            {drawing && (
+              // eslint-disable-next-line @next/next/no-img-element -- already the right size
+              <img
+                src={drawing.src}
+                width={drawing.width}
+                height={drawing.height}
+                alt={pick(rasi.symbol, locale)}
+                className="mx-auto mb-5 h-auto max-h-64 w-auto"
+              />
+            )}
             <SouthIndianChart
               houses={houses}
               activeId={rasi.id}

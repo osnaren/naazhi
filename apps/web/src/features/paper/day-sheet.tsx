@@ -20,6 +20,8 @@ const running = (limb: Day['reading']['thithi'], now: number) =>
   now && limb.endsAt && limb.nextName && now >= +limb.endsAt ? limb.nextName : limb.name;
 
 /** "Morning", or "morning – noon" when a time runs from one into the other. */
+/** The moon's half in one short line: the name has to stand beside the number on the smallest phone. */
+const moonHalf = (paksham: string) => paksham.split(' · ')[0]!.replace(/^.*\((.+)\)$/, '$1');
 const partsOf = (words: SpanWords) =>
   words.toPart ? `${words.fromPart} – ${words.toPart}` : words.fromPart;
 
@@ -144,7 +146,7 @@ export function DaySheet({
   const thithiWords = (
     <>
       <strong>{pick(running(reading.thithi, isToday ? now : 0), locale)}</strong>
-      <small>{pick(reading.paksham, locale).split(' · ')[0]}</small>
+      <small>{moonHalf(pick(reading.paksham, locale))}</small>
     </>
   );
   const starWords = (

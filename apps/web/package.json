@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
     "art": "node scripts/art.mjs",
-    "portraits": "node scripts/capture-portraits.mjs"
+    "portraits": "node scripts/capture-portraits.mjs",
+    "weight": "node scripts/weight.mjs"
   },
   "dependencies": {
     "@naazhi/ai": "workspace:*",

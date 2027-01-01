@@ -107,7 +107,9 @@ test('Q09 preview and cancellation exclude birth data', async ({ page }) => {
   await page.goto('/en/numerology');
   await page.getByRole('textbox', { name: 'Name', exact: true }).fill('முருகன்');
   await page.locator('input[lang="en"]').fill('MuruganTest');
-  await page.locator('input[type=date]').fill('1991-03-17');
+  await page.getByRole('textbox', { name: 'Day', exact: true }).fill('17');
+  await page.getByRole('combobox', { name: 'Month', exact: true }).selectOption('3');
+  await page.getByRole('textbox', { name: 'Year', exact: true }).fill('1991');
   await page.getByRole('button', { name: 'Reveal' }).click();
   const share = page.getByRole('button', { name: 'Share', exact: true }).last();
   await expect(share).toBeVisible({ timeout: 15000 });

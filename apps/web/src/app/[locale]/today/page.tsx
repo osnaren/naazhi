@@ -1,3 +1,4 @@
+import { LessonDoor } from '@/features/learn/lesson-door';
 import { GRAHAS, NAKSHATRAS, RASIS } from '@naazhi/content';
 import { pick, type Locale } from '@naazhi/i18n';
 import { Container } from '@naazhi/ui';
@@ -82,6 +83,7 @@ export default async function TodayPage({ params }: Props) {
           ))}
         </section>
       </Container>
+      <LessonDoor slug="five-limbs-of-panchangam" locale={locale} />
     </>
   );
 }

@@ -38,7 +38,7 @@ All colour maps are equirectangular (2:1), sRGB, WebP. Longitude −180° is the
 | `venus.webp`          | 2048×1024    | Cream/ochre cloud deck: very low-contrast bands, chevrons, swirls, polar collars                                                                                                                                                            |
 | `mars.webp`           | 2048×1024    | Dust and dark albedo regions (Syrtis Major, Acidalia, Erythraeum, Sirenum/Cimmerium, Meridiani, Solis Lacus), Valles Marineris, Tharsis, polar caps                                                                                         |
 | `mars-height.webp`    | 1024×512     | MOLA-like relief: dichotomy, Tharsis, Olympus Mons, Hellas, Argyre, Valles Marineris, craters                                                                                                                                               |
-| `jupiter.webp`        | 4096×2048    | Zones/belts at their real latitudes, jets, Great Red Spot (~22°S, lon −40°), Oval BA, white ovals, brown barges, festoons                                                                                                                   |
+| `jupiter.webp`        | 2048×1024    | Zones/belts at their real latitudes, jets, Great Red Spot (~22°S, lon −40°), Oval BA, white ovals, brown barges, festoons                                                                                                                   |
 | `saturn.webp`         | 2048×1024    | Muted butterscotch bands, faint turbulence, north-polar hexagon, small storms                                                                                                                                                               |
 | `saturn-ring.webp`    | 2048×64 RGBA | Radial strip of the rings, see below                                                                                                                                                                                                        |
 
@@ -86,3 +86,6 @@ example NASA's CGI Moon Kit, USGS/MOLA Mars mosaics, or Solar System Scope's map
 licence and attribution terms), export them as equirectangular WebP with the **same file names and
 sizes** (or the same 2:1 aspect) into `apps/web/public/textures/planets/`, keep longitude 0° at the
 centre, and add the required attribution to the site. Nothing else needs to change.
+
+`jupiter.webp` is baked at 4096×2048 and then halved at quality 80, because no screen shows it larger.
+`moon-face.webp` is the middle square of `moon.webp` at 320 pixels, for the small moon on the day sheet.

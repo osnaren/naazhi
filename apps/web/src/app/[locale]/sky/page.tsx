@@ -1,3 +1,4 @@
+import { LessonDoor } from '@/features/learn/lesson-door';
 import { NAKSHATRAS, RASIS } from '@naazhi/content';
 import type { NakshatraId, RasiId } from '@naazhi/core';
 import { pick, type Locale } from '@naazhi/i18n';
@@ -76,6 +77,7 @@ export default async function SkyPage({ params }: Props) {
           }
         />
       </Container>
+      <LessonDoor slug="nine-grahas" locale={locale} />
     </>
   );
 }

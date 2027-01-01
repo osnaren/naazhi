@@ -1,4 +1,5 @@
-import { LOCALES, MESSAGES, type Locale } from '@naazhi/i18n';
+import { LOCALES, type Locale } from '@naazhi/i18n';
+import { MESSAGES } from '@naazhi/i18n/messages';
 import { ogCard, OG_SIZE } from '@/lib/og/card';
 
 export const size = OG_SIZE;

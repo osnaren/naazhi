@@ -294,6 +294,19 @@ html[data-letters] {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+html[data-letters] .pt-number {
+  position: static;
+}
+html[data-letters] .pt-number span {
+  max-width: none;
+  padding: 0 14px;
+}
+html[data-letters] .pt-under {
+  flex-wrap: wrap;
+  padding-top: 12px;
+  margin-top: 0;
+  gap: 0 16px;
+}
 html[data-letters='huge'] .pt-ten li {
   grid-template-columns: minmax(0, 1fr);
 }

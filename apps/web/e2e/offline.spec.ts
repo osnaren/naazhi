@@ -29,10 +29,24 @@ test('a closed calendar starts offline in either locale with no personal URLs ca
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;
     });
+    // A page that was read once can be read again without a network.
+    await page.goto('/en/numerology?name=PrivateFixture');
+    await expect(page.locator('main')).toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate(async () =>
+          Boolean(await caches.match('/en/numerology', { ignoreVary: true })),
+        ),
+      )
+      .toBe(true);
   } finally {
     await online.close();
   }
   const context = await launch(true);
+  // The switch above cuts the pages off, and this cuts off the worker that answers them.
+  await context.route('**/*', (route) =>
+    route.request().serviceWorker() ? route.abort('internetdisconnected') : route.fallback(),
+  );
   try {
     const fresh = await context.newPage();
     await fresh.goto('/ta/today?city=chennai&date=2026-12-27&view=sheet');
@@ -42,6 +56,11 @@ test('a closed calendar starts offline in either locale with no personal URLs ca
     await expect(fresh.locator('tbody tr')).toHaveCount(7);
     await fresh.goto('/en/numerology?name=PrivateFixture');
     await expect(fresh.locator('main')).toBeVisible();
+    await expect(fresh).toHaveURL(/numerology/);
+    // One that never was gives the day sheet, not an error.
+    await fresh.goto('/en/porutham');
+    await expect(fresh.locator('main')).toBeVisible();
+    await expect(fresh).not.toHaveURL(/porutham/);
     await fresh.goto('/');
     await expect(fresh.locator('main')).toBeVisible();
     const urls = await fresh.evaluate(async () => {

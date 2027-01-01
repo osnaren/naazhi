@@ -441,6 +441,9 @@
 
 /* Larger letters: names over what they name, one under the other. */
 html[data-letters] {
+  .alm-jump {
+    margin-inline: 0;
+  }
   .alm-rows > div {
     grid-template-columns: minmax(0, 1fr);
   }

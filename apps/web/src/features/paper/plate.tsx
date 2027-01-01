@@ -173,7 +173,7 @@ export function Plate({
       <circle cx={moon.x} cy={moon.y} r={moon.r + 1.5} fill={`url(#${id}n)`} />
       <g clipPath={`url(#${id}mc)`}>
         <image
-          href="/textures/planets/moon.webp"
+          href="/textures/planets/moon-face.webp"
           x={moon.x - moon.r * 0.86}
           y={moon.y - moon.r * 0.86}
           width={moon.r * 1.72}
@@ -182,7 +182,7 @@ export function Plate({
           opacity="0.24"
         />
         <image
-          href="/textures/planets/moon.webp"
+          href="/textures/planets/moon-face.webp"
           x={moon.x - moon.r * 0.86}
           y={moon.y - moon.r * 0.86}
           width={moon.r * 1.72}

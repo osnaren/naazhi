@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import en from '../../messages/en.json';
 import ta from '../../messages/ta.json';
-import { MESSAGES, formatNumber, toTamilNumerals } from '../index';
+import { formatNumber, toTamilNumerals } from '../index';
+import { MESSAGES } from '../messages';
 
 function keys(obj: object, prefix = ''): string[] {
   return Object.entries(obj).flatMap(([k, v]) =>

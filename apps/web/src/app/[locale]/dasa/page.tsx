@@ -1,3 +1,4 @@
+import { LessonDoor } from '@/features/learn/lesson-door';
 import { NAKSHATRAS } from '@naazhi/content';
 import { pick, type Locale } from '@naazhi/i18n';
 import { Container } from '@naazhi/ui';
@@ -50,6 +51,7 @@ export default async function DasaPage({ params }: Props) {
           stars={NAKSHATRAS.map((n) => ({ id: n.id, name: pick(n.name, locale) }))}
         />
       </Container>
+      <LessonDoor slug="dasa-and-peyarchi" locale={locale} />
     </>
   );
 }

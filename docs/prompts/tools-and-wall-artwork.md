@@ -30,7 +30,8 @@ Landscape, 3:2, isolated object on clean solid white background for cutout proce
 watercolour-lithograph medium as olai-bundle.
 
 A carved dark teak wall bracket shelf holding three traditional Tamil study objects side by side:
-1. A tall Nachiarkoil brass kuthuvilakku oil lamp with two gentle lit cotton wicks on the left.
+1. A round-bellied brass water pot (sombu) with a narrow neck on the left. No lamp: the shelf opens the
+   tools, and a lit kuthuvilakku is not a button.
 2. A hammered copper basin filled with clear water holding a small pierced brass naazhigai vattil
    floating in the centre.
 3. A worn dark-slate wooden writing board leaning gently on the right with a piece of white limestone

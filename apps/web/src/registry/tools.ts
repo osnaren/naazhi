@@ -239,7 +239,7 @@ export const TOOLS: readonly Tool[] = [
     title: { en: 'Marriage porutham', ta: 'திருமணப் பொருத்தம்' },
     description: {
       en: 'Ten things families compare, with reasons.',
-      ta: 'இரு நட்சத்திரங்களுக்கு இடையே பத்தும் காரணத்தோடு.',
+      ta: 'பத்துப் பொருத்தமும் அதன் காரணமும்.',
     },
     icon: 'rings',
     pillar: 'calculate',
