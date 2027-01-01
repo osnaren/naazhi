@@ -1,6 +1,6 @@
 # Market, distribution and naming
 
-**Status:** Research · **Updated:** 2026-12-28
+**Status:** Research · **Updated:** 2026-12-28 · **Newer figures:** [audience and reach](audience-and-reach-2027-01.md)
 
 India's astrology app growth makes this a sensible time to test a Tamil calendar. The question for Naazhi is whether a household chooses it repeatedly for a real task. The category total cannot answer that.
 
