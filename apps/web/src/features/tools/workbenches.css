@@ -1,0 +1,93 @@
+/* Shared tactile styling for Naazhi's practitioner workbenches (/jathagam, /porutham, /muhurtham, /naming, /calendar/star-dates) */
+.wb-panel {
+  display: grid;
+  gap: 18px;
+  padding: clamp(18px, 3vw, 28px);
+}
+.wb-grid {
+  display: grid;
+  gap: 14px 18px;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+.wb-field {
+  display: grid;
+  gap: 6px;
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+.wb-field :is(input, select) {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1.5px solid var(--nz-line-strong);
+  border-radius: 4px;
+  background: var(--nz-bg-deep);
+  color: var(--nz-ink);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.wb-field option {
+  background: #24100a;
+  color: #fff3dc;
+}
+.wb-two {
+  display: grid;
+  align-items: start;
+  gap: 28px;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 900px) {
+  .wb-two {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.wb-table-wrap {
+  overflow-x: auto;
+  border-radius: 4px;
+  background: var(--nz-surface);
+  box-shadow: inset 0 0 0 1px var(--nz-line);
+}
+.wb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.wb-table :is(th, td) {
+  padding: 10px 12px;
+  border-top: 1px solid var(--nz-line);
+  text-align: left;
+  white-space: nowrap;
+}
+.wb-table thead th {
+  border-top: 0;
+  color: var(--nz-muted);
+  font-size: 0.86rem;
+}
+.wb-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 3px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.wb-badge[data-tone='meets'] {
+  background: color-mix(in oklab, var(--nz-patina) 24%, transparent);
+  color: var(--nz-patina);
+}
+.wb-badge[data-tone='does-not-meet'] {
+  background: color-mix(in oklab, var(--nz-kungumam) 22%, transparent);
+  color: var(--nz-kungumam);
+}
+.wb-badge[data-tone='mixed'],
+.wb-badge[data-tone='review'] {
+  background: color-mix(in oklab, var(--nz-gold) 22%, transparent);
+  color: var(--nz-gold-bright);
+}
+.wb-syllable {
+  font-size: clamp(2.8rem, 8vw, 4.4rem);
+  font-stretch: 82%;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--nz-gold-bright);
+}

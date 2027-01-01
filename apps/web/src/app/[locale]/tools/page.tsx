@@ -1,4 +1,3 @@
-import { RASIS } from '@naazhi/content';
 import { VIMSHOTTARI_DASA } from '@naazhi/core';
 import { pick, type Locale } from '@naazhi/i18n';
 import { AdhishthanaRule, Container, GRAHA_WORLDS } from '@naazhi/ui';
@@ -6,11 +5,20 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { PageHeader } from '@/components/shared/page-header';
-import { DasaRuler } from '@/features/tools/dasa-ruler';
-import { LagnamBoard } from '@/features/tools/lagnam-board';
-import { ChartBoard, CountingSlate, DasaRod, WaterClock } from '@/features/tools/objects';
+import {
+  ChartBoard,
+  CountingSlate,
+  DasaRod,
+  JathagamPreview,
+  KolamPreview,
+  MuhurthamPreview,
+  NamingPreview,
+  PoruthamPreview,
+  StarDatesPreview,
+  WaterClock,
+} from '@/features/tools/objects';
+import { ToolsHashRedirect } from '@/features/tools/tools-hash-redirect';
 import { Link } from '@/i18n/navigation';
-import { grahaCards } from '@/lib/content/graha-cards';
 import { breadcrumbs, JsonLd } from '@/lib/seo/json-ld';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { instrumentTools } from '@/registry/tools';
@@ -23,11 +31,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildMetadata({ locale, path: '/tools', title: t('title'), description: t('lead') });
 }
 
-/** What each tool looks like on the floor. A tool with no drawing is not shown as ready. */
+/** Miniature live instrument preview for each live workspace on the Tools floor. */
 const objectFor = (id: string, locale: Locale): ReactNode => {
   if (id === 'today') return <WaterClock />;
   if (id === 'numerology') return <CountingSlate letter={locale === 'ta' ? 'மு' : 'M'} />;
   if (id === 'lagnam') return <ChartBoard />;
+  if (id === 'kolam') return <KolamPreview />;
+  if (id === 'jathagam') return <JathagamPreview />;
+  if (id === 'porutham') return <PoruthamPreview />;
+  if (id === 'muhurtham') return <MuhurthamPreview />;
+  if (id === 'baby-names') return <NamingPreview />;
+  if (id === 'star-dates') return <StarDatesPreview />;
   if (id === 'dasa-cycle')
     return (
       <DasaRod
@@ -40,6 +54,7 @@ const objectFor = (id: string, locale: Locale): ReactNode => {
   return null;
 };
 
+/** Clean Tools launchpad: every major instrument opens in its own focused workspace. */
 export default async function ToolsPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -51,6 +66,7 @@ export default async function ToolsPage({ params }: Props) {
 
   return (
     <>
+      <ToolsHashRedirect />
       <JsonLd
         data={breadcrumbs(locale, [
           { name: nav('home'), path: '/' },
@@ -62,7 +78,7 @@ export default async function ToolsPage({ params }: Props) {
         <ul className="nz-floor-tools">
           {live.map((tool) => (
             <li key={tool.id}>
-              <Link href={tool.href!}>
+              <Link href={tool.href!} className="nz-panel">
                 {objectFor(tool.id, locale)}
                 <span>
                   <b>{pick(tool.title, locale)}</b>
@@ -72,20 +88,6 @@ export default async function ToolsPage({ params }: Props) {
             </li>
           ))}
         </ul>
-
-        <div id="lagnam" className="scroll-mt-6">
-          <LagnamBoard
-            locale={locale}
-            rasis={RASIS.map((r) => ({
-              id: r.id,
-              name: pick(r.name, locale),
-              alt: locale === 'ta' ? r.name.en : r.name.ta,
-            }))}
-          />
-        </div>
-        <div id="dasa" className="scroll-mt-6">
-          <DasaRuler locale={locale} grahas={grahaCards(locale)} />
-        </div>
 
         <section className="space-y-6">
           <AdhishthanaRule label={t('planned')} />

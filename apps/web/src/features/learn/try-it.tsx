@@ -7,8 +7,9 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { getDay } from '@/features/paper/day';
+import { DaylightLab } from '@/features/paper/daylight-lab';
 import { useNow } from '@/features/paper/use-now';
-import { timeWords } from '@/features/paper/words';
+import { dateWords, minutesIn, timeWords } from '@/features/paper/words';
 import { savedCity } from '@/features/today/selection';
 import { useFeedback } from '@/lib/settings/use-feedback';
 
@@ -231,7 +232,11 @@ const PERUMPOLUDHU = [
 export function OldTime({ locale }: { locale: Locale }) {
   const t = useTranslations('learn');
   const feedback = useFeedback();
+  const now = useNow();
   const [show, setShow] = useState<'seasons' | 'day' | 'years'>('seasons');
+  const currentYearEn = now
+    ? getDay(localDay(new Date(now), savedCity().timeZone), savedCity().id).reading.tamilYear.en
+    : null;
   return (
     <div className="try-time">
       <h2 className="font-display">{t('time.title')}</h2>
@@ -273,7 +278,7 @@ export function OldTime({ locale }: { locale: Locale }) {
       {show === 'years' && (
         <ol>
           {TAMIL_60_YEARS.map((year, i) => (
-            <li key={year.en} value={i + 1} data-now={year.en === 'Parabhava' || undefined}>
+            <li key={year.en} value={i + 1} data-now={year.en === currentYearEn || undefined}>
               {pick(year, locale)}
             </li>
           ))}
@@ -400,21 +405,37 @@ export function LimbsToday({ locale }: { locale: Locale }) {
     [p('names.karanam'), pick(reading.karanam.name, locale), reading.karanam.endsAt],
   ] as const;
   return (
-    <div className="try-time">
-      <h2 className="font-display">{t('limbsToday', { city: pick(city.name, locale) })}</h2>
-      <dl>
-        {rows.map(([name, value, ends]) => (
-          <div key={name}>
-            <dt>{name}</dt>
-            <dd>
-              {value}
-              {ends && (
-                <small>{p('until', { time: timeWords(ends, city.timeZone, locale) })}</small>
-              )}
-            </dd>
-          </div>
-        ))}
-      </dl>
+    <div className="space-y-10">
+      <div className="try-time">
+        <h2 className="font-display">{t('limbsToday', { city: pick(city.name, locale) })}</h2>
+        <dl>
+          {rows.map(([name, value, ends]) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>
+                {value}
+                {ends && (
+                  <small>{p('until', { time: timeWords(ends, city.timeZone, locale) })}</small>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div className="nz-leaf rounded p-5 shadow-md">
+        <DaylightLab
+          initialSunriseMin={minutesIn(reading.kalams.sunrise, city.timeZone)}
+          initialSunsetMin={minutesIn(reading.kalams.sunset, city.timeZone)}
+          initialWeekday={reading.kalams.weekday}
+          cityName={pick(city.name, locale).replace(/ \(.*\)/, '')}
+          dateLabel={dateWords(day.date, locale, {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+          })}
+          locale={locale}
+        />
+      </div>
     </div>
   );
 }

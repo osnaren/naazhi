@@ -1,0 +1,83 @@
+.ks-stage {
+  display: grid;
+  align-items: start;
+  gap: 32px;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 900px) {
+  .ks-stage {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+}
+.ks-canvas-card {
+  display: grid;
+  aspect-ratio: 1;
+  padding: clamp(20px, 4vw, 38px);
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 50% 45%, rgb(150 48 30 / 0.35), transparent 70%),
+    linear-gradient(155deg, #742214, #4c130b);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 243 220 / 0.16),
+    0 24px 48px -20px rgb(0 0 0 / 0.55);
+  place-items: center;
+}
+.ks-svg {
+  width: 100%;
+  height: 100%;
+}
+.ks-controls {
+  display: grid;
+  gap: 20px;
+}
+.ks-meta {
+  color: var(--nz-gold-bright);
+  font-size: 0.98rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.ks-player {
+  display: grid;
+  gap: 14px;
+}
+.ks-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1.5px solid var(--nz-line-strong);
+  border-radius: 4px;
+  background: var(--nz-surface);
+  color: var(--nz-ink);
+  font-size: 1rem;
+}
+.ks-gallery {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+.ks-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 16px;
+  text-align: center;
+  cursor: pointer;
+}
+.ks-card[data-active] {
+  box-shadow: inset 0 0 0 2px var(--nz-gold);
+}
+.ks-card b {
+  font-size: 1.12rem;
+  color: var(--nz-ink);
+}
+.ks-card small {
+  color: var(--nz-ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.ks-border-row {
+  display: grid;
+  gap: 8px;
+  padding: 16px 20px;
+}

@@ -79,7 +79,7 @@ export function LagnamBoard({ locale, rasis }: { locale: Locale; rasis: readonly
         </OlaiSurface>
         <div className="space-y-8 lg:col-span-5">
           <div aria-live="polite" className="space-y-3">
-            <h3 className="font-display text-3xl text-ink sm:text-4xl">{houseName}</h3>
+            <h3 className="font-display text-2xl text-ink sm:text-[1.75rem]">{houseName}</h3>
             <p className="text-lg font-semibold text-gold-bright">
               {pick(activeBhava.domain, locale)}
             </p>

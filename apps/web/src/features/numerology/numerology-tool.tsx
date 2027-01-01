@@ -262,6 +262,9 @@ export function NumerologyTool({
             <DateKolam
               key={`kolam-${revealed?.runId ?? 0}`}
               date={shownName.toLowerCase() || 'naazhi'}
+              context="numerology"
+              rootNumber={revealed?.reading.root ?? live?.root ?? undefined}
+              accents={Boolean(revealed)}
               motion={revealed ? 'draw' : 'none'}
               className={shownName ? undefined : 'opacity-45'}
             />
